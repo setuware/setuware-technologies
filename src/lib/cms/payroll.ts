@@ -364,7 +364,9 @@ export function finalizeRun(id: number, actorId: number): void {
     const run = runRow(id);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be finalized.");
     const slips = slipRows(id);
+    const existingUsers = new Set(listUsers().map((user) => user.id));
     const changedNames = slips.flatMap((slip) => {
+      if (!existingUsers.has(slip.user_id)) return [];
       const profile = salaryRaw(slip.user_id);
       return profile && slip.salary_json !== JSON.stringify(asSnapshot(profile)) ? [slip.name] : [];
     });
@@ -372,7 +374,7 @@ export function finalizeRun(id: number, actorId: number): void {
     if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");
     const result = getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, new Date().toISOString(), id);
     if (result.changes !== 1) throw new Error("Only draft payroll runs can be finalized.");
-    return { actor, run, slips, existingUsers: new Set(listUsers().map((user) => user.id)) };
+    return { actor, run, slips, existingUsers };
   });
   const label = new Date(`${run.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   audit(actor.name, "finalized payroll run", "payroll run", run.month);

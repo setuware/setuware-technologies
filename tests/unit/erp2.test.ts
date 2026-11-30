@@ -196,6 +196,7 @@ describe("payroll", () => {
     const [slip] = listSlipsForRun(runId, owner.id);
     vi.mocked(notify).mockClear();
 
+    saveSalary(employee.id, salary({ basicPaise: 400_000 }), owner.id);
     deleteUser(employee.id, owner.id);
     expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ id: slip.id, name: "employee", employee_code: "EMP-100" }]);
     expect(getRun(runId)?.headcount).toBe(1);
