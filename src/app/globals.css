@@ -492,13 +492,19 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
     visibility: visible !important;
   }
   .payslip-print {
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    left: 0;
+    top: 0;
     width: 100%;
+    padding: 0;
     max-width: none !important;
     margin: 0 !important;
     color: #111 !important;
     background: #fff !important;
+  }
+  .payslip-print > div {
+    box-shadow: none !important;
+    border-radius: 0 !important;
   }
   .payslip-print * {
     color: #111 !important;
