@@ -171,6 +171,27 @@ function checkedMonth(month: string): string[] {
   return days;
 }
 
+function monthLabel(month: string): string {
+  return new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
+function eligibleUsers(days: string[]): { user: AdminUser; profile: SalaryProfile }[] {
+  const db = getDb();
+  const activityIds = new Set(
+    (db.prepare(
+      `SELECT user_id FROM attendance WHERE day BETWEEN ? AND ?
+       UNION
+       SELECT user_id FROM leave_requests WHERE kind='leave' AND status='approved' AND to_day>=? AND from_day<=?`,
+    ).all(days[0], days[days.length - 1], days[0], days[days.length - 1]) as { user_id: number }[]).map((row) => Number(row.user_id)),
+  );
+  return listUsers().flatMap((user) => {
+    const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+    if ((!user.active && !activityIds.has(user.id)) || joined > days[days.length - 1]) return [];
+    const profile = salaryRaw(user.id);
+    return profile ? [{ user, profile }] : [];
+  });
+}
+
 function attendanceFor(month: string, user: AdminUser, days: string[]) {
   const joined = user.joinedOn ?? localDay(new Date(user.created_at));
   const row = register(month, [{ id: user.id, name: user.name, created_at: `${joined}T00:00:00.000Z` }]).find((item) => item.userId === user.id);
@@ -185,44 +206,39 @@ function computeOrError(salary: SalaryStructure, days: number, employed: number,
   }
 }
 
+function insertSlip(runId: number, user: AdminUser, profile: SalaryProfile, days: string[], lop: number): void {
+  const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+  const employed = employedDaysIn(days, joined);
+  const calculated = computeOrError(profile, days.length, employed, lop, 0, 0);
+  getDb().prepare("INSERT INTO payslips (run_id,user_id,employee_name,employee_code,days_in_month,employed_days,lop_days,attendance_lop,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,?,?, ?,0,0,?,?,?,?)")
+    .run(runId, user.id, user.name, user.employeeCode, days.length, employed, lop, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
+}
+
 export function createRun(month: string, actorId: number): number {
   const actor = actorFor(actorId);
   const days = checkedMonth(month);
   const db = getDb();
-  if (db.prepare("SELECT 1 FROM payroll_runs WHERE month=?").get(month)) throw new Error("A payroll run already exists for this month.");
-  const activityIds = new Set(
-    (db.prepare(
-      `SELECT user_id FROM attendance WHERE day BETWEEN ? AND ?
-       UNION
-       SELECT user_id FROM leave_requests WHERE kind='leave' AND status='approved' AND to_day>=? AND from_day<=?`,
-    ).all(days[0], days[days.length - 1], days[0], days[days.length - 1]) as { user_id: number }[]).map((row) => Number(row.user_id)),
-  );
-  const candidates = listUsers().filter((user) =>
-    (user.active || activityIds.has(user.id))
-    && (user.joinedOn ?? localDay(new Date(user.created_at))) <= days[days.length - 1]
-    && salaryRaw(user.id),
-  );
-  const attendance = new Map(register(month, candidates.map((user) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+  const duplicateMessage = `A payroll run for ${monthLabel(month)} already exists. Open it from the list below.`;
+  if (db.prepare("SELECT 1 FROM payroll_runs WHERE month=?").get(month)) throw new Error(duplicateMessage);
+  const candidates = eligibleUsers(days);
+  if (!candidates.length) throw new Error(`No employees have a salary profile for ${monthLabel(month)}. Set up salaries first.`);
+  const attendance = new Map(register(month, candidates.map(({ user }) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
   db.exec("BEGIN IMMEDIATE");
   try {
     const result = db.prepare("INSERT INTO payroll_runs (month,status,created_by,created_at) VALUES (?,'draft',?,?)").run(month, actorId, new Date().toISOString());
     const runId = Number(result.lastInsertRowid);
-    const insert = db.prepare("INSERT INTO payslips (run_id,user_id,employee_name,employee_code,days_in_month,employed_days,lop_days,attendance_lop,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,?,?, ?,0,0,?,?,?,?)");
-    for (const user of candidates) {
-      const profile = salaryRaw(user.id) as SalaryProfile;
+    for (const { user, profile } of candidates) {
       const joined = user.joinedOn ?? localDay(new Date(user.created_at));
-      const employed = employedDaysIn(days, joined);
       const cells = attendance.get(user.id)?.cells ?? [];
       const lop = lopFromCells(cells, joined);
-      const calculated = computeOrError(profile, days.length, employed, lop, 0, 0);
-      insert.run(runId, user.id, user.name, user.employeeCode, days.length, employed, lop, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
+      insertSlip(runId, user, profile, days, lop);
     }
     db.exec("COMMIT");
     audit(actor.name, "created payroll run", "payroll run", month);
     return runId;
   } catch (error) {
     db.exec("ROLLBACK");
-    if (error instanceof Error && /UNIQUE constraint failed: payroll_runs.month/.test(error.message)) throw new Error("A payroll run already exists for this month.");
+    if (error instanceof Error && /UNIQUE constraint failed: payroll_runs.month/.test(error.message)) throw new Error(duplicateMessage);
     throw error;
   }
 }
@@ -309,15 +325,17 @@ export function updateSlip(id: number, values: { lopDays: number; bonusPaise: nu
   audit(actor.name, "edited draft payslip", "payslip", `#${id}`);
 }
 
-export function recalculateRun(runId: number, actorId: number): number {
-  const { actor, month, skippedOwnSlips } = withImmediateTransaction(() => {
+export function recalculateRun(runId: number, actorId: number): { skippedOwnSlips: number; added: number } {
+  const { actor, month, skippedOwnSlips, added } = withImmediateTransaction(() => {
     const actor = actorFor(actorId);
     const run = runRow(runId);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be recalculated.");
     const days = checkedMonth(run.month);
     const users = new Map(listUsers().map((user) => [user.id, user]));
+    const slips = slipRows(runId);
+    const existingUserIds = new Set(slips.map((slip) => slip.user_id));
     let skippedOwnSlips = 0;
-    for (const slip of slipRows(runId)) {
+    for (const slip of slips) {
       if (slip.user_id === actorId && actor.role !== "owner") {
         skippedOwnSlips++;
         continue;
@@ -334,10 +352,17 @@ export function recalculateRun(runId: number, actorId: number): number {
       saveCalculation(updated, asSnapshot(profile), lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
       getDb().prepare("UPDATE payslips SET employed_days=?,employee_name=?,employee_code=?,attendance_lop=? WHERE id=?").run(updated.employed_days, user.name, user.employeeCode, calculated.lop, slip.id);
     }
-    return { actor, month: run.month, skippedOwnSlips };
+    const addedUsers = eligibleUsers(days).filter(({ user }) => !existingUserIds.has(user.id));
+    const attendance = new Map(register(run.month, addedUsers.map(({ user }) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+    for (const { user, profile } of addedUsers) {
+      const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+      const lop = lopFromCells(attendance.get(user.id)?.cells ?? [], joined);
+      insertSlip(runId, user, profile, days, lop);
+    }
+    return { actor, month: run.month, skippedOwnSlips, added: addedUsers.length };
   });
   audit(actor.name, "recalculated payroll run", "payroll run", month);
-  return skippedOwnSlips;
+  return { skippedOwnSlips, added };
 }
 
 export function removeSlip(id: number, actorId: number): void {
