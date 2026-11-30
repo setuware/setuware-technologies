@@ -1,0 +1,356 @@
+import { audit, can, getUser, listUsers, type AdminUser } from "./auth";
+import { daysInMonth, localDay, register } from "./attendance";
+import { getDb } from "./db";
+import { notify } from "./notify";
+import { computePay, employedDaysIn, lopFromCells, validateSalary, type PayResult, type SalaryStructure } from "./payroll-calc";
+
+export interface SalaryProfile extends SalaryStructure {
+  user_id: number;
+  pan: string;
+  bank_name: string;
+  bank_account: string;
+  ifsc: string;
+  updated_by: number | null;
+  updated_at: string;
+}
+
+export interface SalaryInput extends SalaryStructure {
+  pan: string;
+  bankName: string;
+  bankAccount: string;
+  ifsc: string;
+}
+
+interface SalarySnapshot extends SalaryStructure {
+  pan: string;
+  bank_name: string;
+  bank_account: string;
+  ifsc: string;
+}
+
+export interface PayrollRun {
+  id: number;
+  month: string;
+  status: "draft" | "finalized" | "paid";
+  created_by: number;
+  created_at: string;
+  finalized_by: number | null;
+  finalized_at: string | null;
+  paid_at: string | null;
+  headcount: number;
+  net_paise: number;
+}
+
+export interface Payslip {
+  id: number;
+  run_id: number;
+  user_id: number;
+  days_in_month: number;
+  employed_days: number;
+  lop_days: number;
+  bonus_paise: number;
+  other_deduction_paise: number;
+  salary_json: string;
+  result_json: string;
+  net_paise: number;
+  note: string;
+  month: string;
+  run_status: string;
+  name: string;
+  employee_code: string;
+  designation: string;
+  department: string;
+}
+
+export type PayslipDetails = Payslip & { salary: SalarySnapshot; result: PayResult & { calculationError?: string } };
+
+function actorFor(actorId: number): AdminUser {
+  const actor = getUser(actorId);
+  if (!actor || !can(actor, "payroll.manage")) throw new Error("You do not have permission to manage payroll.");
+  return actor;
+}
+
+function asProfile(row: Record<string, unknown>): SalaryProfile {
+  return {
+    user_id: Number(row.user_id),
+    basicPaise: Number(row.basic_paise),
+    hraPaise: Number(row.hra_paise),
+    allowancePaise: Number(row.allowance_paise),
+    pfEnabled: Number(row.pf_enabled) === 1,
+    professionalTaxPaise: Number(row.professional_tax_paise),
+    tdsPaise: Number(row.tds_paise),
+    pan: String(row.pan ?? ""),
+    bank_name: String(row.bank_name ?? ""),
+    bank_account: String(row.bank_account ?? ""),
+    ifsc: String(row.ifsc ?? ""),
+    updated_by: row.updated_by == null ? null : Number(row.updated_by),
+    updated_at: String(row.updated_at),
+  };
+}
+
+function asSnapshot(profile: SalaryProfile): SalarySnapshot {
+  return {
+    basicPaise: profile.basicPaise,
+    hraPaise: profile.hraPaise,
+    allowancePaise: profile.allowancePaise,
+    pfEnabled: profile.pfEnabled,
+    professionalTaxPaise: profile.professionalTaxPaise,
+    tdsPaise: profile.tdsPaise,
+    pan: profile.pan,
+    bank_name: profile.bank_name,
+    bank_account: profile.bank_account,
+    ifsc: profile.ifsc,
+  };
+}
+
+function salaryRaw(userId: number): SalaryProfile | null {
+  const row = getDb().prepare("SELECT * FROM salary_profiles WHERE user_id=?").get(userId) as Record<string, unknown> | undefined;
+  return row ? asProfile(row) : null;
+}
+
+function maskedAccount(account: string): string {
+  return account ? `${"•".repeat(Math.max(0, account.length - 4))}${account.slice(-4)}` : "";
+}
+
+export function getSalary(userId: number, viewerId: number): SalaryProfile | null {
+  const viewer = getUser(viewerId);
+  if (!viewer || (viewerId !== userId && !can(viewer, "payroll.manage"))) return null;
+  const profile = salaryRaw(userId);
+  if (!profile) return null;
+  if (viewerId === userId && !can(viewer, "payroll.manage")) return { ...profile, bank_account: maskedAccount(profile.bank_account) };
+  return profile;
+}
+
+export function listSalaryProfiles(actorId: number): (SalaryProfile & { name: string; employee_code: string })[] {
+  actorFor(actorId);
+  return (getDb().prepare(
+    `SELECT s.*,u.name,u.employee_code FROM salary_profiles s JOIN users u ON u.id=s.user_id ORDER BY u.name`,
+  ).all() as (Record<string, unknown> & { name: string; employee_code: string })[]).map((row) => ({ ...asProfile(row), name: row.name, employee_code: row.employee_code }));
+}
+
+export function saveSalary(userId: number, input: SalaryInput, actorId: number): SalaryProfile {
+  const actor = actorFor(actorId);
+  if (userId === actorId && actor.role !== "owner") throw new Error("Someone else must change your own salary.");
+  const target = getUser(userId);
+  if (!target) throw new Error("Choose a team member.");
+  validateSalary(input);
+  const pan = input.pan.trim();
+  const ifsc = input.ifsc.trim();
+  const account = input.bankAccount.trim();
+  if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) throw new Error("Enter a valid PAN or leave it blank.");
+  if (ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) throw new Error("Enter a valid IFSC or leave it blank.");
+  if (account && !/^\d{9,18}$/.test(account)) throw new Error("Bank account must be 9–18 digits or blank.");
+  const now = new Date().toISOString();
+  getDb().prepare(
+    `INSERT INTO salary_profiles (user_id,basic_paise,hra_paise,allowance_paise,pf_enabled,professional_tax_paise,tds_paise,pan,bank_name,bank_account,ifsc,updated_by,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(user_id) DO UPDATE SET basic_paise=excluded.basic_paise,hra_paise=excluded.hra_paise,allowance_paise=excluded.allowance_paise,pf_enabled=excluded.pf_enabled,professional_tax_paise=excluded.professional_tax_paise,tds_paise=excluded.tds_paise,pan=excluded.pan,bank_name=excluded.bank_name,bank_account=excluded.bank_account,ifsc=excluded.ifsc,updated_by=excluded.updated_by,updated_at=excluded.updated_at`,
+  ).run(userId, input.basicPaise, input.hraPaise, input.allowancePaise, input.pfEnabled ? 1 : 0, input.professionalTaxPaise, input.tdsPaise, pan, input.bankName.trim(), account, ifsc, actorId, now);
+  audit(actor.name, "updated salary details", "salary", `User #${userId}`);
+  return salaryRaw(userId) as SalaryProfile;
+}
+
+function checkedMonth(month: string): string[] {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error("Choose a valid payroll month.");
+  const days = daysInMonth(month);
+  if (month > localDay().slice(0, 7)) throw new Error("Payroll cannot be run for a future month.");
+  return days;
+}
+
+function attendanceFor(month: string, user: AdminUser, days: string[]) {
+  const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+  const row = register(month, [{ id: user.id, name: user.name, created_at: `${joined}T00:00:00.000Z` }]).find((item) => item.userId === user.id);
+  return { joined, employed: employedDaysIn(days, joined), lop: lopFromCells(row?.cells ?? [], joined) };
+}
+
+function computeOrError(salary: SalaryStructure, days: number, employed: number, lop: number, bonus: number, other: number): { result: PayResult; note: string } {
+  try {
+    return { result: computePay({ salary, daysInMonth: days, employedDays: employed, lopDays: lop, bonusPaise: bonus, otherDeductionPaise: other }), note: "" };
+  } catch (error) {
+    return { result: { paidDays: 0, earnings: [], deductions: [], grossPaise: 0, deductionsPaise: 0, netPaise: 0 }, note: error instanceof Error ? error.message : "Pay calculation failed." };
+  }
+}
+
+export function createRun(month: string, actorId: number): number {
+  const actor = actorFor(actorId);
+  const days = checkedMonth(month);
+  const db = getDb();
+  if (db.prepare("SELECT 1 FROM payroll_runs WHERE month=?").get(month)) throw new Error("A payroll run already exists for this month.");
+  const candidates = listUsers().filter((user) => user.active && (user.joinedOn ?? localDay(new Date(user.created_at))) <= days[days.length - 1] && salaryRaw(user.id));
+  const attendance = new Map(register(month, candidates.map((user) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = db.prepare("INSERT INTO payroll_runs (month,status,created_by,created_at) VALUES (?,'draft',?,?)").run(month, actorId, new Date().toISOString());
+    const runId = Number(result.lastInsertRowid);
+    const insert = db.prepare("INSERT INTO payslips (run_id,user_id,days_in_month,employed_days,lop_days,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,0,0,?,?,?,?)");
+    for (const user of candidates) {
+      const profile = salaryRaw(user.id) as SalaryProfile;
+      const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+      const employed = employedDaysIn(days, joined);
+      const cells = attendance.get(user.id)?.cells ?? [];
+      const lop = lopFromCells(cells, joined);
+      const calculated = computeOrError(profile, days.length, employed, lop, 0, 0);
+      insert.run(runId, user.id, days.length, employed, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
+    }
+    db.exec("COMMIT");
+    audit(actor.name, "created payroll run", "payroll run", month);
+    return runId;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    if (error instanceof Error && /UNIQUE constraint failed: payroll_runs.month/.test(error.message)) throw new Error("A payroll run already exists for this month.");
+    throw error;
+  }
+}
+
+function runRow(id: number): PayrollRun | null {
+  return (getDb().prepare(
+    `SELECT r.*,COUNT(p.id) AS headcount,COALESCE(SUM(p.net_paise),0) AS net_paise
+     FROM payroll_runs r LEFT JOIN payslips p ON p.run_id=r.id WHERE r.id=? GROUP BY r.id`,
+  ).get(id) as PayrollRun | undefined) ?? null;
+}
+
+export function listRuns(): PayrollRun[] {
+  return getDb().prepare(
+    `SELECT r.*,COUNT(p.id) AS headcount,COALESCE(SUM(p.net_paise),0) AS net_paise
+     FROM payroll_runs r LEFT JOIN payslips p ON p.run_id=r.id GROUP BY r.id ORDER BY r.month DESC`,
+  ).all() as PayrollRun[];
+}
+
+export function getRun(id: number): PayrollRun | null {
+  return runRow(id);
+}
+
+function slipRows(runId: number): Payslip[] {
+  return getDb().prepare(
+    `SELECT p.*,r.month,r.status AS run_status,u.name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id
+     WHERE p.run_id=? ORDER BY u.name`,
+  ).all(runId) as Payslip[];
+}
+
+export function listSlipsForRun(runId: number, actorId: number): PayslipDetails[] {
+  actorFor(actorId);
+  return slipRows(runId).map((slip) => ({ ...slip, salary: JSON.parse(slip.salary_json) as SalarySnapshot, result: JSON.parse(slip.result_json) as PayResult }));
+}
+
+function getSlipForUpdate(id: number): (Payslip & { created_by: number; salary: SalarySnapshot; result: PayResult }) | null {
+  const slip = getDb().prepare(
+    `SELECT p.*,r.month,r.status AS run_status,r.created_by,u.name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id WHERE p.id=?`,
+  ).get(id) as (Payslip & { created_by: number }) | undefined;
+  return slip ? { ...slip, salary: JSON.parse(slip.salary_json) as SalarySnapshot, result: JSON.parse(slip.result_json) as PayResult } : null;
+}
+
+export function getPayslip(id: number, viewerId: number): PayslipDetails | null {
+  const viewer = getUser(viewerId);
+  const slip = getSlipForUpdate(id);
+  if (!viewer || !slip || !["finalized", "paid"].includes(slip.run_status) || (slip.user_id !== viewerId && !can(viewer, "payroll.manage"))) return null;
+  return slip;
+}
+
+export function listPayslipsFor(userId: number): PayslipDetails[] {
+  return getDb().prepare(
+    `SELECT p.*,r.month,r.status AS run_status,u.name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id
+     WHERE p.user_id=? AND r.status IN ('finalized','paid') ORDER BY r.month DESC`,
+  ).all(userId).map((row) => {
+    const slip = row as Payslip;
+    return { ...slip, salary: JSON.parse(slip.salary_json) as SalarySnapshot, result: JSON.parse(slip.result_json) as PayResult };
+  });
+}
+
+function saveCalculation(slip: Payslip, salary: SalarySnapshot, lop: number, bonus: number, other: number, note = ""): void {
+  const result = computeOrError(salary, slip.days_in_month, slip.employed_days, lop, bonus, other);
+  const savedNote = result.note || note.trim().slice(0, 500);
+  getDb().prepare("UPDATE payslips SET lop_days=?,bonus_paise=?,other_deduction_paise=?,salary_json=?,result_json=?,net_paise=?,note=? WHERE id=?")
+    .run(lop, bonus, other, JSON.stringify(salary), JSON.stringify({ ...result.result, calculationError: result.note }), result.result.netPaise, savedNote, slip.id);
+}
+
+function editableSlip(id: number, actorId: number): { actor: AdminUser; slip: Payslip & { created_by: number }; salary: SalarySnapshot } {
+  const actor = actorFor(actorId);
+  const slip = getSlipForUpdate(id);
+  if (!slip || slip.run_status !== "draft") throw new Error("Only draft payslips can be edited.");
+  if (slip.user_id === actorId && actor.role !== "owner") throw new Error("Someone else must change your own payslip.");
+  return { actor, slip, salary: slip.salary };
+}
+
+export function updateSlip(id: number, values: { lopDays: number; bonusPaise: number; otherDeductionPaise: number; note?: string }, actorId: number): void {
+  const { actor, slip, salary } = editableSlip(id, actorId);
+  if (!Number.isFinite(values.lopDays) || !Number.isInteger(values.lopDays * 2) || values.lopDays < 0 || values.lopDays > slip.employed_days) throw new Error("Loss-of-pay days must be between 0 and the days employed, in half days.");
+  saveCalculation(slip, salary, values.lopDays, values.bonusPaise, values.otherDeductionPaise, values.note ?? "");
+  audit(actor.name, "edited draft payslip", "payslip", `#${id}`);
+}
+
+export function recalculateRun(runId: number, actorId: number): void {
+  const actor = actorFor(actorId);
+  const run = runRow(runId);
+  if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be recalculated.");
+  const days = checkedMonth(run.month);
+  const users = new Map(listUsers().map((user) => [user.id, user]));
+  for (const slip of slipRows(runId)) {
+    const user = users.get(slip.user_id);
+    const profile = salaryRaw(slip.user_id);
+    if (!user || !profile) continue;
+    const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+    const calculated = attendanceFor(run.month, user, days);
+    const updated = { ...slip, employed_days: employedDaysIn(days, joined) };
+    const previousResult = JSON.parse(slip.result_json) as PayResult & { calculationError?: string };
+    saveCalculation(updated, asSnapshot(profile), calculated.lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
+    getDb().prepare("UPDATE payslips SET employed_days=? WHERE id=?").run(updated.employed_days, slip.id);
+  }
+  audit(actor.name, "recalculated payroll run", "payroll run", run.month);
+}
+
+export function removeSlip(id: number, actorId: number): void {
+  const { actor } = editableSlip(id, actorId);
+  getDb().prepare("DELETE FROM payslips WHERE id=?").run(id);
+  audit(actor.name, "removed payslip from draft", "payslip", `#${id}`);
+}
+
+export function deleteRun(id: number, actorId: number): void {
+  const actor = actorFor(actorId);
+  const run = runRow(id);
+  if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be deleted.");
+  getDb().prepare("DELETE FROM payslips WHERE run_id=?").run(id);
+  getDb().prepare("DELETE FROM payroll_runs WHERE id=?").run(id);
+  audit(actor.name, "deleted draft payroll run", "payroll run", run.month);
+}
+
+export function finalizeRun(id: number, actorId: number): void {
+  const actor = actorFor(actorId);
+  const run = runRow(id);
+  if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be finalized.");
+  const slips = slipRows(id);
+  if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");
+  const now = new Date().toISOString();
+  getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, now, id);
+  const label = new Date(`${run.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  for (const slip of slips) notify(slip.user_id, `Your payslip for ${label} is ready`, ["Your finalized payslip is ready to view or download."], `/admin/payslips/${slip.id}`, "View payslip");
+  audit(actor.name, "finalized payroll run", "payroll run", run.month);
+}
+
+export function markRunPaid(id: number, actorId: number): void {
+  const actor = actorFor(actorId);
+  const run = runRow(id);
+  if (!run || run.status !== "finalized") throw new Error("Only finalized payroll runs can be marked paid.");
+  getDb().prepare("UPDATE payroll_runs SET status='paid',paid_at=? WHERE id=? AND status='finalized'").run(new Date().toISOString(), id);
+  audit(actor.name, "marked payroll run paid", "payroll run", run.month);
+}
+
+export function salaryForPayslip(slip: PayslipDetails): SalaryProfile {
+  return {
+    user_id: slip.user_id,
+    basicPaise: slip.salary.basicPaise,
+    hraPaise: slip.salary.hraPaise,
+    allowancePaise: slip.salary.allowancePaise,
+    pfEnabled: slip.salary.pfEnabled,
+    professionalTaxPaise: slip.salary.professionalTaxPaise,
+    tdsPaise: slip.salary.tdsPaise,
+    pan: slip.salary.pan,
+    bank_name: slip.salary.bank_name,
+    bank_account: maskedAccount(slip.salary.bank_account),
+    ifsc: slip.salary.ifsc,
+    updated_by: null,
+    updated_at: "",
+  };
+}

@@ -1,0 +1,189 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { daysInMonth, setAttendance } from "@/lib/cms/attendance";
+import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
+import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
+import { getDb, resetDb } from "@/lib/cms/db";
+import { computePay } from "@/lib/cms/payroll-calc";
+import { createRun, finalizeRun, getPayslip, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, saveSalary, updateSlip } from "@/lib/cms/payroll";
+import type { SalaryInput } from "@/lib/cms/payroll";
+import { amountInWords } from "@/lib/cms/payroll-words";
+
+vi.mock("@/lib/cms/notify", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/cms/notify")>();
+  return { ...actual, notify: vi.fn() };
+});
+
+beforeEach(() => resetDb());
+afterEach(() => resetDb());
+
+async function member(email: string, role = "developer") {
+  return createUser({ email, name: email.split("@")[0], role, password: "ValidPass123", temporary: false });
+}
+
+const salary = (overrides: Partial<SalaryInput> = {}): SalaryInput => ({
+  basicPaise: 300_000,
+  hraPaise: 100_000,
+  allowancePaise: 50_000,
+  pfEnabled: true,
+  professionalTaxPaise: 0,
+  tdsPaise: 0,
+  pan: "",
+  bankName: "",
+  bankAccount: "",
+  ifsc: "",
+  ...overrides,
+});
+
+describe("equipment", () => {
+  it("enforces assignment, issue reporting, return, repair and retirement transitions", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const holder = await member("holder@example.com");
+    const other = await member("other@example.com");
+    const id = createAsset({ tag: "LAP-1", name: "MacBook", category: "Laptop", serial: "AB123" }, owner.id);
+    expect(() => assignAsset(id, holder.id, owner.id)).not.toThrow();
+    expect(() => assignAsset(id, other.id, owner.id)).toThrow("Only available equipment can be assigned.");
+    expect(() => reportIssue(id, other.id, "Keyboard is broken")).toThrow("Equipment not found.");
+    expect(() => reportIssue(id, holder.id, "x")).toThrow("3–500");
+    reportIssue(id, holder.id, "Keyboard is broken");
+    returnAsset(id, owner.id, "No visible damage");
+    assignAsset(id, holder.id, owner.id);
+    sendToRepair(id, owner.id, "Replace keyboard");
+    markRepaired(id, owner.id);
+    retireAsset(id, owner.id);
+    expect(getAsset(id)?.status).toBe("retired");
+    expect(() => assignAsset(id, holder.id, owner.id)).toThrow("Only available equipment");
+    expect(assetHistory(id).map((event) => event.kind)).toEqual(["retired", "repaired", "repair", "returned", "assigned", "returned", "issue", "assigned", "added"]);
+  });
+
+  it("validates and uniquely reserves case-insensitive asset tags", async () => {
+    const owner = await member("owner@example.com", "owner");
+    createAsset({ tag: "EQ-1", name: "Display", category: "Monitor" }, owner.id);
+    expect(() => createAsset({ tag: "eq-1", name: "Another display", category: "Monitor" }, owner.id)).toThrow("already in use");
+    expect(() => createAsset({ tag: "!", name: "Bad", category: "Other" }, owner.id)).toThrow("Asset tags");
+    expect(() => createAsset({ tag: "EQ-2", name: "Screen", category: "Invalid" }, owner.id)).toThrow("category");
+    expect(createAsset({ tag: "EQ-3", name: "Display", category: "Monitor", costPaise: 1_000_000_000 }, owner.id)).toBeGreaterThan(0);
+    expect(() => createAsset({ tag: "EQ-4", name: "Display", category: "Monitor", costPaise: 1_000_000_001 }, owner.id)).toThrow("Cost");
+  });
+
+  it("automatically releases equipment on account disable and removal, preserving the former holder", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const first = await member("first@example.com");
+    const second = await member("second@example.com");
+    const one = createAsset({ tag: "EQ-1", name: "Laptop 1", category: "Laptop" }, owner.id);
+    const two = createAsset({ tag: "EQ-2", name: "Laptop 2", category: "Laptop" }, owner.id);
+    assignAsset(one, first.id, owner.id);
+    assignAsset(two, second.id, owner.id);
+    updateUser(first.id, { active: false }, owner.id);
+    deleteUser(second.id, owner.id);
+    expect(getAsset(one)).toMatchObject({ status: "available", assigned_to: null });
+    expect(getAsset(two)).toMatchObject({ status: "available", assigned_to: null });
+    const events = getDb().prepare("SELECT user_id,note FROM asset_events WHERE kind='returned' ORDER BY id DESC").all() as { user_id: number; note: string }[];
+    expect(events).toEqual([
+      { user_id: second.id, note: "Returned automatically when the account was removed/deactivated" },
+      { user_id: first.id, note: "Returned automatically when the account was removed/deactivated" },
+    ]);
+  });
+});
+
+describe("payroll", () => {
+  it("validates PAN, IFSC and bank account values and prevents salary self-edits", async () => {
+    const owner = await member("owner@example.com", "owner");
+    expect(() => saveSalary(owner.id, salary(), owner.id)).not.toThrow();
+    const employee = await member("employee@example.com");
+    saveSalary(employee.id, salary({ pan: "ABCDE1234F", ifsc: "ABCD0123456", bankAccount: "123456789" }), owner.id);
+    expect(() => saveSalary(employee.id, salary({ pan: "invalid" }), owner.id)).toThrow("valid PAN");
+    expect(() => saveSalary(employee.id, salary({ ifsc: "BAD" }), owner.id)).toThrow("valid IFSC");
+    expect(() => saveSalary(employee.id, salary({ bankAccount: "123" }), owner.id)).toThrow("9–18 digits");
+
+    getDb().prepare("UPDATE roles SET permissions=? WHERE key='developer'").run(JSON.stringify(["payroll.view", "payroll.manage"]));
+    const payrollManager = await member("manager@example.com");
+    expect(() => saveSalary(payrollManager.id, salary(), payrollManager.id)).toThrow("Someone else must change your own salary.");
+  });
+
+  it("calculates LOP and joiner days from attendance and preserves adjustments on recalculation", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const alice = await member("alice@example.com");
+    const bob = await member("bob@example.com");
+    const month = "2024-04";
+    for (const person of [alice, bob]) getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, person === bob ? `${month}-15` : `${month}-01`, person.id);
+    const days = daysInMonth(month);
+    const workdays = days.filter((day) => new Date(`${day}T12:00:00Z`).getUTCDay() !== 0);
+    const absent = workdays[0];
+    const unpaid = workdays.find((day) => day >= `${month}-15`) as string;
+    getDb().prepare("INSERT INTO leave_requests (user_id,kind,leave_type,from_day,to_day,reason,status,created_at) VALUES (?,'leave','Unpaid',?,?,?,'approved',?)")
+      .run(bob.id, unpaid, unpaid, "Unpaid day", new Date().toISOString());
+    for (const person of [alice, bob]) {
+      for (const day of workdays) {
+        if ((person === alice && day === absent) || (person === bob && day === unpaid)) continue;
+        setAttendance(person.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+      }
+      saveSalary(person.id, salary(), owner.id);
+    }
+    const runId = createRun(month, owner.id);
+    const slips = listSlipsForRun(runId, owner.id);
+    expect(slips.map((slip) => [slip.name, slip.lop_days])).toEqual([["alice", 1], ["bob", 1]]);
+    const bobSlip = slips.find((slip) => slip.user_id === bob.id)!;
+    expect(bobSlip.employed_days).toBe(days.filter((day) => day >= `${month}-15`).length);
+    const aliceSlip = slips.find((slip) => slip.user_id === alice.id)!;
+    expect(aliceSlip.net_paise).toBe(computePay({ salary: salary(), daysInMonth: days.length, employedDays: days.length, lopDays: 1 }).netPaise);
+    updateSlip(aliceSlip.id, { lopDays: 1, bonusPaise: 12_345, otherDeductionPaise: 2345, note: "One-time adjustment" }, owner.id);
+    saveSalary(alice.id, salary({ basicPaise: 400_000 }), owner.id);
+    recalculateRun(runId, owner.id);
+    const recalculated = listSlipsForRun(runId, owner.id).find((slip) => slip.id === aliceSlip.id)!;
+    expect(recalculated).toMatchObject({ bonus_paise: 12_345, other_deduction_paise: 2345, note: "One-time adjustment", salary: { basicPaise: 400_000 } });
+  });
+
+  it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const other = await member("other@example.com");
+    getDb().prepare("UPDATE users SET created_at='2024-03-01T00:00:00.000Z',joined_on='2024-03-01' WHERE id=?").run(employee.id);
+    saveSalary(employee.id, salary({ basicPaise: 1_000, hraPaise: 0, allowancePaise: 0, pfEnabled: false, tdsPaise: 100_000 }), owner.id);
+    expect(() => createRun("2999-01", owner.id)).toThrow("future month");
+    const runId = createRun("2024-03", owner.id);
+    expect(() => createRun("2024-03", owner.id)).toThrow("already exists");
+    expect(() => markRunPaid(runId, owner.id)).toThrow("Only finalized");
+    const [slip] = listSlipsForRun(runId, owner.id);
+    expect(slip.note).toContain("Deductions are more than gross pay");
+    expect(listPayslipsFor(employee.id)).toEqual([]);
+    expect(() => finalizeRun(runId, owner.id)).toThrow("Resolve every payslip");
+    updateSlip(slip.id, { lopDays: 0, bonusPaise: 200_000, otherDeductionPaise: 0 }, owner.id);
+    finalizeRun(runId, owner.id);
+    expect(getPayslip(slip.id, employee.id)?.user_id).toBe(employee.id);
+    expect(getPayslip(slip.id, other.id)).toBeNull();
+    expect(listPayslipsFor(employee.id)).toHaveLength(1);
+    expect(getSalary(employee.id, other.id)).toBeNull();
+    markRunPaid(runId, owner.id);
+    expect(listSlipsForRun(runId, owner.id)).toHaveLength(1);
+  });
+
+  it("allocates fresh user IDs above asset and payroll references", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const former = await member("former@example.com");
+    const assetId = createAsset({ tag: "KEEP-1", name: "Laptop", category: "Laptop" }, owner.id);
+    assignAsset(assetId, former.id, owner.id);
+    saveSalary(former.id, salary(), owner.id);
+    const run = Number(getDb().prepare("INSERT INTO payroll_runs (month,status,created_by,created_at) VALUES ('2023-12','paid',?,?)").run(owner.id, new Date().toISOString()).lastInsertRowid);
+    getDb().prepare("INSERT INTO payslips (run_id,user_id,days_in_month,employed_days,lop_days,salary_json,result_json,net_paise) VALUES (?,?,31,31,0,?,?,0)")
+      .run(run, former.id, JSON.stringify(salary()), JSON.stringify({ paidDays: 31, earnings: [], deductions: [], grossPaise: 0, deductionsPaise: 0, netPaise: 0 }));
+    deleteUser(former.id, owner.id);
+    const replacement = await member("replacement@example.com");
+    expect(replacement.id).toBeGreaterThan(former.id);
+    expect(getSalary(replacement.id, owner.id)).toBeNull();
+    expect(listPayslipsFor(replacement.id)).toEqual([]);
+    expect(getAsset(assetId)).toMatchObject({ assigned_to: null, status: "available" });
+  });
+});
+
+describe("Indian currency in words", () => {
+  it.each([
+    [0, "Rupees Zero Only"],
+    [5, "Rupees Five Only"],
+    [100_000, "Rupees One Lakh Only"],
+    [42_350.5, "Rupees Forty-Two Thousand Three Hundred Fifty and Fifty Paise Only"],
+    [12_345_678, "Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only"],
+  ] as const)("formats ₹%s", (amount, expected) => {
+    expect(amountInWords(amount)).toBe(expected);
+  });
+});
