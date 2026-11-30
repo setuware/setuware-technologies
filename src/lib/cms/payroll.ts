@@ -206,7 +206,7 @@ export function createRun(month: string, actorId: number): number {
   try {
     const result = db.prepare("INSERT INTO payroll_runs (month,status,created_by,created_at) VALUES (?,'draft',?,?)").run(month, actorId, new Date().toISOString());
     const runId = Number(result.lastInsertRowid);
-    const insert = db.prepare("INSERT INTO payslips (run_id,user_id,days_in_month,employed_days,lop_days,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,0,0,?,?,?,?)");
+    const insert = db.prepare("INSERT INTO payslips (run_id,user_id,employee_name,employee_code,days_in_month,employed_days,lop_days,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,?,?,0,0,?,?,?,?)");
     for (const user of candidates) {
       const profile = salaryRaw(user.id) as SalaryProfile;
       const joined = user.joinedOn ?? localDay(new Date(user.created_at));
@@ -214,7 +214,7 @@ export function createRun(month: string, actorId: number): number {
       const cells = attendance.get(user.id)?.cells ?? [];
       const lop = lopFromCells(cells, joined);
       const calculated = computeOrError(profile, days.length, employed, lop, 0, 0);
-      insert.run(runId, user.id, days.length, employed, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
+      insert.run(runId, user.id, user.name, user.employee_code, days.length, employed, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
     }
     db.exec("COMMIT");
     audit(actor.name, "created payroll run", "payroll run", month);
@@ -246,7 +246,7 @@ export function getRun(id: number): PayrollRun | null {
 
 function slipRows(runId: number): Payslip[] {
   return getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,NULLIF(p.employee_name,''),'Former member') AS name,COALESCE(u.employee_code,NULLIF(p.employee_code,'')) AS employee_code,u.designation,u.department
      FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id
      WHERE p.run_id=? ORDER BY name`,
   ).all(runId) as Payslip[];
@@ -259,7 +259,7 @@ export function listSlipsForRun(runId: number, actorId: number): PayslipDetails[
 
 function getSlipForUpdate(id: number): (Payslip & { created_by: number; salary: SalarySnapshot; result: PayResult }) | null {
   const slip = getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,r.created_by,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+    `SELECT p.*,r.month,r.status AS run_status,r.created_by,COALESCE(u.name,NULLIF(p.employee_name,''),'Former member') AS name,COALESCE(u.employee_code,NULLIF(p.employee_code,'')) AS employee_code,u.designation,u.department
      FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id WHERE p.id=?`,
   ).get(id) as (Payslip & { created_by: number }) | undefined;
   return slip ? { ...slip, salary: JSON.parse(slip.salary_json) as SalarySnapshot, result: JSON.parse(slip.result_json) as PayResult } : null;
@@ -274,7 +274,7 @@ export function getPayslip(id: number, viewerId: number): PayslipDetails | null 
 
 export function listPayslipsFor(userId: number): PayslipDetails[] {
   return getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,NULLIF(p.employee_name,''),'Former member') AS name,COALESCE(u.employee_code,NULLIF(p.employee_code,'')) AS employee_code,u.designation,u.department
      FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id
      WHERE p.user_id=? AND r.status IN ('finalized','paid') ORDER BY r.month DESC`,
   ).all(userId).map((row) => {
@@ -329,7 +329,7 @@ export function recalculateRun(runId: number, actorId: number): number {
       const updated = { ...slip, employed_days: employedDaysIn(days, joined) };
       const previousResult = JSON.parse(slip.result_json) as PayResult & { calculationError?: string };
       saveCalculation(updated, asSnapshot(profile), calculated.lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
-      getDb().prepare("UPDATE payslips SET employed_days=? WHERE id=?").run(updated.employed_days, slip.id);
+      getDb().prepare("UPDATE payslips SET employed_days=?,employee_name=?,employee_code=? WHERE id=?").run(updated.employed_days, user.name, user.employee_code, slip.id);
     }
     return { actor, month: run.month, skippedOwnSlips };
   });

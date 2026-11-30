@@ -186,6 +186,7 @@ describe("payroll", () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");
     const month = "2024-04";
+    getDb().prepare("UPDATE users SET employee_code=? WHERE id=?").run("EMP-100", employee.id);
     getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
     for (const day of daysInMonth(month)) {
       if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
@@ -196,13 +197,13 @@ describe("payroll", () => {
     vi.mocked(notify).mockClear();
 
     deleteUser(employee.id, owner.id);
-    expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ id: slip.id, name: "Former member" }]);
+    expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ id: slip.id, name: "employee", employee_code: "EMP-100" }]);
     expect(getRun(runId)?.headcount).toBe(1);
     finalizeRun(runId, owner.id);
 
     expect(vi.mocked(notify)).not.toHaveBeenCalled();
-    expect(getPayslip(slip.id, owner.id)).toMatchObject({ name: "Former member" });
-    expect(listPayslipsFor(employee.id)).toMatchObject([{ id: slip.id, name: "Former member" }]);
+    expect(getPayslip(slip.id, owner.id)).toMatchObject({ name: "employee", employee_code: "EMP-100" });
+    expect(listPayslipsFor(employee.id)).toMatchObject([{ id: slip.id, name: "employee", employee_code: "EMP-100" }]);
   });
 
   it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {
