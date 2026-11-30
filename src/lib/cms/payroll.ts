@@ -406,6 +406,7 @@ export function finalizeRun(id: number, actorId: number): void {
     });
     if (changedNames.length) throw new Error(`Salary changed for ${changedNames.join(", ")} since this draft was calculated. Recalculate before finalizing.`);
     if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");
+    getDb().prepare("UPDATE payslips SET joined_on=(SELECT joined_on FROM users WHERE users.id=payslips.user_id) WHERE run_id=? AND joined_on IS NULL").run(id);
     const result = getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, new Date().toISOString(), id);
     if (result.changes !== 1) throw new Error("Only draft payroll runs can be finalized.");
     return { actor, run, slips, existingUsers };
