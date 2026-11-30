@@ -856,9 +856,7 @@ export async function bulkStatusAction(form: FormData): Promise<void> {
   const user = await requireUser(`${AREA[entity]}.edit`);
   const status = text(form, "bulk_status");
   const allowed: readonly string[] = entity === "enquiry" ? ENQUIRY_STATUSES : entity === "application" ? APPLICATION_STATUSES : leadStatuses();
-  const ids = form
-    .getAll("ids")
-    .map(Number)
+  const ids = [...new Set(form.getAll("ids").map(Number))]
     .filter(Boolean)
     .slice(0, 500)
     .filter((id) => inScope(user, entity, getRecord(entity, id)));

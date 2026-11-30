@@ -279,9 +279,7 @@ export async function bulkTaskAction(form: FormData): Promise<void> {
   const user = await requireUser();
   const op = text(form, "bulk_op", 20);
   const value = text(form, "bulk_value", 20);
-  const tasks = form
-    .getAll("ids")
-    .map(Number)
+  const tasks = [...new Set(form.getAll("ids").map(Number))]
     .filter(Boolean)
     .slice(0, 500)
     .map(getTask)
