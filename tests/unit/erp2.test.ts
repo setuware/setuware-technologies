@@ -189,7 +189,7 @@ describe("payroll", () => {
     for (const day of daysInMonth(month)) {
       if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(added.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
     }
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1, removed: 0 });
     expect(listSlipsForRun(runId, owner.id).map((slip) => slip.user_id).sort((a, b) => a - b)).toEqual([existing.id, added.id].sort((a, b) => a - b));
   });
 
@@ -207,8 +207,28 @@ describe("payroll", () => {
 
     removeSlip(slip.id, owner.id);
 
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 0 });
     expect(listSlipsForRun(runId, owner.id)).toEqual([]);
+  });
+
+  it("removes employees who exited before the month and re-adds them if the exit date is cleared", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    updateSlip(slip.id, { lopDays: 0, bonusPaise: 10_000, otherDeductionPaise: 0 }, owner.id);
+    getDb().prepare("UPDATE users SET exit_on=? WHERE id=?").run("2024-03-31", employee.id);
+
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 1 });
+    expect(listSlipsForRun(runId, owner.id)).toEqual([]);
+    expect((getDb().prepare("SELECT COUNT(*) AS count FROM payroll_run_exclusions WHERE run_id=?").get(runId) as { count: number }).count).toBe(0);
+
+    getDb().prepare("UPDATE users SET exit_on=NULL WHERE id=?").run(employee.id);
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1, removed: 0 });
+    expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ bonus_paise: 0, exit_on: null }]);
   });
 
   it("calculates LOP and joiner days from attendance and preserves adjustments on recalculation", async () => {
@@ -239,7 +259,7 @@ describe("payroll", () => {
     expect(aliceSlip.net_paise).toBe(computePay({ salary: salary(), daysInMonth: days.length, employedDays: days.length, lopDays: 1 }).netPaise);
     updateSlip(aliceSlip.id, { lopDays: 1, bonusPaise: 12_345, otherDeductionPaise: 2345, note: "One-time adjustment" }, owner.id);
     saveSalary(alice.id, salary({ basicPaise: 400_000 }), owner.id);
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 0 });
     const recalculated = listSlipsForRun(runId, owner.id).find((slip) => slip.id === aliceSlip.id)!;
     expect(recalculated).toMatchObject({ bonus_paise: 12_345, other_deduction_paise: 2345, note: "One-time adjustment", salary: { basicPaise: 400_000 } });
   });
@@ -267,7 +287,7 @@ describe("payroll", () => {
     getDb().prepare("DELETE FROM attendance WHERE user_id=? AND day=?").run(automatic.id, absence);
     getDb().prepare("UPDATE payslips SET attendance_lop=NULL WHERE id=?").run(automaticSlip.id);
 
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 0 });
 
     const recalculated = listSlipsForRun(runId, owner.id);
     expect(recalculated.find((slip) => slip.id === manualSlip.id)).toMatchObject({ lop_days: 2, attendance_lop: 1 });
@@ -288,11 +308,11 @@ describe("payroll", () => {
     const [slip] = listSlipsForRun(runId, owner.id);
     saveSalary(manager.id, salary({ basicPaise: 400_000 }), owner.id);
 
-    expect(recalculateRun(runId, manager.id)).toEqual({ skippedOwnSlips: 1, added: 0 });
+    expect(recalculateRun(runId, manager.id)).toEqual({ skippedOwnSlips: 1, added: 0, removed: 0 });
 
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
     expect(() => finalizeRun(runId, owner.id)).toThrow("Salary or employment dates changed for manager since this draft was calculated. Recalculate before finalizing.");
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 0 });
     expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });
 
@@ -306,7 +326,7 @@ describe("payroll", () => {
     getDb().prepare("UPDATE users SET exit_on=? WHERE id=?").run(`${month}-20`, employee.id);
 
     expect(() => finalizeRun(runId, owner.id)).toThrow("Salary or employment dates changed for employee since this draft was calculated. Recalculate before finalizing.");
-    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0, removed: 0 });
     expect(listSlipsForRun(runId, owner.id)[0].exit_on).toBe(`${month}-20`);
     expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });

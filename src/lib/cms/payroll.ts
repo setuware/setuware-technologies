@@ -366,8 +366,8 @@ export function updateSlip(id: number, values: { lopDays: number; bonusPaise: nu
   audit(actor.name, "edited draft payslip", "payslip", `#${id}`);
 }
 
-export function recalculateRun(runId: number, actorId: number): { skippedOwnSlips: number; added: number } {
-  const { actor, month, skippedOwnSlips, added } = withImmediateTransaction(() => {
+export function recalculateRun(runId: number, actorId: number): { skippedOwnSlips: number; added: number; removed: number } {
+  const { actor, month, skippedOwnSlips, added, removed } = withImmediateTransaction(() => {
     const actor = actorFor(actorId);
     const run = runRow(runId);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be recalculated.");
@@ -376,15 +376,21 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
     const slips = slipRows(runId);
     const existingUserIds = new Set(slips.map((slip) => slip.user_id));
     let skippedOwnSlips = 0;
+    let removed = 0;
     for (const slip of slips) {
+      const user = users.get(slip.user_id);
+      if (user?.exitOn && user.exitOn < days[0]) {
+        getDb().prepare("DELETE FROM payslips WHERE id=?").run(slip.id);
+        existingUserIds.delete(slip.user_id);
+        removed++;
+        continue;
+      }
       if (slip.user_id === actorId && actor.role !== "owner") {
         skippedOwnSlips++;
         continue;
       }
-      const user = users.get(slip.user_id);
       const profile = salaryRaw(slip.user_id);
       if (!user || !profile) continue;
-      const joined = user.joinedOn ?? localDay(new Date(user.created_at));
       const calculated = attendanceFor(run.month, user, days);
       const updated = { ...slip, employed_days: calculated.employed };
       const overriddenLop = slip.attendance_lop !== null && slip.lop_days !== slip.attendance_lop;
@@ -403,10 +409,10 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
       const lop = lopFromCells(attendance.get(user.id)?.cells ?? [], joined, user.exitOn);
       insertSlip(runId, user, profile, days, lop);
     }
-    return { actor, month: run.month, skippedOwnSlips, added: addedUsers.length };
+    return { actor, month: run.month, skippedOwnSlips, added: addedUsers.length, removed };
   });
   audit(actor.name, "recalculated payroll run", "payroll run", month);
-  return { skippedOwnSlips, added };
+  return { skippedOwnSlips, added, removed };
 }
 
 export function removeSlip(id: number, actorId: number): void {
