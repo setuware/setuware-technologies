@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createUser, deleteUser, getUser, updateAbout, updateEmployment } from "@/lib/cms/auth";
+import { createUser, deleteUser, getUser, updateAbout, updateEmployment, updatePersonalDetails } from "@/lib/cms/auth";
 import { resetDb } from "@/lib/cms/db";
 import { activityFor, deleteUpdate, listUpdates, monthSummary, postUpdate, upcomingMoments } from "@/lib/cms/people";
 import { createTask, logTime, updateTask } from "@/lib/cms/tasks";
@@ -45,11 +45,15 @@ describe("work updates", () => {
 describe("profile details", () => {
   it("stores bio, de-duplicated skills and employment details", () => {
     updateAbout(asha, { bio: "Sells websites.", skills: ["CRM", " Cold calls ", "CRM", ""], location: "Remote", emergencyContact: "Meera 98765" });
-    updateEmployment(asha, { employeeCode: "SW-001", employmentType: "Intern" });
+    updatePersonalDetails(asha, { gender: "Non-binary", personalEmail: "asha.personal@example.com", address: "Gurugram" });
+    updateEmployment(asha, { employeeCode: "SW-001", employmentType: "Intern", exitOn: "2026-11-15" });
     const person = getUser(asha)!;
     expect(person.skills).toEqual(["CRM", "Cold calls"]);
     expect([person.bio, person.location, person.emergencyContact, person.employeeCode, person.employmentType]).toEqual(["Sells websites.", "Remote", "Meera 98765", "SW-001", "Intern"]);
-    updateEmployment(asha, { employeeCode: "SW-001", employmentType: "Wizard" });
+    expect([person.gender, person.personalEmail, person.address, person.exitOn]).toEqual(["Non-binary", "asha.personal@example.com", "Gurugram", "2026-11-15"]);
+    updatePersonalDetails(asha, { gender: "Invalid", personalEmail: "asha.personal@example.com", address: "Gurugram" });
+    expect(getUser(asha)!.gender).toBe("");
+    updateEmployment(asha, { employeeCode: "SW-001", employmentType: "Wizard", exitOn: null });
     expect(getUser(asha)!.employmentType).toBe("");
   });
 });

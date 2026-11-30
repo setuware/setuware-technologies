@@ -21,6 +21,10 @@ export function ProfileForm({
     id: number;
     designation: string;
     department: string;
+    gender: string;
+    personalEmail: string;
+    address: string;
+    exitOn: string | null;
     phone: string;
     joinedOn: string | null;
     birthday: string | null;
@@ -74,6 +78,33 @@ export function ProfileForm({
           Joined on
         </label>
         <input id="joined_on" name="joined_on" type="date" defaultValue={person.joinedOn ?? ""} disabled={locked} className={`${inputClass} disabled:opacity-60`} />
+      </div>
+      <div>
+        <label htmlFor="exit_on" className={LABEL}>
+          Last working day
+        </label>
+        <input id="exit_on" name="exit_on" type="date" defaultValue={person.exitOn ?? ""} disabled={locked} className={`${inputClass} disabled:opacity-60`} />
+      </div>
+      <div>
+        <label htmlFor="gender" className={LABEL}>
+          Gender
+        </label>
+        <select id="gender" name="gender" defaultValue={person.gender} className={inputClass}>
+          <option value="">Not set</option>
+          {["Female", "Male", "Non-binary", "Prefer not to say"].map((gender) => <option key={gender}>{gender}</option>)}
+        </select>
+      </div>
+      <div>
+        <label htmlFor="personal_email" className={LABEL}>
+          Personal email
+        </label>
+        <input id="personal_email" name="personal_email" type="email" maxLength={254} defaultValue={person.personalEmail} className={inputClass} />
+      </div>
+      <div className="sm:col-span-2">
+        <label htmlFor="address" className={LABEL}>
+          Address
+        </label>
+        <textarea id="address" name="address" rows={2} maxLength={300} defaultValue={person.address} className={`${inputClass} h-auto py-2.5`} />
       </div>
       <div>
         <label htmlFor="phone" className={LABEL}>

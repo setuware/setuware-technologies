@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Briefcase, CalendarDays, CheckCircle2, Clock3, IdCard, Mail, MapPin, MessageSquareText, Phone, Plane, ShieldCheck, Timer, Trash2 } from "lucide-react";
+import { Briefcase, CalendarDays, CheckCircle2, Clock3, IdCard, Mail, MapPin, MessageSquareText, Phone, Plane, ShieldCheck, Timer, Trash2, UserRound } from "lucide-react";
 
 import { deleteUpdateAction } from "@/app/admin/work-actions";
 import { can, getUser, listUsers, seesAll } from "@/lib/cms/auth";
@@ -82,6 +82,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const today = localDay();
   const managerOfThem = person.managerId === user.id;
   const showWork = self || manage || managerOfThem || can(user, "attendance");
+  const showPrivate = self || manage || can(user, "payroll.manage");
   const canEdit = manage || self;
   // Task titles and notes follow the task page: your own, or everyone's with all-task access.
   const viewerId = self || seesAll(user, "tasks") ? null : user.id;
@@ -200,6 +201,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                   <Fact Icon={Mail} label="Email">
                     <a href={`mailto:${person.email}`} className="hover:underline">{person.email}</a>
                   </Fact>
+                  {showPrivate && person.gender ? <Fact Icon={UserRound} label="Gender">{person.gender}</Fact> : null}
+                  {showPrivate && person.personalEmail ? <Fact Icon={Mail} label="Personal email"><a href={`mailto:${person.personalEmail}`} className="hover:underline">{person.personalEmail}</a></Fact> : null}
+                  {showPrivate && person.address ? <Fact Icon={MapPin} label="Address">{person.address}</Fact> : null}
                   {person.phone ? <Fact Icon={Phone} label="Phone">{person.phone}</Fact> : null}
                   {person.location ? <Fact Icon={MapPin} label="Works from">{person.location}</Fact> : null}
                   {person.employeeCode ? <Fact Icon={IdCard} label="Employee ID">{person.employeeCode}</Fact> : null}
@@ -323,7 +327,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
           <Card className="p-6">
             <h3 className="text-sm font-semibold text-foreground">{manage ? "Profile details" : "My profile"}</h3>
             <p className="mb-5 mt-1 text-sm text-muted-foreground">
-              {manage ? "Job details, reporting line and personal details." : "You can change your contact details, skills and bio. Job details are set by an admin."}
+              {manage ? "Job details, reporting line and personal details." : "You can change your personal and contact details, skills and bio. Job details are set by an admin."}
             </p>
             <ProfileForm
               person={person}
@@ -540,4 +544,3 @@ function AttendanceCard({
     </div>
   );
 }
-
