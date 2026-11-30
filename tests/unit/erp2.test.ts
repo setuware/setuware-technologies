@@ -154,6 +154,31 @@ describe("payroll", () => {
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
   });
 
+  it("includes inactive employees only when they have activity in the payroll month", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const active = await member("active@example.com");
+    const inactiveAttendance = await member("attendance@example.com");
+    const inactiveLeave = await member("leave@example.com");
+    const inactiveQuiet = await member("quiet@example.com");
+    const joinedLater = await member("later@example.com");
+    const month = "2024-04";
+    for (const user of [active, inactiveAttendance, inactiveLeave, inactiveQuiet]) {
+      getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, user.id);
+      saveSalary(user.id, salary(), owner.id);
+    }
+    for (const user of [inactiveAttendance, inactiveLeave, inactiveQuiet]) getDb().prepare("UPDATE users SET active=0 WHERE id=?").run(user.id);
+    getDb().prepare("UPDATE users SET created_at='2024-05-01T00:00:00.000Z',joined_on='2024-05-01' WHERE id=?").run(joinedLater.id);
+    saveSalary(joinedLater.id, salary(), owner.id);
+    setAttendance(inactiveAttendance.id, `${month}-02`, `${month}-02T04:30:00.000Z`, `${month}-02T12:30:00.000Z`, "test");
+    getDb().prepare(
+      "INSERT INTO leave_requests (user_id,kind,leave_type,from_day,to_day,reason,status,created_at) VALUES (?,'leave','Unpaid','2024-03-31','2024-04-02','Approved leave','approved',?)",
+    ).run(inactiveLeave.id, new Date().toISOString());
+
+    const runId = createRun(month, owner.id);
+
+    expect(listSlipsForRun(runId, owner.id).map((slip) => slip.user_id).sort((a, b) => a - b)).toEqual([active.id, inactiveAttendance.id, inactiveLeave.id].sort((a, b) => a - b));
+  });
+
   it("keeps payslips visible after an employee is deleted", async () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");

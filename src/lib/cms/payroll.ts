@@ -176,7 +176,18 @@ export function createRun(month: string, actorId: number): number {
   const days = checkedMonth(month);
   const db = getDb();
   if (db.prepare("SELECT 1 FROM payroll_runs WHERE month=?").get(month)) throw new Error("A payroll run already exists for this month.");
-  const candidates = listUsers().filter((user) => user.active && (user.joinedOn ?? localDay(new Date(user.created_at))) <= days[days.length - 1] && salaryRaw(user.id));
+  const activityIds = new Set(
+    (db.prepare(
+      `SELECT user_id FROM attendance WHERE day BETWEEN ? AND ?
+       UNION
+       SELECT user_id FROM leave_requests WHERE kind='leave' AND status='approved' AND to_day>=? AND from_day<=?`,
+    ).all(days[0], days[days.length - 1], days[0], days[days.length - 1]) as { user_id: number }[]).map((row) => Number(row.user_id)),
+  );
+  const candidates = listUsers().filter((user) =>
+    (user.active || activityIds.has(user.id))
+    && (user.joinedOn ?? localDay(new Date(user.created_at))) <= days[days.length - 1]
+    && salaryRaw(user.id),
+  );
   const attendance = new Map(register(month, candidates.map((user) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
   db.exec("BEGIN IMMEDIATE");
   try {
