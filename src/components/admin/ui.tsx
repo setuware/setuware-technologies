@@ -34,9 +34,10 @@ export function PageHeader({
   );
 }
 
-export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
+export function Card({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
     <div
+      id={id}
       className={cn(
         "rounded-2xl border border-border/80 bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)]",
         className,

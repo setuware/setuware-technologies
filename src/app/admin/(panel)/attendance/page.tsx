@@ -169,7 +169,7 @@ export default async function MyAttendancePage({ searchParams }: { searchParams:
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="p-5 sm:p-6">
+        <Card id="request-leave" className="p-5 sm:p-6">
           <h2 className="mb-4 text-sm font-semibold text-foreground">Request leave</h2>
           <LeaveForm types={LEAVE_TYPES} earliest={addDays(today, -60)} />
         </Card>

@@ -25,7 +25,9 @@ import { attendanceByDay, expectedMinutes, pendingSheets, weekStart } from "@/li
 import { listTasks, taskCounts } from "@/lib/cms/tasks";
 import { requireUser } from "@/lib/cms/session";
 import { dashboardCounts, ENQUIRY_STATUSES, listApplications, listEnquiries } from "@/lib/cms/store";
-import { LogoMark } from "@/components/layout/logo";
+import { HolidayTiles, homeIcons, HomeHero, KpiTile, LeaveRings, SideCard } from "@/components/admin/dashboard-home";
+import { assetsFor } from "@/lib/cms/assets";
+import { listPayslipsFor } from "@/lib/cms/payroll";
 import { Funnel, RangeTabs, TrendChart } from "@/components/admin/charts";
 import { Avatar, Card, Empty, formatDay, PageHeader, Stat, StatusBadge, timeAgo } from "@/components/admin/ui";
 
@@ -83,7 +85,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"))
     .slice(0, 5);
   const taskStats = taskCounts(user.id, today);
-  const pendingApprovals = can(user, "attendance.manage") ? listRequests({ status: "pending" }).length : 0;
+  const myAssets = assetsFor(user.id);
+  const latestSlip = listPayslipsFor(user.id)[0] ?? null;
 
   const showAnalytics = can(user, "analytics");
   const metrics = periodMetrics(range);
@@ -136,48 +139,35 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      {/* Welcome banner */}
-      <section className="dark relative mb-7 overflow-hidden rounded-3xl bg-[#0b1020] p-6 text-white shadow-[0_24px_60px_-28px_rgba(11,16,32,0.8)] sm:p-8">
-        <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-80 rounded-full bg-[#2f56d8]/40 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-[#0a8ea6]/25 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -right-6 bottom-[-3.5rem] opacity-[0.08]">
-          <LogoMark className="size-64" />
-        </span>
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5fd0ec]">Setuware Core</p>
-            <h1 className="mt-2 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.2rem]">
-              {greeting}, {user.name.split(" ")[0]}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-white/65">
-              {showEnquiries && counts.enquiriesNew
-                ? `${counts.enquiriesNew} new ${counts.enquiriesNew === 1 ? "enquiry needs" : "enquiries need"} a reply.`
-                : "Everything is up to date."}
-              {showApplications && counts.applicationsNew
-                ? ` ${counts.applicationsNew} new ${counts.applicationsNew === 1 ? "application" : "applications"} to review.`
-                : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+      <HomeHero
+        greeting={greeting}
+        firstName={user.name.split(" ")[0]}
+        state={punch.state}
+        summary={[
+          showEnquiries && counts.enquiriesNew ? `${counts.enquiriesNew} new ${counts.enquiriesNew === 1 ? "enquiry needs" : "enquiries need"} a reply.` : "",
+          showApplications && counts.applicationsNew ? `${counts.applicationsNew} new ${counts.applicationsNew === 1 ? "application" : "applications"} to review.` : "",
+          taskStats.overdue ? `${taskStats.overdue} overdue ${taskStats.overdue === 1 ? "task" : "tasks"}.` : "",
+        ].filter(Boolean).join(" ") || "You're all caught up. Have a productive day."}
+        dayLine={
+          punch.record
+            ? `In at ${localTime(punch.record.check_in_at)}${punch.record.check_out_at ? ` · out at ${localTime(punch.record.check_out_at)}` : ""} · ${formatMinutes(workedMinutes(punch.record))} worked`
+            : "Check in to start your day."
+        }
+        actions={
+          <>
             {can(user, "posts") ? (
-              <Link
-                href="/admin/posts/new"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#0b1020] transition-opacity hover:opacity-90"
-              >
-                <Plus className="size-4" aria-hidden /> Write a post
+              <Link href="/admin/posts/new" className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[0.8rem] font-semibold text-[#0b1020] hover:opacity-90">
+                <Plus className="size-3.5" aria-hidden /> Write a post
               </Link>
             ) : null}
             {can(user, "jobs") ? (
-              <Link
-                href="/admin/jobs/new"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 text-sm font-semibold text-white transition-colors hover:bg-white/[0.12]"
-              >
-                <Plus className="size-4" aria-hidden /> Post a job
+              <Link href="/admin/jobs/new" className="inline-flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[0.8rem] font-semibold text-[#0b1020] hover:opacity-90">
+                <Plus className="size-3.5" aria-hidden /> Post a job
               </Link>
             ) : null}
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       {denied ? (
         <p className="mb-6 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
@@ -185,137 +175,141 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
 
-      <Card className="mb-6 grid overflow-hidden md:grid-cols-[18rem_1fr]">
-        <Link href="/admin/attendance" className="flex flex-col justify-between gap-4 border-b border-border p-5 transition-colors hover:bg-foreground/[0.02] md:border-b-0 md:border-r">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              <Clock3 className="size-3.5" aria-hidden /> My day
-            </p>
-            <p className="mt-2 font-display text-2xl font-semibold text-foreground">
-              {punch.state === "out" ? "Not checked in" : punch.state === "done" ? "Checked out" : punch.state === "break" ? "On a break" : "Working"}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {punch.record
-                ? `In at ${localTime(punch.record.check_in_at)}${punch.record.check_out_at ? ` · out at ${localTime(punch.record.check_out_at)}` : ""} · ${formatMinutes(workedMinutes(punch.record))} worked`
-                : "Check in to start your day."}
-            </p>
-          </div>
-          <span className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-[#2f56d8] dark:text-[#8fb0ff]">
-            {punch.state === "out" ? "Check in now" : "Open attendance"} <ArrowRight className="size-3.5" aria-hidden />
-          </span>
-          {pendingApprovals ? (
-            <span className="w-fit rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-              {pendingApprovals} leave {pendingApprovals === 1 ? "request" : "requests"} to approve
-            </span>
-          ) : null}
-        </Link>
-        <div className="p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-foreground">
-              My tasks <span className="font-normal text-muted-foreground">· {taskStats.open} open{taskStats.overdue ? `, ${taskStats.overdue} overdue` : ""}</span>
-              {taskStats.toReview ? (
-                <Link href="/admin/tasks?who=review" className="ml-2 rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
-                  {taskStats.toReview} to review
-                </Link>
-              ) : null}
-            </p>
-            <Link href="/admin/tasks" className="inline-flex items-center gap-1 text-sm font-medium text-setu-dark hover:underline dark:text-[#5fd0ec]">
-              Board <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
-          {myTasks.length ? (
-            <ul className="mt-3 flex flex-col divide-y divide-border">
-              {myTasks.map((task) => (
-                <li key={task.id} className="flex items-center gap-3 py-2 text-sm">
-                  <span
-                    aria-hidden
-                    className={`size-2 shrink-0 rounded-full ${task.priority === "urgent" ? "bg-red-500" : task.priority === "high" ? "bg-amber-500" : task.priority === "low" ? "bg-slate-400" : "bg-[#2f56d8]"}`}
-                  />
-                  <Link href={`/admin/tasks/${task.id}`} className="min-w-0 flex-1 truncate font-medium text-foreground hover:underline">
-                    {task.title}
-                  </Link>
-                  {task.due_date ? (
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 text-xs font-semibold ${task.due_date < today ? "text-red-600 dark:text-red-400" : task.due_date === today ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}
-                    >
-                      <CalendarClock className="size-3" aria-hidden />
-                      {task.due_date < today ? "Overdue" : task.due_date === today ? "Today" : task.due_date.slice(5)}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Nothing assigned to you.{" "}
-              <Link href="/admin/tasks/new" className="font-medium text-setu-dark hover:underline dark:text-[#5fd0ec]">
-                Add a task
-              </Link>
-            </p>
-          )}
-        </div>
-      </Card>
-
-      <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground">My leave</h2>
-            <Link href="/admin/attendance" className="inline-flex items-center gap-1 text-xs font-medium text-setu-dark hover:underline dark:text-[#5fd0ec]">
-              Attendance <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          </div>
-          {myLeave.length ? (
-            <ul className="mt-3 flex flex-col gap-2">
-              {myLeave.map((item) => (
-                <li key={item.type} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-foreground">{item.type}</span>
-                  <span className="shrink-0 text-muted-foreground">
-                    <strong className="text-foreground">{item.left} days</strong> left of {item.quota}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">No leave allowance is set for this year.</p>
-          )}
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="text-sm font-semibold text-foreground">Upcoming holidays</h2>
-          {upcomingHolidays.length ? (
-            <ul className="mt-2 flex flex-col divide-y divide-border text-sm">
-              {upcomingHolidays.map((holiday) => (
-                <li key={holiday.day} className="flex justify-between gap-3 py-2">
-                  <span className="min-w-0 truncate text-foreground">{holiday.name}</span>
-                  <span className="shrink-0 text-muted-foreground">{formatDay(holiday.day)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">No upcoming holidays scheduled.</p>
-          )}
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="text-sm font-semibold text-foreground">This week</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Monday–today</p>
-          <p className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">
-            {formatMinutes(weekWorked)} <span className="text-sm font-medium text-muted-foreground">of {formatMinutes(weekExpected)}</span>
-          </p>
-          <div
-            className="mt-3 h-2 overflow-hidden rounded-full bg-foreground/[0.06]"
-            role="progressbar"
-            aria-label="Weekly attendance progress"
-            aria-valuemin={0}
-            aria-valuemax={weekExpected}
-            aria-valuenow={Math.min(weekWorked, weekExpected)}
-          >
-            <span className="block h-full rounded-full bg-[#2f56d8]" style={{ width: `${weekProgress}%` }} />
-          </div>
-        </Card>
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <KpiTile
+          href="/admin/timesheets"
+          label="Hours this week"
+          value={formatMinutes(weekWorked)}
+          hint={`of ${formatMinutes(weekExpected)} target`}
+          tone="blue"
+          ring={weekProgress}
+          icon={<Clock3 className="size-6" />}
+        />
+        <KpiTile
+          href="/admin/tasks"
+          label="Open tasks"
+          value={taskStats.open}
+          hint={taskStats.overdue ? `${taskStats.overdue} overdue` : taskStats.toReview ? `${taskStats.toReview} to review` : "Nothing overdue"}
+          tone="violet"
+          icon={<homeIcons.ClipboardList className="size-6" />}
+        />
+        <KpiTile
+          href="/admin/attendance"
+          label="Leave left"
+          value={`${myLeave.reduce((sum, item) => sum + item.left, 0)} days`}
+          hint={myLeave.length ? myLeave.map((item) => `${item.type} ${item.left}`).join(" · ") : "No allowance set"}
+          tone="teal"
+          icon={<homeIcons.Palmtree className="size-6" />}
+        />
+        <KpiTile
+          href="/admin/attendance"
+          label="Next holiday"
+          value={upcomingHolidays[0] ? formatDay(upcomingHolidays[0].day) : "None set"}
+          hint={upcomingHolidays[0]?.name ?? "No upcoming holidays"}
+          tone="amber"
+          icon={<homeIcons.CalendarDays className="size-6" />}
+        />
       </div>
 
-      <TeamUpdates />
+      <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#7c3aed]/10 text-[#7c3aed] dark:text-[#c4b5fd]">
+                  <homeIcons.ClipboardList className="size-4" aria-hidden />
+                </span>
+                My tasks
+                <span className="font-normal text-muted-foreground">· {taskStats.open} open</span>
+                {taskStats.toReview ? (
+                  <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+                    {taskStats.toReview} to review
+                  </Link>
+                ) : null}
+              </h2>
+              <Link href="/admin/tasks" className="inline-flex items-center gap-1 text-xs font-semibold text-[#2f56d8] hover:underline dark:text-[#8fb0ff]">
+                Board <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            </div>
+            {myTasks.length ? (
+              <ul className="divide-y divide-border">
+                {myTasks.map((task) => (
+                  <li key={task.id}>
+                    <Link href={`/admin/tasks/${task.id}`} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-foreground/[0.03]">
+                      <span
+                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${task.priority === "urgent" ? "bg-red-500/12 text-red-700 dark:text-red-300" : task.priority === "high" ? "bg-amber-500/12 text-amber-700 dark:text-amber-300" : task.priority === "low" ? "bg-slate-500/12 text-slate-600 dark:text-slate-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]"}`}
+                      >
+                        {task.priority}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium text-foreground">{task.title}</span>
+                      {task.due_date ? (
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${task.due_date < today ? "bg-red-500/10 text-red-600 dark:text-red-400" : task.due_date === today ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-foreground/[0.05] text-muted-foreground"}`}
+                        >
+                          <CalendarClock className="size-3" aria-hidden />
+                          {task.due_date < today ? "Overdue" : task.due_date === today ? "Today" : formatDay(task.due_date)}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex flex-col items-center px-6 py-10 text-center">
+                <span className="mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <homeIcons.CheckCircle2 className="size-6" aria-hidden />
+                </span>
+                <p className="font-medium text-foreground">No open tasks</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  You&apos;re clear for now.{" "}
+                  <Link href="/admin/tasks/new" className="font-medium text-[#2f56d8] hover:underline dark:text-[#8fb0ff]">
+                    Add a task
+                  </Link>
+                </p>
+              </div>
+            )}
+          </Card>
+          <TeamUpdates />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <SideCard title="Leave balance" href="/admin/attendance#request-leave" link="Request" icon={<homeIcons.Palmtree className="size-4" aria-hidden />}>
+            <LeaveRings items={myLeave} />
+          </SideCard>
+          <SideCard title="Upcoming holidays" href="/admin/attendance" link="Calendar" icon={<homeIcons.CalendarDays className="size-4" aria-hidden />}>
+            <HolidayTiles items={upcomingHolidays} />
+          </SideCard>
+          <SideCard title="My equipment" href="/admin/assets" link="View" icon={<homeIcons.Laptop className="size-4" aria-hidden />}>
+            {myAssets.length ? (
+              <ul className="flex flex-col gap-2">
+                {myAssets.slice(0, 3).map((asset) => (
+                  <li key={asset.id}>
+                    <Link href={`/admin/assets/${asset.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-foreground/[0.03] px-3 py-2 text-sm hover:bg-foreground/[0.06]">
+                      <span className="min-w-0 truncate font-medium text-foreground">{asset.name}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{asset.tag}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No company equipment is assigned to you.</p>
+            )}
+          </SideCard>
+          <SideCard title="Latest payslip" href="/admin/payslips" link="All" icon={<homeIcons.Wallet className="size-4" aria-hidden />}>
+            {latestSlip ? (
+              <Link href={`/admin/payslips/${latestSlip.id}`} className="block rounded-xl bg-[linear-gradient(120deg,rgba(47,86,216,0.08),rgba(10,142,166,0.08))] p-4 hover:brightness-105">
+                <span className="block text-xs text-muted-foreground">
+                  {new Date(`${latestSlip.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })} · net pay
+                </span>
+                <span className="mt-1 block font-display text-2xl font-semibold tabular-nums text-foreground">
+                  {(latestSlip.net_paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" })}
+                </span>
+              </Link>
+            ) : (
+              <p className="text-sm text-muted-foreground">Your payslips appear here once payroll is finalized.</p>
+            )}
+          </SideCard>
+        </div>
+      </div>
 
       {attentionItems.length ? (
         <Card className="mb-6 overflow-hidden">
