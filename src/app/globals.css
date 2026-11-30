@@ -490,6 +490,8 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
   .payslip-print,
   .payslip-print * {
     visibility: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .payslip-print {
     position: fixed !important;

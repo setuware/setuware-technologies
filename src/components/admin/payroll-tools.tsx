@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 
-import { createPayrollRunAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
+import { createPayrollRunAction, lookupIfscAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
+import { computePay } from "@/lib/cms/payroll-calc";
+import { PROFESSIONAL_TAX_MONTHLY_PAISE, suggestSalary } from "@/lib/cms/salary-autofill";
 import type { SalaryProfile } from "@/lib/cms/payroll";
 import type { PayslipDetails } from "@/lib/cms/payroll";
 import { FormMessage, Label, SubmitButton } from "@/components/admin/form-bits";
@@ -11,26 +13,130 @@ import type { FormState } from "@/app/admin/actions";
 
 const rupees = (paise: number | null | undefined) => paise == null ? "" : (paise / 100).toFixed(2);
 
+const inr = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100);
+const toPaise = (text: string) => {
+  const amount = Math.round(Number(text) * 100);
+  return Number.isFinite(amount) && amount >= 0 ? amount : 0;
+};
+
+type AmountKey = "basic" | "hra" | "allowance" | "professional_tax" | "tds";
+
 export function SalaryForm({ userId, initial }: { userId: number; initial: SalaryProfile | null }) {
   const [state, action] = useActionState<FormState, FormData>(saveSalaryAction, {});
-  const fields = [
-    ["basic", "Basic pay (₹)", initial?.basicPaise],
-    ["hra", "HRA (₹)", initial?.hraPaise],
-    ["allowance", "Special allowance (₹)", initial?.allowancePaise],
-    ["professional_tax", "Professional tax (₹)", initial?.professionalTaxPaise],
-    ["tds", "TDS (₹)", initial?.tdsPaise],
-  ] as const;
-  return <form action={action} className="grid gap-4 sm:grid-cols-2">
+  const [amounts, setAmounts] = useState<Record<AmountKey, string>>({
+    basic: rupees(initial?.basicPaise),
+    hra: rupees(initial?.hraPaise),
+    allowance: rupees(initial?.allowancePaise),
+    professional_tax: rupees(initial?.professionalTaxPaise ?? PROFESSIONAL_TAX_MONTHLY_PAISE),
+    tds: rupees(initial?.tdsPaise),
+  });
+  const [pf, setPf] = useState(initial?.pfEnabled ?? true);
+  const [ctc, setCtc] = useState(() => (initial ? String(Math.round(((initial.basicPaise + initial.hraPaise + initial.allowancePaise) * 12) / 100)) : ""));
+  const [metro, setMetro] = useState(false);
+  const [fillNote, setFillNote] = useState("");
+  const [pan, setPan] = useState(initial?.pan ?? "");
+  const [ifsc, setIfsc] = useState(initial?.ifsc ?? "");
+  const [bankName, setBankName] = useState(initial?.bank_name ?? "");
+  const [bankHint, setBankHint] = useState("");
+  const [looking, startLookup] = useTransition();
+
+  const autofill = () => {
+    try {
+      const suggested = suggestSalary(Math.round(Number(ctc) * 100), metro);
+      setAmounts({
+        basic: rupees(suggested.basicPaise),
+        hra: rupees(suggested.hraPaise),
+        allowance: rupees(suggested.allowancePaise),
+        professional_tax: rupees(suggested.professionalTaxPaise),
+        tds: rupees(suggested.tdsPaise),
+      });
+      setPf(true);
+      setFillNote("Filled from CTC. Check the amounts, then save.");
+    } catch (error) {
+      setFillNote(error instanceof Error ? error.message : "Enter a valid annual CTC.");
+    }
+  };
+
+  const lookupBank = (code: string) => {
+    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) return;
+    startLookup(async () => {
+      const result = await lookupIfscAction(code);
+      if (result.bank) {
+        setBankName(result.bank);
+        setBankHint(result.branch ? `Branch: ${result.branch}` : "");
+      } else setBankHint(result.error ?? "");
+    });
+  };
+
+  const preview = (() => {
+    try {
+      return computePay({
+        salary: {
+          basicPaise: toPaise(amounts.basic),
+          hraPaise: toPaise(amounts.hra),
+          allowancePaise: toPaise(amounts.allowance),
+          pfEnabled: pf,
+          professionalTaxPaise: toPaise(amounts.professional_tax),
+          tdsPaise: toPaise(amounts.tds),
+        },
+        daysInMonth: 30,
+        employedDays: 30,
+        lopDays: 0,
+      });
+    } catch {
+      return null;
+    }
+  })();
+
+  const fields: [AmountKey, string][] = [
+    ["basic", "Basic pay (₹ / month)"],
+    ["hra", "HRA (₹ / month)"],
+    ["allowance", "Special allowance (₹ / month)"],
+    ["professional_tax", "Professional tax (₹ / month)"],
+    ["tds", "TDS (₹ / month)"],
+  ];
+
+  return <form action={action} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <input type="hidden" name="user_id" value={userId} />
-    {fields.map(([name, label, amount]) => <div key={name}><Label htmlFor={`salary-${name}`}>{label}</Label><input id={`salary-${name}`} name={name} type="number" min="0" step="0.01" required defaultValue={rupees(amount)} className={inputClass} /></div>)}
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="pf_enabled" defaultChecked={initial?.pfEnabled ?? true} className="size-4 accent-[#2f56d8]" /> Provident fund enabled</label>
-    <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
-      <div><Label htmlFor="salary-pan">PAN</Label><input id="salary-pan" name="pan" maxLength={10} defaultValue={initial?.pan} className={inputClass} /></div>
-      <div><Label htmlFor="salary-ifsc">IFSC</Label><input id="salary-ifsc" name="ifsc" maxLength={11} defaultValue={initial?.ifsc} className={inputClass} /></div>
-      <div><Label htmlFor="salary-bank-name">Bank name</Label><input id="salary-bank-name" name="bank_name" maxLength={100} defaultValue={initial?.bank_name} className={inputClass} /></div>
-      <div><Label htmlFor="salary-account">Bank account number</Label><input id="salary-account" name="bank_account" inputMode="numeric" maxLength={18} defaultValue={initial?.bank_account} className={inputClass} /></div>
+    <div className="grid gap-6">
+      <section className="rounded-2xl border border-[#2f56d8]/20 bg-[linear-gradient(135deg,rgb(47_86_216/0.08),rgb(34_211_238/0.06))] p-4 sm:p-5">
+        <h2 className="text-sm font-semibold text-foreground">Auto-fill from CTC</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Basic is 50% of gross, HRA is 40% of basic (50% in metros), and the rest is special allowance. TDS is an estimate under the new tax regime. Haryana has no professional tax.</p>
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <label className="min-w-40 flex-1 text-xs font-medium">Annual CTC (₹)<input value={ctc} onChange={(event) => setCtc(event.target.value)} type="number" min="1" step="1" inputMode="numeric" placeholder="e.g. 600000" className={`${inputClass} mt-1`} /></label>
+          <label className="text-xs font-medium">City<select value={metro ? "metro" : "other"} onChange={(event) => setMetro(event.target.value === "metro")} className={`${inputClass} mt-1`}><option value="other">Non-metro (HRA 40%)</option><option value="metro">Metro (HRA 50%)</option></select></label>
+          <button type="button" onClick={autofill} className={buttonClass.primary}>Auto-fill</button>
+        </div>
+        {fillNote ? <p className="mt-2 text-xs font-medium text-[#2f56d8] dark:text-[#8fb0ff]" role="status">{fillNote}</p> : null}
+      </section>
+      <section className="grid gap-4 sm:grid-cols-2">
+        {fields.map(([name, label]) => <div key={name}><Label htmlFor={`salary-${name}`}>{label}</Label><input id={`salary-${name}`} name={name} type="number" min="0" step="0.01" required value={amounts[name]} onChange={(event) => setAmounts((current) => ({ ...current, [name]: event.target.value }))} className={inputClass} /></div>)}
+        <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="pf_enabled" checked={pf} onChange={(event) => setPf(event.target.checked)} className="size-4 accent-[#2f56d8]" /> Provident fund (12% of basic, up to ₹1,800)</label>
+      </section>
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div><Label htmlFor="salary-pan">PAN</Label><input id="salary-pan" name="pan" maxLength={10} value={pan} onChange={(event) => setPan(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title="10 characters, e.g. ABCDE1234F" placeholder="ABCDE1234F" className={inputClass} /></div>
+        <div><Label htmlFor="salary-ifsc">IFSC</Label><input id="salary-ifsc" name="ifsc" maxLength={11} value={ifsc} onChange={(event) => { const code = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); setIfsc(code); if (code.length === 11) lookupBank(code); }} pattern="[A-Z]{4}0[A-Z0-9]{6}" title="11 characters, e.g. HDFC0001234" placeholder="HDFC0001234" className={inputClass} />{looking ? <p className="mt-1 text-xs text-muted-foreground">Looking up bank…</p> : bankHint ? <p className="mt-1 text-xs text-muted-foreground">{bankHint}</p> : null}</div>
+        <div><Label htmlFor="salary-bank-name">Bank name</Label><input id="salary-bank-name" name="bank_name" maxLength={100} value={bankName} onChange={(event) => setBankName(event.target.value)} placeholder="Filled from IFSC" className={inputClass} /></div>
+        <div><Label htmlFor="salary-account">Bank account number</Label><input id="salary-account" name="bank_account" inputMode="numeric" maxLength={18} pattern="[0-9]{9,18}" title="9–18 digits" defaultValue={initial?.bank_account} className={inputClass} /></div>
+      </section>
+      <div><FormMessage state={state} /><SubmitButton>Save salary profile</SubmitButton></div>
     </div>
-    <div className="sm:col-span-2"><FormMessage state={state} /><SubmitButton>Save salary profile</SubmitButton></div>
+    <aside className="h-fit rounded-2xl border border-border bg-background/60 p-5 lg:sticky lg:top-24">
+      <h2 className="text-sm font-semibold text-foreground">Monthly preview</h2>
+      <p className="text-xs text-muted-foreground">For a full month with no unpaid days</p>
+      {preview ? <>
+        <dl className="mt-4 grid gap-2 text-sm">
+          {preview.earnings.map((line) => <div key={line.label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{line.label}</dt><dd className="tabular-nums">{inr(line.paise)}</dd></div>)}
+          <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><dt>Gross</dt><dd className="tabular-nums">{inr(preview.grossPaise)}</dd></div>
+          {preview.deductions.map((line) => <div key={line.label} className="flex justify-between gap-3 text-red-700 dark:text-red-300"><dt>{line.label}</dt><dd className="tabular-nums">−{inr(line.paise)}</dd></div>)}
+        </dl>
+        <div className="mt-4 rounded-xl bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] p-4 text-white">
+          <p className="text-xs opacity-80">Take-home pay</p>
+          <p className="font-display text-2xl font-semibold tabular-nums">{inr(preview.netPaise)}</p>
+          <p className="mt-1 text-xs opacity-80">{inr(preview.grossPaise * 12)} gross a year</p>
+        </div>
+      </> : <p className="mt-4 text-sm text-muted-foreground">Enter a basic pay above ₹0 to see the preview.</p>}
+    </aside>
   </form>;
 }
 

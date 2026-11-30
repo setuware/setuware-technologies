@@ -84,3 +84,21 @@ export async function payrollOperationAction(_state: FormState, form: FormData):
     return { error: error instanceof Error ? error.message : "Payroll could not be updated." };
   }
 }
+
+/** Looks up a bank and branch for an IFSC so the salary form can fill the bank name. */
+export async function lookupIfscAction(code: string): Promise<{ bank?: string; branch?: string; error?: string }> {
+  await requireUser("payroll.manage");
+  const ifsc = String(code ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) return { error: "Enter a valid 11-character IFSC." };
+  try {
+    const response = await fetch(`https://ifsc.razorpay.com/${ifsc}`, { signal: AbortSignal.timeout(4000), cache: "force-cache" });
+    if (response.status === 404) return { error: "No bank branch found for this IFSC." };
+    if (!response.ok) return { error: "Bank lookup is unavailable; enter the bank name yourself." };
+    const data = (await response.json()) as { BANK?: unknown; BRANCH?: unknown; CITY?: unknown };
+    const bank = typeof data.BANK === "string" ? data.BANK.slice(0, 100) : "";
+    const branch = [data.BRANCH, data.CITY].filter((part): part is string => typeof part === "string" && part.length > 0).join(", ").slice(0, 160);
+    return bank ? { bank, branch } : { error: "No bank branch found for this IFSC." };
+  } catch {
+    return { error: "Bank lookup is unavailable; enter the bank name yourself." };
+  }
+}
