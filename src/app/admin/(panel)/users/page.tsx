@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { updateUserAction, userSecurityAction } from "@/app/admin/actions";
 import { can, listUsers } from "@/lib/cms/auth";
 import { listRoles } from "@/lib/cms/rbac";
+import { listAssets } from "@/lib/cms/assets";
 import { emailConfigured } from "@/lib/lead-email";
 import { requireUser } from "@/lib/cms/session";
 import { ShieldAlert, UserPlus } from "lucide-react";
@@ -26,6 +29,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const me = await requireUser("users");
   const { error, removed } = await searchParams;
   const users = listUsers();
+  const canViewAssets = can(me, "assets.view") || can(me, "assets.manage");
+  const holding = new Map<number, number>();
+  if (canViewAssets) for (const asset of listAssets()) if (asset.assigned_to != null) holding.set(asset.assigned_to, (holding.get(asset.assigned_to) ?? 0) + 1);
   const roles = Object.fromEntries(listRoles().map((role) => [role.key, role.name]));
   const manage = can(me, "users.manage");
   const now = new Date().toISOString();
@@ -111,6 +117,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <p className="text-xs text-muted-foreground">
                       {user.email} · {user.last_login_at ? `last sign-in ${timeAgo(user.last_login_at)}` : "never signed in"}
                     </p>
+                    {(holding.get(user.id) ?? 0) > 0 ? <Link href={`/admin/assets?user=${user.id}`} className="mt-1 inline-block text-xs font-medium text-[#2f56d8] hover:underline dark:text-[#8fb0ff]">Holding {holding.get(user.id)} items of equipment</Link> : null}
                     {manage && user.id !== me.id ? <UserAccess id={user.id} invited={!user.hasPassword} /> : null}
                     {manage && user.id !== me.id ? (
                       <div className="mt-2 flex flex-wrap gap-3 text-xs">

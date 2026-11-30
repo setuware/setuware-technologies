@@ -13,6 +13,7 @@ describe("required two-step sign-in", () => {
     expect(needsTwoFactorSetup({ permissions: ["users.manage"], twoFactor: false }, true)).toBe(true);
     expect(needsTwoFactorSetup({ permissions: ["roles.manage"], twoFactor: false }, true)).toBe(true);
     expect(needsTwoFactorSetup({ permissions: ["settings.manage"], twoFactor: false }, true)).toBe(true);
+    expect(needsTwoFactorSetup({ permissions: ["payroll.manage"], twoFactor: false }, true)).toBe(true);
     expect(needsTwoFactorSetup({ permissions: ["settings.manage"], twoFactor: true }, true)).toBe(false);
     expect(needsTwoFactorSetup({ permissions: ["tasks.view"], twoFactor: false }, true)).toBe(false);
     expect(needsTwoFactorSetup({ permissions: ["settings.manage"], twoFactor: false }, false)).toBe(false);

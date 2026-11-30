@@ -539,7 +539,7 @@ export async function updateUserAction(form: FormData): Promise<void> {
   // Never leave the portal without an active owner.
   const removingOwner = target.role === "owner" && (role !== "owner" || !active);
   if (removingOwner && ownerCount() <= 1) redirect("/admin/users?error=last-owner");
-  updateUser(id, { role: getRole(role) ? role : target.role, active });
+  updateUser(id, { role: getRole(role) ? role : target.role, active }, owner.id);
   audit(owner.name, "updated team member", "user", `${target.name} → ${role}${active ? "" : " (disabled)"}`);
   const changes = [
     getRole(role) && role !== target.role ? `role changed from *${esc(roleName(target.role))}* to *${esc(roleName(role))}*` : "",
@@ -556,7 +556,7 @@ export async function removeUserAction(form: FormData): Promise<void> {
   if (!target) redirect("/admin/users");
   if (target.id === owner.id) redirect("/admin/users?error=self");
   if (target.role === "owner" && target.active && ownerCount() <= 1) redirect("/admin/users?error=last-owner");
-  deleteUser(target.id);
+  deleteUser(target.id, owner.id);
   audit(owner.name, "removed team member", "user", `${target.name} (${target.email})`);
   slackSecurity(`Team member removed · ${target.name}`, `${esc(owner.name)} removed *${esc(target.name)}* (${esc(target.email)}) and their Setuware Core access.`);
   slackTeam(`Team member removed · ${target.name}`, `${esc(owner.name)} removed *${esc(target.name)}* from the team.`);

@@ -12,7 +12,7 @@ import { listClaims } from "@/lib/cms/expenses";
 import { mayApproveFor } from "@/lib/cms/notify";
 import { AdminShell } from "@/components/admin/shell";
 
-const AREAS = ["leads", "roles.manage", "enquiries", "bookings", "subscribers", "analytics", "posts", "jobs", "media", "applications", "users", "templates", "settings.manage", "attendance", "timesheets", "expenses", "documents.manage"] as const;
+const AREAS = ["leads", "roles.manage", "enquiries", "bookings", "subscribers", "analytics", "posts", "jobs", "media", "applications", "users", "templates", "settings.manage", "attendance", "timesheets", "expenses", "documents.manage", "assets", "payroll"] as const;
 
 // Signed-in pages block on the session; per the Cache Components auth guide,
 // they opt out of instant-navigation validation.
@@ -33,7 +33,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
   const counts = dashboardCounts();
   // Managers see their own team's attendance and timesheets even without the wider permission.
   const manages = reportIds(user.id).length > 0;
-  const areas = AREAS.filter((area) => can(user, area) || (manages && (area === "attendance" || area === "timesheets" || area === "expenses")));
+  const areas = AREAS.filter((area) => can(user, area) || (area === "payroll" && can(user, "payroll.manage")) || (manages && (area === "attendance" || area === "timesheets" || area === "expenses")));
   const today = presence(user.id);
   const timer = runningTimer(user.id);
   const tasks = taskCounts(user.id, localDay());

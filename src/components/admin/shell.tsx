@@ -28,6 +28,7 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  Laptop,
   LogOut,
   Menu,
   MessageSquareText,
@@ -36,6 +37,7 @@ import {
   UserCircle,
   Users,
   UsersRound,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -64,6 +66,7 @@ const NAV = [
   { group: "Work", href: "/admin/timesheets", label: "My timesheet", Icon: Sheet, area: null },
   { group: "Work", href: "/admin/attendance", label: "My attendance", Icon: Clock3, area: null },
   { group: "Work", href: "/admin/expenses", label: "My expenses", Icon: Receipt, area: null },
+  { group: "Work", href: "/admin/payslips", label: "My payslips", Icon: Wallet, area: null },
   { group: "Work", href: "/admin/expenses/team", label: "Team expenses", Icon: Receipt, area: "expenses" },
   { group: "Work", href: "/admin/timesheets/team", label: "Team timesheets", Icon: ClipboardCheck, area: "timesheets" },
   { group: "Work", href: "/admin/attendance/team", label: "Team attendance", Icon: CalendarCheck, area: "attendance" },
@@ -77,12 +80,14 @@ const NAV = [
   { group: "People", href: "/admin/people", label: "Team directory", Icon: Contact, area: null },
   { group: "People", href: "/admin/updates", label: "Team updates", Icon: MessageSquareText, area: null },
   { group: "People", href: "/admin/documents", label: "Documents", Icon: Files, area: null },
+  { group: "People", href: "/admin/assets", label: "Equipment", Icon: Laptop, area: null },
   { group: "People", href: "/admin/applications", label: "Applications", Icon: UsersRound, area: "applications" },
   { group: "Account", href: "/admin/account", label: "Password & security", Icon: UserCircle, area: null },
   { group: "Admin", href: "/admin/users", label: "Team", Icon: Users, area: "users" },
   { group: "Admin", href: "/admin/roles", label: "Roles & access", Icon: ShieldCheck, area: "roles.manage" },
   { group: "Admin", href: "/admin/templates", label: "Email templates", Icon: MailPlus, area: "templates" },
   { group: "Admin", href: "/admin/settings", label: "Site settings", Icon: Settings, area: "settings.manage" },
+  { group: "Admin", href: "/admin/payroll", label: "Payroll", Icon: Wallet, area: "payroll" },
 ] as const;
 
 /** Shortcuts in the phone tab bar, when the user can see them. */
@@ -246,15 +251,6 @@ export function AdminShell({
         </span>
       </Link>
       <div className="relative flex min-h-0 flex-1 flex-col">{nav}</div>
-      {install ? (
-        <button
-          type="button"
-          onClick={promptInstall}
-          className="relative mx-3 mt-4 flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] py-2 text-xs font-semibold text-white hover:brightness-110"
-        >
-          <Download className="size-3.5" aria-hidden /> Install app
-        </button>
-      ) : null}
       <div className="relative mx-3 mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
         <Link href={`/admin/people/${user.id}`} title="My profile" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-1 hover:bg-white/[0.04]">
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-xs font-bold">
@@ -298,6 +294,11 @@ export function AdminShell({
             <span className="hidden font-[family-name:var(--font-brand)] font-bold tracking-[0.06em] min-[440px]:inline">CORE</span>
           </Link>
           <div className="ml-auto mr-1 min-w-0">{presenceBar}</div>
+          {install ? (
+            <button type="button" onClick={promptInstall} aria-label="Install app" title="Install app" className="rounded-lg p-2 hover:bg-white/10">
+              <Download className="size-5" aria-hidden />
+            </button>
+          ) : null}
           <Link href="/admin/search" aria-label="Search Core" className="rounded-lg p-2 hover:bg-white/10">
             <Search className="size-5" aria-hidden />
           </Link>
@@ -325,6 +326,15 @@ export function AdminShell({
             <p className="mr-4 text-xs text-muted-foreground">
               {new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date())}
             </p>
+            {install ? (
+              <button
+                type="button"
+                onClick={promptInstall}
+                className="mr-2 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] px-3 py-1 text-xs font-semibold text-white hover:brightness-110"
+              >
+                <Download className="size-3.5" aria-hidden /> Install app
+              </button>
+            ) : null}
             <a href={site.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
               <ExternalLink className="size-3.5" aria-hidden /> View website
             </a>

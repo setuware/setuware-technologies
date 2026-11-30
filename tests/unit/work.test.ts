@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   checkIn,
   checkOut,
+  addHoliday,
   decideRequest,
   endBreak,
   isLate,
   leaveBalance,
   localDay,
+  listRequests,
   presence,
   recordFor,
   register,
@@ -20,7 +22,7 @@ import {
   workedMinutes,
 } from "@/lib/cms/attendance";
 import { createUser } from "@/lib/cms/auth";
-import { resetDb } from "@/lib/cms/db";
+import { getDb, resetDb } from "@/lib/cms/db";
 import { createTask, getTask, listTasks, logTime, moveTask, runningTimer, startTimer, stopTimer, taskCounts } from "@/lib/cms/tasks";
 import { decideSheet, isLocked, setCell, sheetRows, submitSheet, weekStart } from "@/lib/cms/timesheets";
 
@@ -89,6 +91,39 @@ describe("attendance", () => {
     expect(casual).toMatchObject({ used: 3, left: 9 });
     const board = todayBoard([{ id: asha, name: "Asha" }], at("2026-11-10T06:00:00Z"));
     expect(board[0]).toMatchObject({ state: "leave", leave: "Casual" });
+  });
+
+  it("does not count approved leave on weekly offs or holidays", () => {
+    addHoliday("2026-11-09", "Founders day");
+    const id = requestLeave(asha, { type: "Unpaid", from: "2026-11-07", to: "2026-11-10", halfDay: false, reason: "Family" });
+    decideRequest(id, true, "Ravi");
+
+    const [row] = register("2026-11", [{ id: asha, name: "Asha" }], at("2026-11-06T06:00:00Z"));
+    const code = (day: string) => row.cells.find((cell) => cell.day === day)?.code;
+
+    expect(code("2026-11-07")).toBe("L");
+    expect(code("2026-11-08")).toBe("WO");
+    expect(code("2026-11-09")).toBe("H");
+    expect(code("2026-11-10")).toBe("L");
+    expect(row.totals.leave).toBe(2);
+  });
+
+  it("loads all approved requests for the register while keeping the normal list cap", () => {
+    const insert = getDb().prepare(
+      "INSERT INTO leave_requests (user_id,kind,leave_type,from_day,to_day,reason,status,created_at) VALUES (?,'leave','Casual','2026-11-02','2026-11-02','Fixture','approved',?)",
+    );
+    for (let index = 0; index < 300; index++) {
+      insert.run(20_000 + index, new Date(Date.parse("2026-11-01T00:00:00.000Z") + index * 1000).toISOString());
+    }
+    insert.run(asha, "2026-10-31T00:00:00.000Z");
+
+    const filter = { status: "approved", from: "2026-11-01", to: "2026-11-30" };
+    expect(listRequests(filter)).toHaveLength(300);
+    expect(listRequests({ ...filter, limit: null })).toHaveLength(301);
+
+    const [row] = register("2026-11", [{ id: asha, name: "Asha" }], at("2026-11-05T06:00:00Z"));
+    expect(row.cells.find((cell) => cell.day === "2026-11-02")?.code).toBe("L");
+    expect(row.totals.leave).toBe(1);
   });
 
   it("applies an approved correction to the day", () => {

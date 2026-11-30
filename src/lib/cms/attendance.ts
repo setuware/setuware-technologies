@@ -313,7 +313,7 @@ export function deleteAttendance(userId: number, day: string): void {
 
 const REQUEST_SELECT = "SELECT r.*, COALESCE(u.name, 'Former member') AS user_name FROM leave_requests r LEFT JOIN users u ON u.id = r.user_id";
 
-export function listRequests(filter: { userId?: number; status?: string; from?: string; to?: string } = {}): LeaveRequest[] {
+export function listRequests(filter: { userId?: number; status?: string; from?: string; to?: string; limit?: number | null } = {}): LeaveRequest[] {
   const where: string[] = [];
   const params: unknown[] = [];
   if (filter.userId) {
@@ -328,8 +328,10 @@ export function listRequests(filter: { userId?: number; status?: string; from?: 
     where.push("r.to_day >= ? AND r.from_day <= ?");
     params.push(filter.from, filter.to);
   }
+  const limit = filter.limit === null ? "" : " LIMIT ?";
+  if (filter.limit !== null) params.push(filter.limit ?? 300);
   return getDb()
-    .prepare(`${REQUEST_SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY r.created_at DESC LIMIT 300`)
+    .prepare(`${REQUEST_SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY r.created_at DESC${limit}`)
     .all(...params) as LeaveRequest[];
 }
 
@@ -458,9 +460,9 @@ function codeFor(
     if (minutes >= settings.halfDayHours * 60) return { code: "HD", minutes };
     return { code: "S", minutes };
   }
-  if (leave) return { code: leave.leave_type === "Work from home" ? "WFH" : leave.half_day ? "HL" : "L", minutes: 0 };
   if (holiday) return { code: "H", minutes: 0 };
   if (settings.weeklyOff.includes(weekday(day))) return { code: "WO", minutes: 0 };
+  if (leave) return { code: leave.leave_type === "Work from home" ? "WFH" : leave.half_day ? "HL" : "L", minutes: 0 };
   if (day >= today) return { code: "", minutes: 0 };
   return { code: "A", minutes: 0 };
 }
@@ -471,7 +473,7 @@ export function register(month: string, users: { id: number; name: string; creat
   const today = localDay(now);
   const holidays = new Map(listHolidays(month.slice(0, 4)).map((holiday) => [holiday.day, holiday.name]));
   const records = getDb().prepare("SELECT * FROM attendance WHERE day LIKE ?").all(`${month}-%`) as AttendanceRecord[];
-  const leaves = listRequests({ status: "approved", from: days[0], to: days[days.length - 1] }).filter((request) => request.kind === "leave");
+  const leaves = listRequests({ status: "approved", from: days[0], to: days[days.length - 1], limit: null }).filter((request) => request.kind === "leave");
   return users.map((user) => {
     const joined = user.created_at ? localDay(new Date(user.created_at)) : "";
     const totals = { present: 0, half: 0, leave: 0, absent: 0, late: 0, minutes: 0 };
