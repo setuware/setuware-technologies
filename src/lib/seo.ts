@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { site } from "./site";
-import { founder } from "./team";
+import { founder, profileUrls } from "./team";
 
 /**
  * Metadata helpers.
@@ -119,15 +119,55 @@ export function pageMetadata({
   };
 }
 
+/** Path of the founder's profile page. */
+export const FOUNDER_PATH = `/about/${founder.slug}`;
+export const FOUNDER_ID = `${site.url}/#founder`;
+
 /**
- * Founder's public profiles, as confirmed by the owner. Inlined here because
- * `team.ts` does not carry GitHub or X links; move them there if it grows them.
+ * The founder as a schema.org Person: name, photo, role and the profiles
+ * Google uses to tie his LinkedIn, GitHub and X accounts to one entity.
  */
-const FOUNDER_PROFILES = [
-  "https://www.linkedin.com/in/satyamraj1/",
-  "https://github.com/stymrj",
-  "https://x.com/ersatyamraj",
-] as const;
+export function founderPersonNode() {
+  return {
+    "@type": "Person",
+    "@id": FOUNDER_ID,
+    name: founder.name,
+    alternateName: founder.handles,
+    jobTitle: "Founder",
+    description: founder.bio,
+    email: founder.email,
+    url: absolute(FOUNDER_PATH),
+    ...(founder.photo
+      ? { image: { "@type": "ImageObject", url: absolute(founder.photo), width: 640, height: 640 } }
+      : {}),
+    homeLocation: { "@type": "Place", name: `${founder.location}, India` },
+    sameAs: profileUrls(founder),
+    worksFor: { "@id": ORGANIZATION_ID },
+    knowsAbout: [
+      "Web development",
+      "Mobile app development",
+      "Custom software",
+      "Cloud and DevOps",
+      "AI and automation",
+    ],
+  };
+}
+
+/** ProfilePage for the founder's page; the Person node is its main entity. */
+export function founderProfileJsonLd() {
+  const url = absolute(FOUNDER_PATH);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${url}#profile`,
+    url,
+    name: `${founder.name} — ${founder.role}`,
+    inLanguage: "en-IN",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": FOUNDER_ID },
+    mainEntity: founderPersonNode(),
+  };
+}
 
 /** `site.hours` (Mon–Sat, 10:00–19:00 IST) as schema.org opening hours. */
 const OFFICE_HOURS_SPEC = {
@@ -169,16 +209,7 @@ export function organizationJsonLd() {
     description: site.description,
     slogan: site.slogan,
     foundingDate: site.founded,
-    founder: {
-      "@type": "Person",
-      "@id": `${site.url}/#founder`,
-      name: founder.name,
-      jobTitle: "Founder",
-      email: founder.email,
-      url: absolute("/about"),
-      sameAs: [...FOUNDER_PROFILES],
-      worksFor: { "@id": ORGANIZATION_ID },
-    },
+    founder: founderPersonNode(),
     priceRange: "₹₹",
     currenciesAccepted: "INR",
     address: POSTAL_ADDRESS,

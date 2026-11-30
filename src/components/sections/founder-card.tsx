@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Mail, MapPin, Quote } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Mail, MapPin, Quote } from "lucide-react";
 
 import type { TeamMember } from "@/lib/team";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ function Portrait({ person }: { person: TeamMember }) {
         {person.photo ? (
           <Image
             src={person.photo}
-            alt={`Portrait of ${person.name}`}
+            alt={`${person.name}, ${person.role}`}
             fill
             sizes="(min-width: 1024px) 14rem, 12rem"
             className="object-cover"
@@ -92,7 +93,13 @@ export function FounderCard({ person }: { person: TeamMember }) {
             id="founder-name"
             className="font-display text-[1.9rem] font-semibold leading-tight text-foreground sm:text-[2.2rem]"
           >
-            {person.name}
+            {person.slug ? (
+              <Link href={`/about/${person.slug}`} className="transition-colors hover:text-setu">
+                {person.name}
+              </Link>
+            ) : (
+              person.name
+            )}
           </h3>
           <p className="mt-1.5 text-[0.95rem] font-semibold text-setu">
             {person.role}
@@ -125,7 +132,7 @@ export function FounderCard({ person }: { person: TeamMember }) {
                   key={label}
                   href={href}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="me noopener noreferrer"
                   aria-label={`${person.name} on ${label}`}
                   title={label}
                   className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground/75 transition-[border-color,color,transform] duration-200 hover:border-setu/50 hover:text-setu motion-safe:hover:-translate-y-0.5"
@@ -135,6 +142,15 @@ export function FounderCard({ person }: { person: TeamMember }) {
               ))}
             </div>
           </div>
+          {person.slug ? (
+            <Link
+              href={`/about/${person.slug}`}
+              className="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-setu hover:underline"
+            >
+              Full profile of {person.name}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          ) : null}
         </div>
       </div>
     </article>

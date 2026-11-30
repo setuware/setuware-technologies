@@ -1,6 +1,7 @@
 import { caseStudies, services } from "@/lib/content";
-import { HOME_DESCRIPTION } from "@/lib/seo";
+import { FOUNDER_PATH, HOME_DESCRIPTION } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { founder, profileUrls } from "@/lib/team";
 
 /** Plain-text site summary for AI assistants and answer engines (llmstxt.org). */
 export function GET() {
@@ -20,6 +21,7 @@ export function GET() {
     "",
     "## Company",
     `- [About](${url("/about")})`,
+    `- [${founder.name}, founder](${url(FOUNDER_PATH)}): ${profileUrls(founder).join(", ")}`,
     `- [Process](${url("/process")})`,
     `- [Pricing](${url("/pricing")})`,
     `- [Contact](${url("/contact")})`,

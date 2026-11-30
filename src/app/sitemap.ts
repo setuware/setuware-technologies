@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { caseStudies, services } from "@/lib/content";
 import { industries } from "@/lib/industries";
 import { getOpenJobs, getPublishedPosts } from "@/lib/cms/public";
+import { FOUNDER_PATH } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { currentDateIso } from "@/lib/time";
 
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { path: "/estimate", priority: 0.9, changeFrequency: "monthly" },
       { path: "/book", priority: 0.8, changeFrequency: "monthly" },
       { path: "/about", priority: 0.6, changeFrequency: "yearly" },
+      { path: FOUNDER_PATH, priority: 0.6, changeFrequency: "yearly" },
       { path: "/careers", priority: 0.5, changeFrequency: "monthly" },
       { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
       { path: "/contact", priority: 0.8, changeFrequency: "yearly" },
