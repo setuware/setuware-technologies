@@ -29,8 +29,9 @@ function indianNumber(value: number): string {
 }
 
 export function amountInWords(amount: number): string {
-  if (!Number.isFinite(amount) || amount < 0 || Math.round(amount * 100) !== amount * 100) throw new Error("Amount must be a non-negative rupee value with up to two decimals.");
-  const totalPaise = Math.round(amount * 100);
+  const amountPaise = amount * 100;
+  const totalPaise = Math.round(amountPaise);
+  if (!Number.isFinite(amount) || amount < 0 || Math.abs(totalPaise - amountPaise) > 1e-6) throw new Error("Amount must be a non-negative rupee value with up to two decimals.");
   const rupees = Math.floor(totalPaise / 100);
   const coins = totalPaise % 100;
   const title = (text: string) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());

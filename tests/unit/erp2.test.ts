@@ -250,8 +250,13 @@ describe("Indian currency in words", () => {
     [5, "Rupees Five Only"],
     [100_000, "Rupees One Lakh Only"],
     [42_350.5, "Rupees Forty-Two Thousand Three Hundred Fifty and Fifty Paise Only"],
+    [20_833.33, "Rupees Twenty Thousand Eight Hundred Thirty-Three and Thirty-Three Paise Only"],
     [12_345_678, "Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only"],
   ] as const)("formats ₹%s", (amount, expected) => {
     expect(amountInWords(amount)).toBe(expected);
+  });
+
+  it("rejects values with a fractional paise", () => {
+    expect(() => amountInWords(20_833.335)).toThrow("up to two decimals");
   });
 });
