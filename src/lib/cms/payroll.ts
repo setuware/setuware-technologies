@@ -288,6 +288,7 @@ export function recalculateRun(runId: number, actorId: number): void {
   const days = checkedMonth(run.month);
   const users = new Map(listUsers().map((user) => [user.id, user]));
   for (const slip of slipRows(runId)) {
+    if (slip.user_id === actorId && actor.role !== "owner") continue;
     const user = users.get(slip.user_id);
     const profile = salaryRaw(slip.user_id);
     if (!user || !profile) continue;

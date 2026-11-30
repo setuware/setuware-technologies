@@ -134,6 +134,25 @@ describe("payroll", () => {
     expect(recalculated).toMatchObject({ bonus_paise: 12_345, other_deduction_paise: 2345, note: "One-time adjustment", salary: { basicPaise: 400_000 } });
   });
 
+  it("does not recalculate a payroll manager's own payslip", async () => {
+    const owner = await member("owner@example.com", "owner");
+    getDb().prepare("UPDATE roles SET permissions=? WHERE key='developer'").run(JSON.stringify(["payroll.view", "payroll.manage"]));
+    const manager = await member("manager@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, manager.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(manager.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(manager.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    saveSalary(manager.id, salary({ basicPaise: 400_000 }), owner.id);
+
+    recalculateRun(runId, manager.id);
+
+    expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
+  });
+
   it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");
