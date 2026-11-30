@@ -54,7 +54,7 @@ export default async function TeamTimesheetsPage({ searchParams }: { searchParam
             <Download className="size-4" aria-hidden /> Export CSV
           </a>
         </div>
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-sm">
             <thead className={theadClass}>
               <tr>
@@ -93,6 +93,18 @@ export default async function TeamTimesheetsPage({ searchParams }: { searchParam
             </tbody>
           </table>
         </div>
+        <ul className="divide-y divide-border sm:hidden">{sheets.map((item) => {
+          const status = STATUS_STYLE[item.sheet.status];
+          return <li key={item.userId} className={cn("p-4", person?.userId === item.userId && "bg-[#2f56d8]/[0.04]")}>
+            <Link href={`/admin/timesheets/team?week=${monday}&person=${item.userId}`} className="font-semibold text-foreground hover:underline">{item.name}</Link>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <div><dt className="text-muted-foreground">Logged</dt><dd className={cn("mt-0.5 font-semibold tabular-nums", item.logged < item.expected * 0.8 ? "text-amber-600 dark:text-amber-400" : "text-foreground")}>{hm(item.logged)} <span className="font-normal text-muted-foreground">/ {hm(item.expected)}</span></dd></div>
+              <div><dt className="text-muted-foreground">At work</dt><dd className="mt-0.5 tabular-nums">{hm(item.atWork)}</dd></div>
+              <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", status.style)}>{status.label}</span>{item.sheet.note ? <p className="mt-1 max-w-56 truncate text-muted-foreground" title={item.sheet.note}>“{item.sheet.note}”</p> : null}</dd></div>
+              <div><dt className="text-muted-foreground">Decision</dt><dd className="mt-0.5">{mayApproveFor(user, item.userId, "timesheets.approve") ? <SheetDecision userId={item.userId} week={monday} status={item.sheet.status} /> : "—"}</dd></div>
+            </dl>
+          </li>;
+        })}</ul>
       </Card>
 
       {person ? (

@@ -47,7 +47,8 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
             {all.length ? "Try another search." : "Create your first article."}
           </Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className={theadClass}>
                 <tr>
@@ -87,6 +88,21 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-border sm:hidden">
+            {posts.map((post) => {
+              const state = post.status === "published" && post.published_at > today ? "scheduled" : post.status;
+              return <li key={post.id} className="p-4">
+                <Link href={`/admin/posts/${post.id}`} className="font-semibold text-foreground hover:underline">{post.title}</Link>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                  <div><dt className="text-muted-foreground">Category</dt><dd className="mt-0.5">{post.category}</dd></div>
+                  <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><StatusBadge status={state} /></dd></div>
+                  <div><dt className="text-muted-foreground">Date</dt><dd className="mt-0.5">{formatDay(post.published_at)}</dd></div>
+                  <div className="col-span-2"><dt className="text-muted-foreground">URL</dt><dd className="mt-0.5 break-all">/blog/{post.slug}</dd></div>
+                </dl>
+              </li>;
+            })}
+          </ul>
+          </>
         )}
       </Card>
     </>

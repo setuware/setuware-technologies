@@ -78,7 +78,23 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
 
           <section className="py-6">
             <div className="overflow-hidden rounded-xl border border-border">
-              <table className="w-full table-fixed text-sm">
+              <div className="divide-y divide-border sm:hidden">
+                <section className="p-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Earnings</h2>
+                  <dl className="mt-2 divide-y divide-border text-sm">
+                    {slip.result.earnings.map((earning) => <div key={earning.label} className="flex justify-between gap-4 py-2"><dt className="min-w-0 break-words text-foreground">{earning.label}</dt><dd className="shrink-0 text-right tabular-nums">{inr(earning.paise)}</dd></div>)}
+                    <div className="flex justify-between gap-4 py-2 font-semibold"><dt>Gross earnings</dt><dd className="shrink-0 text-right tabular-nums">{inr(slip.result.grossPaise)}</dd></div>
+                  </dl>
+                </section>
+                <section className="p-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deductions</h2>
+                  <dl className="mt-2 divide-y divide-border text-sm">
+                    {slip.result.deductions.map((deduction) => <div key={deduction.label} className="flex justify-between gap-4 py-2"><dt className="min-w-0 break-words text-foreground">{deduction.label}</dt><dd className="shrink-0 text-right tabular-nums">{inr(deduction.paise)}</dd></div>)}
+                    <div className="flex justify-between gap-4 py-2 font-semibold"><dt>Total deductions</dt><dd className="shrink-0 text-right tabular-nums">{inr(slip.result.deductionsPaise)}</dd></div>
+                  </dl>
+                </section>
+              </div>
+              <table className="hidden w-full table-fixed text-sm sm:table">
                 <thead className="bg-foreground/[0.04] text-xs uppercase tracking-wide text-muted-foreground">
                   <tr><th className="px-3 py-2.5 text-left font-semibold sm:px-4">Earnings</th><th className="w-28 px-3 py-2.5 text-right font-semibold sm:w-32 sm:px-4">Amount</th><th className="border-l border-border px-3 py-2.5 text-left font-semibold sm:px-4">Deductions</th><th className="w-28 px-3 py-2.5 text-right font-semibold sm:w-32 sm:px-4">Amount</th></tr>
                 </thead>

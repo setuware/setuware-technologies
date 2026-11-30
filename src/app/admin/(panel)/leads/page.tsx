@@ -10,7 +10,7 @@ import { zohoConfigured } from "@/lib/zoho-crm";
 import { BulkBar } from "@/components/admin/bulk-bar";
 import { SubmitButton } from "@/components/admin/form-bits";
 import { LeadStatus } from "@/components/admin/lead-status";
-import { Avatar, buttonClass, Card, Empty, formatWhen, inputClass, PageHeader, theadClass, timeAgo } from "@/components/admin/ui";
+import { Avatar, buttonClass, Card, Empty, formatDay, formatWhen, inputClass, PageHeader, theadClass, timeAgo } from "@/components/admin/ui";
 
 // Signed-in page: rendered per request (see the panel layout).
 export const instant = false;
@@ -93,7 +93,7 @@ export default async function LeadsPage({
           <form action={bulkStatusAction}>
             <input type="hidden" name="entity" value="lead" />
             {can(user, "leads.edit") ? <BulkBar statuses={statuses} /> : null}
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <thead className={theadClass}>
                   <tr>
@@ -147,6 +147,27 @@ export default async function LeadsPage({
                 </tbody>
               </table>
             </div>
+            <ul className="divide-y divide-border sm:hidden">{leads.map((lead) => <li key={lead.id} className="p-4">
+              <div className="flex items-start gap-3">
+                <input type="checkbox" name="ids" value={lead.id} aria-label={`Select ${lead.name}`} className="mt-1 size-4 shrink-0 accent-[#2f56d8]" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link href={`/admin/leads/${lead.id}`} className="flex min-w-0 items-center gap-2 font-semibold text-foreground hover:underline"><Avatar name={lead.name} size="sm" /><span className="min-w-0 break-words">{lead.name}</span></Link>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><LeadStatus status={lead.status} /></dd></div>
+                    <div><dt className="text-muted-foreground">Company</dt><dd className="mt-0.5">{lead.company || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Source</dt><dd className="mt-0.5">{lead.source || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Email</dt><dd className="mt-0.5 break-all">{lead.email || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Phone</dt><dd className="mt-0.5">{lead.phone || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Owner</dt><dd className="mt-0.5">{lead.assignee || lead.zoho_owner || "—"}</dd></div>
+                    <div><dt className="text-muted-foreground">Updated</dt><dd className="mt-0.5" title={formatWhen(lead.modified_time)}>{timeAgo(lead.modified_time)}</dd></div>
+                    <div><dt className="text-muted-foreground">Follow-up</dt><dd className="mt-0.5">{lead.follow_up_at ? formatDay(lead.follow_up_at) : "—"}</dd></div>
+                  </dl>
+                  {lead.follow_up_at && lead.follow_up_at <= today ? <p className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">Follow-up due</p> : null}
+                </div>
+              </div>
+            </li>)}</ul>
           </form>
         )}
       </Card>

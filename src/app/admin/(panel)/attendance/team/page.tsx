@@ -157,7 +157,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
 
       <Card className="mt-6 overflow-hidden">
         <h2 className="border-b border-border px-5 py-3 text-sm font-semibold text-foreground">Today · {formatDay(today)}</h2>
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-sm">
             <thead className={theadClass}>
               <tr>
@@ -194,6 +194,16 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
             </tbody>
           </table>
         </div>
+        <ul className="divide-y divide-border sm:hidden">{board.map((row) => <li key={row.userId} className="p-4">
+          <span className="flex min-w-0 items-center gap-2.5 font-semibold text-foreground"><Avatar name={row.name} size="sm" /><span className="truncate">{row.name}</span></span>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+            <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", STATE[row.state].style)}>{row.state === "leave" && row.leave ? row.leave : STATE[row.state].label}</span></dd></div>
+            <div><dt className="text-muted-foreground">In</dt><dd className="mt-0.5 tabular-nums">{row.record ? localTime(row.record.check_in_at) : "—"}{row.late ? <span className="ml-1 text-amber-600">late</span> : null}</dd></div>
+            <div><dt className="text-muted-foreground">Out</dt><dd className="mt-0.5 tabular-nums">{row.record?.check_out_at ? localTime(row.record.check_out_at) : "—"}</dd></div>
+            <div><dt className="text-muted-foreground">Worked</dt><dd className="mt-0.5 tabular-nums">{row.record ? formatMinutes(row.minutes) : "—"}</dd></div>
+            <div><dt className="text-muted-foreground">Where</dt><dd className="mt-0.5">{row.record ? <Where record={row.record} radius={settings.office?.radius ?? null} /> : "—"}</dd></div>
+          </dl>
+        </li>)}</ul>
       </Card>
 
       {summaries.length ? (
@@ -241,7 +251,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
           <h2 className="border-b border-border px-5 py-3 text-sm font-semibold text-foreground">
             {person.name} · daily log, {monthLabel(month)}
           </h2>
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className={theadClass}>
                 <tr>
@@ -275,6 +285,16 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-border sm:hidden">{person.cells.filter((cell) => cell.record || cell.leave).map((cell) => <li key={cell.day} className="p-4">
+            <h3 className="font-semibold text-foreground">{formatDay(cell.day)}</h3>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <div><dt className="text-muted-foreground">In – out</dt><dd className="mt-0.5 tabular-nums">{cell.record ? `${localTime(cell.record.check_in_at)} – ${cell.record.check_out_at ? localTime(cell.record.check_out_at) : "?"}` : cell.leave}{cell.late ? <span className="ml-1 text-amber-600">late</span> : null}</dd></div>
+              <div><dt className="text-muted-foreground">Break</dt><dd className="mt-0.5 tabular-nums">{cell.record?.break_minutes ? `${cell.record.break_minutes}m` : "—"}</dd></div>
+              <div><dt className="text-muted-foreground">Worked</dt><dd className="mt-0.5 tabular-nums">{cell.minutes ? formatMinutes(cell.minutes) : "—"}</dd></div>
+              <div><dt className="text-muted-foreground">Where</dt><dd className="mt-0.5">{cell.record ? <Where record={cell.record} radius={settings.office?.radius ?? null} /> : "—"}</dd></div>
+              <div className="col-span-2"><dt className="text-muted-foreground">Notes</dt><dd className="mt-0.5 whitespace-pre-wrap">{cell.record?.summary || "—"}{cell.record?.edited_by ? ` (edited by ${cell.record.edited_by})` : ""}</dd></div>
+            </dl>
+          </li>)}</ul>
         </Card>
       ) : null}
 

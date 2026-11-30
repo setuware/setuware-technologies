@@ -191,7 +191,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <h2 className="text-sm font-semibold text-foreground">Team workload</h2>
             <p className="text-xs text-muted-foreground">Open tasks per person, most overdue first. Hours left are estimates minus time logged.</p>
           </div>
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className={theadClass}>
                 <tr>
@@ -242,6 +242,23 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-border sm:hidden">{loads.map((row) => {
+            const whoKey = row.userId === null ? "unassigned" : row.userId === user.id ? "mine" : String(row.userId);
+            const max = Math.max(1, ...loads.map((item) => item.open));
+            return <li key={row.userId ?? "none"} className="p-4">
+              <Link href={`/admin/tasks?view=list&who=${whoKey}`} className="flex items-center gap-2 font-semibold text-foreground hover:underline">
+                {row.userId === null ? <span className="inline-flex size-7 items-center justify-center rounded-full border border-dashed border-border text-xs text-muted-foreground">?</span> : <Avatar name={row.name} size="sm" />}
+                <span className="min-w-0 flex-1 truncate">{row.name}<span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-foreground/[0.06]"><span className={cn("block h-full rounded-full", row.overdue ? "bg-red-500" : "bg-[#2f56d8]")} style={{ width: `${(row.open / max) * 100}%` }} /></span></span>
+              </Link>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <div><dt className="text-muted-foreground">Open</dt><dd className="mt-0.5 font-semibold tabular-nums">{row.open}</dd></div>
+                <div><dt className="text-muted-foreground">Overdue</dt><dd className="mt-0.5 tabular-nums">{row.overdue}</dd></div>
+                <div><dt className="text-muted-foreground">Next 7 days</dt><dd className="mt-0.5 tabular-nums">{row.dueWeek}</dd></div>
+                <div><dt className="text-muted-foreground">In review</dt><dd className="mt-0.5 tabular-nums">{row.inReview}</dd></div>
+                <div><dt className="text-muted-foreground">Hours left</dt><dd className="mt-0.5 tabular-nums">{row.remaining ? hours(row.remaining) : "—"}{row.unestimated ? ` · ${row.unestimated} not estimated` : ""}</dd></div>
+              </dl>
+            </li>;
+          })}</ul>
         </Card>
       ) : null}
 
@@ -254,7 +271,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           ) : (
             <form action={bulkTaskAction}>
               <TaskBulkBar team={team.map(({ id, name }) => ({ id, name }))} canAssign={canAssign} me={user.id} />
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full text-sm">
                   <thead className={theadClass}>
                     <tr>
@@ -325,6 +342,26 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                   ))}
                 </table>
               </div>
+              <div className="sm:hidden">{groups.map((group) => <section key={group.key}>
+                <h3 className={cn("border-t border-border bg-foreground/[0.025] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em]", group.key === "overdue" ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>{group.label} · {group.tasks.length}</h3>
+                <ul className="divide-y divide-border">{[...group.tasks].sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999")).map((task) => <li key={task.id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <input type="checkbox" name="ids" value={task.id} aria-label={`Select ${task.title}`} className="mt-1 size-4 shrink-0 accent-[#2f56d8]" />
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/admin/tasks/${task.id}`} className="font-semibold text-foreground hover:underline">{task.title}</Link>
+                      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                        <div><dt className="text-muted-foreground">Priority</dt><dd className="mt-0.5"><span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", PRIORITY_STYLE[task.priority])}>{task.priority}</span></dd></div>
+                        <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5">{STATUS_LABELS[task.status]}</dd></div>
+                        <div><dt className="text-muted-foreground">Project</dt><dd className="mt-0.5">{task.project || "—"}</dd></div>
+                        <div><dt className="text-muted-foreground">Repeats</dt><dd className="mt-0.5 capitalize">{task.repeat || "—"}</dd></div>
+                        <div><dt className="text-muted-foreground">Assigned to</dt><dd className="mt-0.5">{task.assignee_name || "Unassigned"}</dd></div>
+                        <div><dt className="text-muted-foreground">Due</dt><dd className={cn("mt-0.5", task.due_date && task.status !== "done" && task.due_date < today ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground")}>{task.due_date ?? "—"}</dd></div>
+                        <div><dt className="text-muted-foreground">Time</dt><dd className="mt-0.5 text-muted-foreground">{hours(task.logged)}{task.estimate_minutes ? ` / ${hours(task.estimate_minutes)}` : ""}</dd></div>
+                      </dl>
+                    </div>
+                  </div>
+                </li>)}</ul>
+              </section>)}</div>
             </form>
           )}
         </Card>
