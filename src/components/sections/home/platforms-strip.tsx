@@ -39,7 +39,7 @@ function PlatformChip({ name, use, icon }: (typeof PLATFORMS)[number]) {
     <span
       style={{ "--brand": `#${icon.hex}` } as CSSProperties}
       className={cn(
-        "group/chip mx-1.5 flex h-[3.75rem] shrink-0 items-center gap-3 rounded-2xl border border-[#e3e8f5] bg-white py-2 pr-5 pl-2 whitespace-nowrap md:mx-2",
+        "group/chip mx-1.5 flex h-[3.75rem] shrink-0 items-center gap-3 rounded-2xl border border-[#e3e8f5] bg-white/85 py-2 backdrop-blur-sm pr-5 pl-2 whitespace-nowrap md:mx-2",
         "shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-16px_rgba(31,37,68,0.28)]",
         "transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
         "hover:border-[color-mix(in_oklab,var(--brand)_35%,#e3e8f5)] hover:shadow-[0_2px_4px_rgba(15,23,42,0.05),0_18px_36px_-18px_rgba(31,37,68,0.35)] motion-safe:hover:-translate-y-0.5",
@@ -70,13 +70,17 @@ export function PlatformsStrip() {
   return (
     <section
       aria-labelledby="platforms-heading"
-      className="relative overflow-hidden border-b border-[#e3e8f5] bg-[linear-gradient(180deg,#f7f9ff,#ffffff)] dark:border-white/10 dark:bg-none dark:bg-surface"
+      className="relative overflow-hidden border-b border-[#e3e8f5] bg-[linear-gradient(180deg,#f3f6ff,#fbfcff_55%,#f2fbfd)] dark:border-white/10 dark:bg-none dark:bg-[#0b1020]"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(47,86,216,0.35),rgba(34,211,238,0.35),transparent)]"
-      />
-      <div className="container-figma flex flex-col gap-4 py-6 md:flex-row md:items-center md:gap-10 md:py-7">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(47,86,216,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(47,86,216,0.09)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_70%_90%_at_50%_50%,#000_30%,transparent_80%)] dark:bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)]" />
+        <div className="absolute -left-24 top-1/2 h-64 w-[28rem] -translate-y-1/2 rounded-full bg-[#2f56d8]/[0.22] blur-3xl motion-safe:animate-float dark:bg-[#2f56d8]/30" />
+        <div className="absolute -right-20 top-1/2 h-56 w-[26rem] -translate-y-1/2 rounded-full bg-[#22d3ee]/[0.26] blur-3xl motion-safe:animate-float motion-safe:[animation-delay:-3.5s] dark:bg-[#0a8ea6]/25" />
+        <div className="absolute left-1/2 top-0 h-40 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c5cff]/[0.14] blur-3xl dark:bg-[#7c5cff]/20" />
+        <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(47,86,216,0.45),rgba(34,211,238,0.45),transparent)]" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(124,92,255,0.3),rgba(47,86,216,0.3),transparent)]" />
+      </div>
+      <div className="container-figma relative flex flex-col gap-4 py-7 md:flex-row md:items-center md:gap-10 md:py-9">
         <div className="shrink-0 md:w-60 lg:w-64">
           <h2
             id="platforms-heading"
