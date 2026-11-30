@@ -34,7 +34,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       holder: asset.assigned_name ?? "",
       assigned_at: asset.assigned_at ?? "",
       purchased_on: asset.purchased_on ?? "",
-      cost_inr: asset.cost_paise == null ? "" : (asset.cost_paise / 100).toFixed(2),
+      cost_inr: can(user, "assets.manage") && asset.cost_paise != null ? (asset.cost_paise / 100).toFixed(2) : "",
       notes: asset.notes,
     }));
     const body = csv(rows, ["tag", "name", "category", "serial", "status", "holder", "assigned_at", "purchased_on", "cost_inr", "notes"]);
