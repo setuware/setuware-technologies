@@ -251,15 +251,6 @@ export function AdminShell({
         </span>
       </Link>
       <div className="relative flex min-h-0 flex-1 flex-col">{nav}</div>
-      {install ? (
-        <button
-          type="button"
-          onClick={promptInstall}
-          className="relative mx-3 mt-4 flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] py-2 text-xs font-semibold text-white hover:brightness-110"
-        >
-          <Download className="size-3.5" aria-hidden /> Install app
-        </button>
-      ) : null}
       <div className="relative mx-3 mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
         <Link href={`/admin/people/${user.id}`} title="My profile" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-1 hover:bg-white/[0.04]">
           <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-xs font-bold">
@@ -303,6 +294,11 @@ export function AdminShell({
             <span className="hidden font-[family-name:var(--font-brand)] font-bold tracking-[0.06em] min-[440px]:inline">CORE</span>
           </Link>
           <div className="ml-auto mr-1 min-w-0">{presenceBar}</div>
+          {install ? (
+            <button type="button" onClick={promptInstall} aria-label="Install app" title="Install app" className="rounded-lg p-2 hover:bg-white/10">
+              <Download className="size-5" aria-hidden />
+            </button>
+          ) : null}
           <Link href="/admin/search" aria-label="Search Core" className="rounded-lg p-2 hover:bg-white/10">
             <Search className="size-5" aria-hidden />
           </Link>
@@ -330,6 +326,15 @@ export function AdminShell({
             <p className="mr-4 text-xs text-muted-foreground">
               {new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(new Date())}
             </p>
+            {install ? (
+              <button
+                type="button"
+                onClick={promptInstall}
+                className="mr-2 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] px-3 py-1 text-xs font-semibold text-white hover:brightness-110"
+              >
+                <Download className="size-3.5" aria-hidden /> Install app
+              </button>
+            ) : null}
             <a href={site.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
               <ExternalLink className="size-3.5" aria-hidden /> View website
             </a>
