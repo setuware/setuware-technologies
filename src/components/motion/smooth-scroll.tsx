@@ -64,6 +64,9 @@ export function SmoothScroll() {
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // Panels with their own scroll (chat, menus, dialogs) scroll natively
+      // under the pointer instead of the page.
+      allowNestedScroll: true,
       anchors: { offset: -96 },
     });
     lenisRef.current = lenis;

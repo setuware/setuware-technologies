@@ -389,6 +389,7 @@ export default function ChatPanel({ open, onClose, online }: ChatPanelProps) {
       {/* Messages */}
       <div
         ref={scrollRef}
+        data-lenis-prevent
         className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background px-4 py-5"
       >
         {welcome ? (
