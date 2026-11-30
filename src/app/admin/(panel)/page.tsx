@@ -80,10 +80,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const weekMinutes = attendanceByDay(user.id, monday).map((minutes, index) =>
     index === weekDaysElapsed - 1 && punch.record && !punch.record.check_out_at ? workedMinutes(punch.record) : minutes,
   );
-  const workdays = [0, 1, 2, 3, 4, 5, 6].filter((offset) => !attendanceSettings().weeklyOff.includes((offset + 1) % 7)).length || 5;
-  const dailyTarget = Math.round(expectedMinutes(monday, user.id) / workdays);
+  const dailyTarget = Math.round(attendanceSettings().fullDayHours * 60);
   const monthCells = register(today.slice(0, 7), [user])[0]?.cells ?? [];
-  const monthPresent = monthCells.filter((cell) => ["P", "IN", "WFH", "HD", "S"].includes(cell.code)).length;
+  const monthPresent = monthCells.filter((cell) => cell.day <= today && ["P", "IN", "WFH", "HD", "S"].includes(cell.code)).length;
   const weekWorked = completedWeekMinutes + (punch.record && !punch.record.check_out_at ? workedMinutes(punch.record) : 0);
   const weekExpected = expectedMinutes(monday, user.id, today);
   const weekProgress = weekExpected ? Math.min(100, Math.round((weekWorked / weekExpected) * 100)) : 0;
