@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 
 import { createPayrollRunAction, lookupIfscAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
 import { computePay } from "@/lib/cms/payroll-calc";
@@ -39,6 +39,8 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
   const [bankName, setBankName] = useState(initial?.bank_name ?? "");
   const [bankHint, setBankHint] = useState("");
   const [looking, startLookup] = useTransition();
+  const lookupSequence = useRef(0);
+  const autoFilledBank = useRef<{ ifsc: string; name: string } | null>(null);
 
   const autofill = () => {
     try {
@@ -59,13 +61,29 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
 
   const lookupBank = (code: string) => {
     if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) return;
+    const sequence = ++lookupSequence.current;
     startLookup(async () => {
       const result = await lookupIfscAction(code);
+      if (lookupSequence.current !== sequence) return;
       if (result.bank) {
         setBankName(result.bank);
         setBankHint(result.branch ? `Branch: ${result.branch}` : "");
+        autoFilledBank.current = { ifsc: code, name: result.bank };
       } else setBankHint(result.error ?? "");
     });
+  };
+
+  const changeIfsc = (value: string) => {
+    const code = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    lookupSequence.current++;
+    const previousAutoFill = autoFilledBank.current;
+    if (previousAutoFill && previousAutoFill.ifsc !== code) {
+      if (bankName === previousAutoFill.name) setBankName("");
+      autoFilledBank.current = null;
+    }
+    setIfsc(code);
+    setBankHint("");
+    if (code.length === 11) lookupBank(code);
   };
 
   const preview = (() => {
@@ -115,11 +133,11 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         <div><Label htmlFor="salary-pan">PAN</Label><input id="salary-pan" name="pan" maxLength={10} value={pan} onChange={(event) => setPan(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title="10 characters, e.g. ABCDE1234F" placeholder="ABCDE1234F" className={inputClass} /></div>
-        <div><Label htmlFor="salary-ifsc">IFSC</Label><input id="salary-ifsc" name="ifsc" maxLength={11} value={ifsc} onChange={(event) => { const code = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); setIfsc(code); if (code.length === 11) lookupBank(code); }} pattern="[A-Z]{4}0[A-Z0-9]{6}" title="11 characters, e.g. HDFC0001234" placeholder="HDFC0001234" className={inputClass} />{looking ? <p className="mt-1 text-xs text-muted-foreground">Looking up bank…</p> : bankHint ? <p className="mt-1 text-xs text-muted-foreground">{bankHint}</p> : null}</div>
-        <div><Label htmlFor="salary-bank-name">Bank name</Label><input id="salary-bank-name" name="bank_name" maxLength={100} value={bankName} onChange={(event) => setBankName(event.target.value)} placeholder="Filled from IFSC" className={inputClass} /></div>
+        <div><Label htmlFor="salary-ifsc">IFSC</Label><input id="salary-ifsc" name="ifsc" maxLength={11} value={ifsc} onChange={(event) => changeIfsc(event.target.value)} pattern="[A-Z]{4}0[A-Z0-9]{6}" title="11 characters, e.g. HDFC0001234" placeholder="HDFC0001234" className={inputClass} />{looking ? <p className="mt-1 text-xs text-muted-foreground">Looking up bank…</p> : bankHint ? <p className="mt-1 text-xs text-muted-foreground">{bankHint}</p> : null}</div>
+        <div><Label htmlFor="salary-bank-name">Bank name</Label><input id="salary-bank-name" name="bank_name" maxLength={100} value={bankName} onChange={(event) => { lookupSequence.current++; autoFilledBank.current = null; setBankName(event.target.value); }} placeholder="Filled from IFSC" className={inputClass} /></div>
         <div><Label htmlFor="salary-account">Bank account number</Label><input id="salary-account" name="bank_account" inputMode="numeric" maxLength={18} pattern="[0-9]{9,18}" title="9–18 digits" defaultValue={initial?.bank_account} className={inputClass} /></div>
       </section>
-      <div><FormMessage state={state} /><SubmitButton>Save salary profile</SubmitButton></div>
+      <div><FormMessage state={state} /><SubmitButton disabled={looking}>Save salary profile</SubmitButton></div>
     </div>
     <aside className="h-fit rounded-2xl border border-border bg-background/60 p-5 lg:sticky lg:top-24">
       <h2 className="text-sm font-semibold text-foreground">Monthly preview</h2>

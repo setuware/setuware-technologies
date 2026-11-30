@@ -15,8 +15,10 @@ export function SubmitButton({
   value,
   className,
   onClick,
+  disabled,
 }: {
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
   children: React.ReactNode;
   pendingLabel?: string;
   variant?: keyof typeof buttonClass;
@@ -26,7 +28,7 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" name={name} value={value} disabled={pending} onClick={onClick} className={cn(buttonClass[variant], className)}>
+    <button type="submit" name={name} value={value} disabled={pending || disabled} onClick={onClick} className={cn(buttonClass[variant], className)}>
       {pending ? (
         <>
           <Loader2 className="size-4 animate-spin" aria-hidden />
