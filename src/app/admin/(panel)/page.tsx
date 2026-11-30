@@ -6,7 +6,9 @@ import { followUpsDue, upcomingInterviews } from "@/lib/cms/crm";
 import { leadCounts } from "@/lib/cms/crm-leads";
 import { getDb } from "@/lib/cms/db";
 import {
+  attendanceSettings,
   formatMinutes,
+  register,
   leaveBalance,
   listHolidays,
   listRequests,
@@ -25,7 +27,7 @@ import { attendanceByDay, expectedMinutes, pendingSheets, weekStart } from "@/li
 import { listTasks, taskCounts } from "@/lib/cms/tasks";
 import { requireUser } from "@/lib/cms/session";
 import { dashboardCounts, ENQUIRY_STATUSES, listApplications, listEnquiries } from "@/lib/cms/store";
-import { HolidayTiles, homeIcons, HomeHero, KpiTile, LeaveRings, SideCard } from "@/components/admin/dashboard-home";
+import { HolidayTiles, homeIcons, HomeHero, KpiTile, LeaveRings, MonthHeatmap, SideCard, TaskDonut, WeekBars } from "@/components/admin/dashboard-home";
 import { assetsFor } from "@/lib/cms/assets";
 import { listPayslipsFor } from "@/lib/cms/payroll";
 import { Funnel, RangeTabs, TrendChart } from "@/components/admin/charts";
@@ -75,6 +77,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const monday = weekStart(today);
   const weekDaysElapsed = ((weekday(today) + 6) % 7) + 1;
   const completedWeekMinutes = attendanceByDay(user.id, monday).slice(0, weekDaysElapsed).reduce((sum, minutes) => sum + minutes, 0);
+  const weekMinutes = attendanceByDay(user.id, monday).map((minutes, index) =>
+    index === weekDaysElapsed - 1 && punch.record && !punch.record.check_out_at ? workedMinutes(punch.record) : minutes,
+  );
+  const workdays = [0, 1, 2, 3, 4, 5, 6].filter((offset) => !attendanceSettings().weeklyOff.includes((offset + 1) % 7)).length || 5;
+  const dailyTarget = Math.round(expectedMinutes(monday, user.id) / workdays);
+  const monthCells = register(today.slice(0, 7), [user])[0]?.cells ?? [];
+  const monthPresent = monthCells.filter((cell) => ["P", "IN", "WFH", "HD", "S"].includes(cell.code)).length;
   const weekWorked = completedWeekMinutes + (punch.record && !punch.record.check_out_at ? workedMinutes(punch.record) : 0);
   const weekExpected = expectedMinutes(monday, user.id, today);
   const weekProgress = weekExpected ? Math.min(100, Math.round((weekWorked / weekExpected) * 100)) : 0;
@@ -209,6 +218,41 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           tone="amber"
           icon={<homeIcons.CalendarDays className="size-6" />}
         />
+      </div>
+
+      <div className="mb-6 grid gap-6 lg:grid-cols-2 2xl:grid-cols-4">
+        <Card className="p-5 sm:p-6 lg:col-span-2">
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Week at a glance</h2>
+              <p className="text-xs text-muted-foreground">Hours worked each day this week</p>
+            </div>
+            <span className="rounded-full bg-[#2f56d8]/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-[#2f56d8] dark:text-[#8fb0ff]">
+              {formatMinutes(weekWorked)} total
+            </span>
+          </div>
+          <WeekBars minutes={weekMinutes} targetMinutes={dailyTarget} todayIndex={weekDaysElapsed - 1} />
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-foreground">My workload</h2>
+            {taskStats.toReview ? (
+              <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+                {taskStats.toReview} to review
+              </Link>
+            ) : null}
+          </div>
+          <TaskDonut overdue={taskStats.overdue} dueToday={taskStats.dueToday} open={taskStats.open} />
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-foreground">This month</h2>
+            <Link href="/admin/attendance" className="text-xs font-semibold text-[#2f56d8] hover:underline dark:text-[#8fb0ff]">
+              {monthPresent} days present
+            </Link>
+          </div>
+          <MonthHeatmap cells={monthCells} today={today} />
+        </Card>
       </div>
 
       <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">

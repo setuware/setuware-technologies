@@ -220,3 +220,169 @@ export function HolidayTiles({ items }: { items: { day: string; name: string }[]
 }
 
 export const homeIcons = { CalendarDays, CheckCircle2, ClipboardList, Laptop, Palmtree, Wallet };
+
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Hours per day this week as gradient bars, with the daily target as a dashed line. */
+export function WeekBars({ minutes, targetMinutes, todayIndex }: { minutes: number[]; targetMinutes: number; todayIndex: number }) {
+  const max = Math.max(targetMinutes * 1.25, ...minutes, 60);
+  const targetPct = (targetMinutes / max) * 100;
+  return (
+    <div className="pt-4">
+      <div className="relative h-36">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[#2f56d8]/45" style={{ bottom: `${targetPct}%` }}>
+          <span className="absolute -top-2.5 right-0 rounded-full bg-surface px-1.5 text-[10px] font-semibold text-[#2f56d8] dark:text-[#8fb0ff]">{Math.round(targetMinutes / 60)}h target</span>
+        </div>
+        <ul className="flex h-full items-end gap-2 sm:gap-4">
+          {minutes.map((value, index) => {
+            const isToday = index === todayIndex;
+            return (
+              <li key={DAY_NAMES[index]} className="relative flex h-full flex-1 items-end justify-center" title={`${DAY_NAMES[index]}: ${Math.floor(value / 60)}h ${value % 60}m`}>
+                <span className="absolute inset-x-0 bottom-0 mx-auto h-full max-w-11 rounded-xl bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgb(100_116_139/0.07)_6px_7px)]" aria-hidden />
+                <span
+                  className={cn(
+                    "relative w-full max-w-11 rounded-xl transition-[height] duration-700",
+                    isToday ? "bg-[linear-gradient(180deg,#22d3ee,#2f56d8)] shadow-[0_10px_24px_-10px_rgba(47,86,216,0.9)]" : "bg-[linear-gradient(180deg,#a5bfff,#4f7cff)]",
+                  )}
+                  style={{ height: value ? `${Math.max(6, (value / max) * 100)}%` : "4px", opacity: value ? 1 : 0.35 }}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <ul className="mt-2 flex gap-2 sm:gap-4">
+        {minutes.map((value, index) => (
+          <li key={DAY_NAMES[index]} className="flex flex-1 flex-col items-center">
+            <span className={cn("text-[11px] font-semibold", index === todayIndex ? "text-[#2f56d8] dark:text-[#8fb0ff]" : "text-muted-foreground")}>{DAY_NAMES[index]}</span>
+            <span className="text-[10px] tabular-nums text-muted-foreground">{value ? `${(value / 60).toFixed(1)}h` : "–"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Open tasks split into overdue, due today and upcoming as a donut. */
+export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueToday: number; open: number }) {
+  const upcoming = Math.max(0, open - overdue - dueToday);
+  const parts = [
+    { label: "Overdue", n: overdue, colour: "#ef4444" },
+    { label: "Due today", n: dueToday, colour: "#f59e0b" },
+    { label: "Upcoming", n: upcoming, colour: "#4f7cff" },
+  ];
+  const size = 132;
+  const stroke = 16;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+  return (
+    <div className="flex items-center gap-5">
+      <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90" aria-hidden>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity={0.08} strokeWidth={stroke} />
+          {open
+            ? parts.map((part) => {
+                const length = (part.n / open) * c;
+                const node = part.n ? (
+                  <circle key={part.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={part.colour} strokeWidth={stroke} strokeDasharray={`${length} ${c - length}`} strokeDashoffset={-offset} />
+                ) : null;
+                offset += length;
+                return node;
+              })
+            : null}
+        </svg>
+        <span className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="font-display text-3xl font-semibold tabular-nums text-foreground">{open}</span>
+          <span className="text-[11px] text-muted-foreground">open</span>
+        </span>
+      </span>
+      <ul className="flex flex-col gap-2.5">
+        {parts.map((part) => (
+          <li key={part.label} className="flex items-center gap-2 text-sm">
+            <span className="size-2.5 rounded-full" style={{ background: part.colour }} aria-hidden />
+            <span className="text-muted-foreground">{part.label}</span>
+            <span className="font-semibold tabular-nums text-foreground">{part.n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const HEAT: Record<string, string> = {
+  P: "bg-emerald-500 text-white",
+  IN: "bg-emerald-400 text-white",
+  WFH: "bg-teal-500 text-white",
+  HD: "bg-emerald-300 text-emerald-950",
+  S: "bg-emerald-300 text-emerald-950",
+  L: "bg-violet-500 text-white",
+  HL: "bg-violet-300 text-violet-950",
+  H: "bg-amber-400 text-amber-950",
+  WO: "bg-foreground/[0.06] text-muted-foreground",
+  A: "bg-red-500/15 text-red-700 dark:text-red-300",
+  MC: "bg-orange-400 text-white",
+  "": "bg-foreground/[0.03] text-muted-foreground/60",
+};
+
+/** This month's attendance as a calendar heatmap. */
+export function MonthHeatmap({ cells, today }: { cells: { day: string; code: string }[]; today: string }) {
+  if (!cells.length) return null;
+  const lead = (new Date(`${cells[0].day}T12:00:00Z`).getUTCDay() + 6) % 7;
+  return (
+    <div>
+      <ul className="grid grid-cols-7 gap-1.5">
+        {DAY_NAMES.map((name) => (
+          <li key={name} className="text-center text-[10px] font-semibold uppercase text-muted-foreground">{name.slice(0, 1)}</li>
+        ))}
+        {Array.from({ length: lead }, (_, n) => <li key={`lead-${n}`} aria-hidden />)}
+        {cells.map((cell) => {
+          const future = cell.day > today;
+          return (
+            <li
+              key={cell.day}
+              title={`${cell.day}${cell.code ? ` · ${cell.code}` : ""}`}
+              className={cn(
+                "flex aspect-square max-h-9 items-center justify-center rounded-lg text-[10px] font-semibold tabular-nums",
+                future ? "border border-dashed border-border text-muted-foreground/50" : HEAT[cell.code] ?? HEAT[""],
+                cell.day === today && "ring-2 ring-[#2f56d8] ring-offset-2 ring-offset-surface",
+              )}
+            >
+              {Number(cell.day.slice(8))}
+            </li>
+          );
+        })}
+      </ul>
+      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        {[
+          ["Present", "bg-emerald-500"],
+          ["Leave", "bg-violet-500"],
+          ["Holiday", "bg-amber-400"],
+          ["Absent", "bg-red-500/40"],
+        ].map(([label, tone]) => (
+          <li key={label} className="flex items-center gap-1.5">
+            <span className={cn("size-2 rounded-sm", tone)} aria-hidden /> {label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Avatar stack of colleagues who are in today. */
+export function PeopleStack({ names, extra }: { names: string[]; extra: number }) {
+  return (
+    <span className="flex items-center">
+      {names.map((name, index) => (
+        <span
+          key={`${name}-${index}`}
+          title={name}
+          className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-[10px] font-bold text-white first:ml-0"
+        >
+          {name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+        </span>
+      ))}
+      {extra > 0 ? <span className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface bg-foreground/10 text-[10px] font-bold text-foreground">+{extra}</span> : null}
+    </span>
+  );
+}

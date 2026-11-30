@@ -39,7 +39,7 @@ export function Card({ children, className, id }: { children: React.ReactNode; c
     <div
       id={id}
       className={cn(
-        "rounded-2xl border border-border/80 bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.10)]",
+        "rounded-2xl border border-border/70 bg-surface/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.75),0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-16px_rgb(15_23_42/0.16)] backdrop-blur-sm dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.6)]",
         className,
       )}
     >

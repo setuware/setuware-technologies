@@ -277,7 +277,8 @@ export function AdminShell({
   );
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="relative isolate flex min-h-dvh bg-background">
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgb(47_86_216/0.10),transparent_60%),radial-gradient(40rem_24rem_at_20%_0%,rgb(34_211_238/0.08),transparent_60%),radial-gradient(50rem_30rem_at_60%_110%,rgb(139_92_246/0.07),transparent_60%)]" />
       <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 lg:block">{sidebar}</aside>
 
       {open ? (
@@ -312,7 +313,7 @@ export function AdminShell({
           </form>
         </header>
         <div className="relative flex-1 bg-[radial-gradient(60rem_30rem_at_100%_-10%,rgba(47,86,216,0.07),transparent),radial-gradient(40rem_24rem_at_0%_0%,rgba(10,142,166,0.05),transparent)]">
-          <div className="hidden items-center justify-between border-b border-border/70 bg-surface/70 px-10 py-3 backdrop-blur lg:flex">
+          <div className="hidden items-center justify-between border-b border-border/60 bg-surface/55 px-10 py-3 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-xl backdrop-saturate-150 lg:flex">
             <form action="/admin/search" className="relative w-80">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <input
