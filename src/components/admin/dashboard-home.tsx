@@ -66,7 +66,7 @@ export function HomeHero({
           <LogoMark className="size-72" />
         </span>
       </div>
-      <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_19rem] lg:items-center">
+      <div className="relative grid gap-6 p-6 sm:p-8 xl:grid-cols-[1fr_19rem] xl:items-center">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5fd0ec]">{today}</p>
           <h1 className="mt-2 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.4rem]">

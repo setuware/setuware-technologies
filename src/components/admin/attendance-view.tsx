@@ -86,11 +86,12 @@ export function RegisterGrid({ rows, today, query = "" }: { rows: RegisterRow[];
   if (!rows.length) return null;
   const days = rows[0].cells.map((cell) => cell.day);
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-separate border-spacing-0 text-xs">
+    <div className="relative">
+      <div className="overflow-x-auto">
+      <table className="w-full min-w-max border-separate border-spacing-0 whitespace-nowrap text-xs">
         <thead>
           <tr className="text-muted-foreground">
-            <th className="sticky left-0 z-10 bg-surface px-4 py-2 text-left font-semibold">Person</th>
+            <th className="sticky left-0 z-20 bg-surface px-4 py-2 text-left font-semibold">Person</th>
             {days.map((day) => (
               <th key={day} className={cn("min-w-7 px-0.5 py-2 text-center font-medium tabular-nums", day === today && "text-[#2f56d8]")}>
                 <span className="block text-[9px] uppercase">{["S", "M", "T", "W", "T", "F", "S"][weekday(day)]}</span>
@@ -141,6 +142,8 @@ export function RegisterGrid({ rows, today, query = "" }: { rows: RegisterRow[];
           ))}
         </tbody>
       </table>
+      </div>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface to-transparent" />
     </div>
   );
 }

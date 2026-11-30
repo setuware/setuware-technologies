@@ -189,6 +189,37 @@ export function AdminShell({
       </Link>
     </div>
   );
+  const compactPresenceBar = (
+    <div className="flex items-center gap-1">
+      <Link
+        href="/admin/notifications"
+        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        className="relative inline-flex size-9 items-center justify-center rounded-full hover:bg-white/10"
+      >
+        <Bell className="size-[18px]" aria-hidden />
+        {unread ? <span className="absolute right-0 top-0 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-4 text-white">{unread > 99 ? "99+" : unread}</span> : null}
+      </Link>
+      {presence.timer ? (
+        <Link href={`/admin/tasks/${presence.timer.taskId}`} aria-label={`Timer running: ${presence.timer.title}`} title={`Timer running: ${presence.timer.title}`} className="inline-flex size-9 items-center justify-center rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300">
+          <Timer className="size-4 animate-pulse" aria-hidden />
+        </Link>
+      ) : null}
+      <Link
+        href="/admin/attendance"
+        aria-label={presence.state === "out" ? "Check in" : presence.state === "done" ? "Checked out" : presence.state === "break" ? "On break" : "Working"}
+        title={presence.state === "out" ? "Check in" : presence.state === "done" ? "Checked out" : presence.state === "break" ? "On break" : "Working"}
+        className={cn(
+          "inline-flex size-9 items-center justify-center rounded-full",
+          presence.state === "in" && "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+          presence.state === "break" && "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+          presence.state === "out" && "bg-[#2f56d8] text-white",
+          presence.state === "done" && "bg-foreground/[0.06] text-muted-foreground",
+        )}
+      >
+        <span aria-hidden className={cn("size-2 rounded-full", presence.state === "in" && "animate-pulse bg-emerald-500", presence.state === "break" && "bg-amber-500", presence.state === "out" && "bg-white", presence.state === "done" && "bg-slate-400")} />
+      </Link>
+    </div>
+  );
   const initials = user.name
     .split(/\s+/)
     .slice(0, 2)
@@ -294,7 +325,8 @@ export function AdminShell({
             <LogoMark className="size-8" />
             <span className="hidden font-[family-name:var(--font-brand)] font-bold tracking-[0.06em] min-[440px]:inline">CORE</span>
           </Link>
-          <div className="ml-auto mr-1 min-w-0">{presenceBar}</div>
+          <div className="ml-auto mr-1 min-w-0 md:max-lg:hidden">{presenceBar}</div>
+          <div className="ml-auto mr-1 hidden md:max-lg:block">{compactPresenceBar}</div>
           {install ? (
             <button type="button" onClick={promptInstall} aria-label="Install app" title="Install app" className="rounded-lg p-2 hover:bg-white/10">
               <Download className="size-5" aria-hidden />
@@ -345,7 +377,7 @@ export function AdminShell({
               </button>
             </form>
           </div>
-          <div data-admin-content className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:py-9">{children}</div>
+          <div data-admin-content className="mx-auto w-full max-w-6xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:py-9 lg:pb-9">{children}</div>
         </div>
       </div>
 

@@ -42,7 +42,7 @@ export function RoleEditor({
   };
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form action={action} className="flex min-w-0 flex-col gap-5">
       {role ? <input type="hidden" name="key" value={role.key} /> : null}
       {[...selected].map((permission) => (
         <input key={permission} type="hidden" name="permissions" value={permission} />
@@ -51,11 +51,12 @@ export function RoleEditor({
         <input name="name" defaultValue={role?.name} placeholder="Role name, e.g. Sales Executive" aria-label="Role name" className={inputClass} />
         <input name="description" defaultValue={role?.description} placeholder="What this role is for" aria-label="Description" className={inputClass} />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border bg-foreground/[0.025] text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+      <div className="relative min-w-0 max-w-full overflow-hidden rounded-xl border border-border">
+        <div className="min-w-0 max-w-full overflow-x-auto">
+        <table className="w-full min-w-[48rem] text-sm">
+          <thead className="whitespace-nowrap border-b border-border bg-foreground/[0.025] text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             <tr>
-              <th className="px-4 py-2.5">Section</th>
+              <th className="sticky left-0 z-20 bg-foreground/[0.025] px-4 py-2.5">Section</th>
               <th className="px-4 py-2.5">Allowed actions</th>
               <th className="px-4 py-2.5">Records</th>
             </tr>
@@ -66,7 +67,7 @@ export function RoleEditor({
               const allOn = keys.every((key) => selected.has(key));
               return (
                 <tr key={group.module}>
-                  <td className="px-4 py-3 align-top">
+                  <td className="sticky left-0 z-10 min-w-56 bg-surface px-4 py-3 align-top">
                     <label className="flex items-center gap-2 font-semibold text-foreground">
                       <input type="checkbox" checked={allOn} onChange={(event) => toggleRow(group, event.target.checked)} className="size-4 accent-[#2f56d8]" />
                       {group.label}
@@ -112,6 +113,8 @@ export function RoleEditor({
             })}
           </tbody>
         </table>
+        </div>
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface to-transparent" />
       </div>
       <FormMessage state={state} />
       <SubmitButton className="self-start">{role ? "Save role" : "Create role"}</SubmitButton>
