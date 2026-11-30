@@ -69,8 +69,11 @@ export async function payrollOperationAction(_state: FormState, form: FormData):
   const id = Number(form.get("id"));
   const operation = value(form, "operation", 20);
   try {
-    if (operation === "recalculate") recalculateRun(id, actor.id);
-    else if (operation === "finalize") finalizeRun(id, actor.id);
+    if (operation === "recalculate") {
+      const skippedOwnSlips = recalculateRun(id, actor.id);
+      refresh();
+      return { ok: skippedOwnSlips > 0 ? "Your own payslip wasn't recalculated — someone else must recalculate it." : "Payroll updated." };
+    } else if (operation === "finalize") finalizeRun(id, actor.id);
     else if (operation === "paid") markRunPaid(id, actor.id);
     else if (operation === "delete-run") deleteRun(id, actor.id);
     else if (operation === "remove-slip") removeSlip(id, actor.id);

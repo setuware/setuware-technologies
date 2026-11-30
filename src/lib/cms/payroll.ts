@@ -308,15 +308,19 @@ export function updateSlip(id: number, values: { lopDays: number; bonusPaise: nu
   audit(actor.name, "edited draft payslip", "payslip", `#${id}`);
 }
 
-export function recalculateRun(runId: number, actorId: number): void {
-  const { actor, month } = withImmediateTransaction(() => {
+export function recalculateRun(runId: number, actorId: number): number {
+  const { actor, month, skippedOwnSlips } = withImmediateTransaction(() => {
     const actor = actorFor(actorId);
     const run = runRow(runId);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be recalculated.");
     const days = checkedMonth(run.month);
     const users = new Map(listUsers().map((user) => [user.id, user]));
+    let skippedOwnSlips = 0;
     for (const slip of slipRows(runId)) {
-      if (slip.user_id === actorId && actor.role !== "owner") continue;
+      if (slip.user_id === actorId && actor.role !== "owner") {
+        skippedOwnSlips++;
+        continue;
+      }
       const user = users.get(slip.user_id);
       const profile = salaryRaw(slip.user_id);
       if (!user || !profile) continue;
@@ -327,9 +331,10 @@ export function recalculateRun(runId: number, actorId: number): void {
       saveCalculation(updated, asSnapshot(profile), calculated.lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
       getDb().prepare("UPDATE payslips SET employed_days=? WHERE id=?").run(updated.employed_days, slip.id);
     }
-    return { actor, month: run.month };
+    return { actor, month: run.month, skippedOwnSlips };
   });
   audit(actor.name, "recalculated payroll run", "payroll run", month);
+  return skippedOwnSlips;
 }
 
 export function removeSlip(id: number, actorId: number): void {
@@ -359,6 +364,11 @@ export function finalizeRun(id: number, actorId: number): void {
     const run = runRow(id);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be finalized.");
     const slips = slipRows(id);
+    const changedNames = slips.flatMap((slip) => {
+      const profile = salaryRaw(slip.user_id);
+      return profile && slip.salary_json !== JSON.stringify(asSnapshot(profile)) ? [slip.name] : [];
+    });
+    if (changedNames.length) throw new Error(`Salary changed for ${changedNames.join(", ")} since this draft was calculated. Recalculate before finalizing.`);
     if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");
     const result = getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, new Date().toISOString(), id);
     if (result.changes !== 1) throw new Error("Only draft payroll runs can be finalized.");

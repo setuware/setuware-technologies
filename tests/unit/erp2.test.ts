@@ -149,9 +149,12 @@ describe("payroll", () => {
     const [slip] = listSlipsForRun(runId, owner.id);
     saveSalary(manager.id, salary({ basicPaise: 400_000 }), owner.id);
 
-    recalculateRun(runId, manager.id);
+    expect(recalculateRun(runId, manager.id)).toBe(1);
 
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
+    expect(() => finalizeRun(runId, owner.id)).toThrow("Salary changed for manager since this draft was calculated. Recalculate before finalizing.");
+    expect(recalculateRun(runId, owner.id)).toBe(0);
+    expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });
 
   it("includes inactive employees only when they have activity in the payroll month", async () => {
