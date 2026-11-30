@@ -227,8 +227,10 @@ describe("payroll", () => {
     expect((getDb().prepare("SELECT COUNT(*) AS count FROM payroll_run_exclusions WHERE run_id=?").get(runId) as { count: number }).count).toBe(0);
 
     getDb().prepare("UPDATE users SET exit_on=NULL WHERE id=?").run(employee.id);
+    expect(() => finalizeRun(runId, owner.id)).toThrow("employee became eligible since this draft was calculated. Recalculate before finalizing.");
     expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1, removed: 0 });
     expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ bonus_paise: 0, exit_on: null }]);
+    expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });
 
   it("calculates LOP and joiner days from attendance and preserves adjustments on recalculation", async () => {

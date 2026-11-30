@@ -444,6 +444,14 @@ export function finalizeRun(id: number, actorId: number): void {
     const run = runRow(id);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be finalized.");
     const slips = slipRows(id);
+    const slipUserIds = new Set(slips.map((slip) => slip.user_id));
+    const excludedUserIds = new Set(
+      (getDb().prepare("SELECT user_id FROM payroll_run_exclusions WHERE run_id=?").all(id) as { user_id: number }[]).map((row) => Number(row.user_id)),
+    );
+    const newlyEligible = eligibleUsers(checkedMonth(run.month))
+      .filter(({ user }) => !slipUserIds.has(user.id) && !excludedUserIds.has(user.id))
+      .map(({ user }) => user.name);
+    if (newlyEligible.length) throw new Error(`${newlyEligible.join(", ")} became eligible since this draft was calculated. Recalculate before finalizing.`);
     const users = new Map(listUsers().map((user) => [user.id, user]));
     const existingUsers = new Set(users.keys());
     const changedNames = slips.flatMap((slip) => {
