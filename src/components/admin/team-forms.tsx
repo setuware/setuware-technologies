@@ -121,7 +121,7 @@ export function AddUserForm({
             <Field id="new-email" label="Work email" error={f.email}>
               <input id="new-email" name="email" type="email" autoComplete="off" placeholder="name@setuware.in" className={inputClass} />
             </Field>
-            <Field id="new-role" label="Admin role" hint="What they can open" error={f.role}>
+            <Field id="new-role" label="Role" hint="What they can open" error={f.role}>
               <select id="new-role" name="role" defaultValue="editor" className={inputClass}>
                 {Object.entries(roles).map(([value, label]) => (
                   <option key={value} value={value}>
