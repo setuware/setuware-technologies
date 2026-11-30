@@ -352,7 +352,10 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
       saveCalculation(updated, asSnapshot(profile), lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
       getDb().prepare("UPDATE payslips SET employed_days=?,employee_name=?,employee_code=?,attendance_lop=? WHERE id=?").run(updated.employed_days, user.name, user.employeeCode, calculated.lop, slip.id);
     }
-    const addedUsers = eligibleUsers(days).filter(({ user }) => !existingUserIds.has(user.id));
+    const exclusions = new Set(
+      (getDb().prepare("SELECT user_id FROM payroll_run_exclusions WHERE run_id=?").all(runId) as { user_id: number }[]).map((row) => Number(row.user_id)),
+    );
+    const addedUsers = eligibleUsers(days).filter(({ user }) => !existingUserIds.has(user.id) && !exclusions.has(user.id));
     const attendance = new Map(register(run.month, addedUsers.map(({ user }) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
     for (const { user, profile } of addedUsers) {
       const joined = user.joinedOn ?? localDay(new Date(user.created_at));
@@ -367,7 +370,8 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
 
 export function removeSlip(id: number, actorId: number): void {
   const actor = withImmediateTransaction(() => {
-    const { actor } = editableSlip(id, actorId);
+    const { actor, slip } = editableSlip(id, actorId);
+    getDb().prepare("INSERT OR IGNORE INTO payroll_run_exclusions (run_id,user_id) VALUES (?,?)").run(slip.run_id, slip.user_id);
     getDb().prepare("DELETE FROM payslips WHERE id=?").run(id);
     return actor;
   });
@@ -379,6 +383,7 @@ export function deleteRun(id: number, actorId: number): void {
     const actor = actorFor(actorId);
     const run = runRow(id);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be deleted.");
+    getDb().prepare("DELETE FROM payroll_run_exclusions WHERE run_id=?").run(id);
     getDb().prepare("DELETE FROM payslips WHERE run_id=?").run(id);
     getDb().prepare("DELETE FROM payroll_runs WHERE id=?").run(id);
     return { actor, month: run.month };

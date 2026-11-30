@@ -5,7 +5,7 @@ import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
 import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
 import { getDb, resetDb } from "@/lib/cms/db";
 import { computePay } from "@/lib/cms/payroll-calc";
-import { createRun, finalizeRun, getPayslip, getRun, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, saveSalary, updateSlip } from "@/lib/cms/payroll";
+import { createRun, finalizeRun, getPayslip, getRun, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, removeSlip, saveSalary, updateSlip } from "@/lib/cms/payroll";
 import type { SalaryInput } from "@/lib/cms/payroll";
 import { amountInWords } from "@/lib/cms/payroll-words";
 import { notify } from "@/lib/cms/notify";
@@ -128,6 +128,24 @@ describe("payroll", () => {
     }
     expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1 });
     expect(listSlipsForRun(runId, owner.id).map((slip) => slip.user_id).sort((a, b) => a - b)).toEqual([existing.id, added.id].sort((a, b) => a - b));
+  });
+
+  it("does not re-add an employee removed from a draft during recalculation", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+
+    removeSlip(slip.id, owner.id);
+
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(listSlipsForRun(runId, owner.id)).toEqual([]);
   });
 
   it("calculates LOP and joiner days from attendance and preserves adjustments on recalculation", async () => {

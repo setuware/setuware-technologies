@@ -424,6 +424,11 @@ CREATE TABLE IF NOT EXISTS payroll_runs (
   finalized_at TEXT,
   paid_at TEXT
 );
+CREATE TABLE IF NOT EXISTS payroll_run_exclusions (
+  run_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  PRIMARY KEY (run_id, user_id)
+);
 CREATE TABLE IF NOT EXISTS payslips (
   id INTEGER PRIMARY KEY,
   run_id INTEGER NOT NULL,
