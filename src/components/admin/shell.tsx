@@ -28,6 +28,7 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  Laptop,
   LogOut,
   Menu,
   MessageSquareText,
@@ -36,6 +37,7 @@ import {
   UserCircle,
   Users,
   UsersRound,
+  Wallet,
   X,
 } from "lucide-react";
 
@@ -64,6 +66,7 @@ const NAV = [
   { group: "Work", href: "/admin/timesheets", label: "My timesheet", Icon: Sheet, area: null },
   { group: "Work", href: "/admin/attendance", label: "My attendance", Icon: Clock3, area: null },
   { group: "Work", href: "/admin/expenses", label: "My expenses", Icon: Receipt, area: null },
+  { group: "Work", href: "/admin/payslips", label: "My payslips", Icon: Wallet, area: null },
   { group: "Work", href: "/admin/expenses/team", label: "Team expenses", Icon: Receipt, area: "expenses" },
   { group: "Work", href: "/admin/timesheets/team", label: "Team timesheets", Icon: ClipboardCheck, area: "timesheets" },
   { group: "Work", href: "/admin/attendance/team", label: "Team attendance", Icon: CalendarCheck, area: "attendance" },
@@ -77,12 +80,14 @@ const NAV = [
   { group: "People", href: "/admin/people", label: "Team directory", Icon: Contact, area: null },
   { group: "People", href: "/admin/updates", label: "Team updates", Icon: MessageSquareText, area: null },
   { group: "People", href: "/admin/documents", label: "Documents", Icon: Files, area: null },
+  { group: "People", href: "/admin/assets", label: "Equipment", Icon: Laptop, area: null },
   { group: "People", href: "/admin/applications", label: "Applications", Icon: UsersRound, area: "applications" },
   { group: "Account", href: "/admin/account", label: "Password & security", Icon: UserCircle, area: null },
   { group: "Admin", href: "/admin/users", label: "Team", Icon: Users, area: "users" },
   { group: "Admin", href: "/admin/roles", label: "Roles & access", Icon: ShieldCheck, area: "roles.manage" },
   { group: "Admin", href: "/admin/templates", label: "Email templates", Icon: MailPlus, area: "templates" },
   { group: "Admin", href: "/admin/settings", label: "Site settings", Icon: Settings, area: "settings.manage" },
+  { group: "Admin", href: "/admin/payroll", label: "Payroll", Icon: Wallet, area: "payroll" },
 ] as const;
 
 /** Shortcuts in the phone tab bar, when the user can see them. */

@@ -144,6 +144,22 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   { module: "documents", label: "Documents", actions: [{ key: "manage", label: "Manage company documents" }] },
+  {
+    module: "assets",
+    label: "Equipment",
+    actions: [
+      { key: "view", label: "See all equipment" },
+      { key: "manage", label: "Add, assign and retire equipment" },
+    ],
+  },
+  {
+    module: "payroll",
+    label: "Payroll",
+    actions: [
+      { key: "view", label: "See payroll runs and totals" },
+      { key: "manage", label: "Edit salaries and run payroll" },
+    ],
+  },
   { module: "roles", label: "Roles", actions: [{ key: "manage", label: "Create / edit roles" }] },
   { module: "settings", label: "Site settings", actions: [{ key: "manage", label: "Change" }] },
 ];
@@ -181,8 +197,8 @@ export const DEFAULT_ROLES: Omit<Role, "builtin">[] = [
   {
     key: "hr",
     name: "HR",
-    description: "Jobs, applications, attendance, leave approvals, expenses and documents.",
-    permissions: [...all("jobs"), ...all("applications"), "templates.view", "templates.edit", "tasks.assign", ...all("attendance"), "timesheets.view", ...all("expenses"), ...all("documents")],
+    description: "Jobs, applications, attendance, leave approvals, expenses, documents, equipment and payroll.",
+    permissions: [...all("jobs"), ...all("applications"), "templates.view", "templates.edit", "tasks.assign", ...all("attendance"), "timesheets.view", ...all("expenses"), ...all("documents"), ...all("assets"), ...all("payroll")],
   },
   {
     key: "tech_lead",

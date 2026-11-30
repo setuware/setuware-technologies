@@ -6,6 +6,8 @@ import { currentVerifiedUser } from "@/lib/cms/session";
 import { listSubscribers } from "@/lib/cms/crm";
 import { listApplications, listEnquiries } from "@/lib/cms/store";
 import { listClaims } from "@/lib/cms/expenses";
+import { listAssets } from "@/lib/cms/assets";
+import { getRun, listSlipsForRun } from "@/lib/cms/payroll";
 
 /** Quotes a CSV cell and defuses spreadsheet formulas (=, +, -, @). */
 function cell(value: unknown): string {
@@ -22,6 +24,37 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   const { kind } = await params;
   const user = await currentVerifiedUser();
   const search = new URL(request.url).searchParams;
+  if (user && kind === "assets" && (can(user, "assets.view") || can(user, "assets.manage"))) {
+    const rows = listAssets().map((asset) => ({
+      tag: asset.tag,
+      name: asset.name,
+      category: asset.category,
+      serial: asset.serial,
+      status: asset.status,
+      holder: asset.assigned_name ?? "",
+      assigned_at: asset.assigned_at ?? "",
+      purchased_on: asset.purchased_on ?? "",
+      cost_inr: asset.cost_paise == null ? "" : (asset.cost_paise / 100).toFixed(2),
+      notes: asset.notes,
+    }));
+    const body = csv(rows, ["tag", "name", "category", "serial", "status", "holder", "assigned_at", "purchased_on", "cost_inr", "notes"]);
+    return new Response(`\ufeff${body}`, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="setuware-assets-${localDay()}.csv"`, "cache-control": "private, no-store" } });
+  }
+  if (kind === "payroll") {
+    const runId = Number(search.get("run"));
+    const run = user && can(user, "payroll.manage") && Number.isInteger(runId) ? getRun(runId) : null;
+    if (!user || !run || !["finalized", "paid"].includes(run.status)) return new Response("Not found", { status: 404 });
+    const rows = listSlipsForRun(run.id, user.id).map((slip) => ({
+      employee_code: slip.employee_code,
+      name: slip.name,
+      bank_name: slip.salary.bank_name,
+      bank_account: slip.salary.bank_account,
+      ifsc: slip.salary.ifsc,
+      net_pay: (slip.net_paise / 100).toFixed(2),
+    }));
+    const body = csv(rows, ["employee_code", "name", "bank_name", "bank_account", "ifsc", "net_pay"]);
+    return new Response(`\ufeff${body}`, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="setuware-payroll-${run.month}.csv"`, "cache-control": "private, no-store" } });
+  }
   const attendanceScope = user ? teamScope(user, "attendance") : null;
   if (user && attendanceScope && kind === "attendance" && (attendanceScope.all || attendanceScope.ids.length)) {
     const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(search.get("month") ?? "") ? (search.get("month") as string) : localDay().slice(0, 7);

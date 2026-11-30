@@ -373,6 +373,73 @@ CREATE TABLE IF NOT EXISTS documents (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS documents_user ON documents(user_id, category, created_at);
+CREATE TABLE IF NOT EXISTS assets (
+  id INTEGER PRIMARY KEY,
+  tag TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  serial TEXT NOT NULL DEFAULT '',
+  purchased_on TEXT,
+  cost_paise INTEGER,
+  status TEXT NOT NULL DEFAULT 'available',
+  assigned_to INTEGER,
+  assigned_at TEXT,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS assets_assigned_to ON assets(assigned_to);
+CREATE INDEX IF NOT EXISTS assets_status ON assets(status);
+CREATE TABLE IF NOT EXISTS asset_events (
+  id INTEGER PRIMARY KEY,
+  asset_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  user_id INTEGER,
+  actor_id INTEGER,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS asset_events_asset ON asset_events(asset_id, created_at);
+CREATE TABLE IF NOT EXISTS salary_profiles (
+  user_id INTEGER PRIMARY KEY,
+  basic_paise INTEGER NOT NULL,
+  hra_paise INTEGER NOT NULL,
+  allowance_paise INTEGER NOT NULL,
+  pf_enabled INTEGER NOT NULL DEFAULT 1,
+  professional_tax_paise INTEGER NOT NULL DEFAULT 0,
+  tds_paise INTEGER NOT NULL DEFAULT 0,
+  pan TEXT NOT NULL DEFAULT '',
+  bank_name TEXT NOT NULL DEFAULT '',
+  bank_account TEXT NOT NULL DEFAULT '',
+  ifsc TEXT NOT NULL DEFAULT '',
+  updated_by INTEGER,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS payroll_runs (
+  id INTEGER PRIMARY KEY,
+  month TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_by INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  finalized_by INTEGER,
+  finalized_at TEXT,
+  paid_at TEXT
+);
+CREATE TABLE IF NOT EXISTS payslips (
+  id INTEGER PRIMARY KEY,
+  run_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  days_in_month INTEGER NOT NULL,
+  employed_days INTEGER NOT NULL,
+  lop_days REAL NOT NULL,
+  bonus_paise INTEGER NOT NULL DEFAULT 0,
+  other_deduction_paise INTEGER NOT NULL DEFAULT 0,
+  salary_json TEXT NOT NULL,
+  result_json TEXT NOT NULL,
+  net_paise INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  UNIQUE(run_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS payslips_user ON payslips(user_id, run_id);
 `;
 
 export function dataDir(): string {
@@ -569,6 +636,15 @@ function migrate(db: Database): void {
       db.prepare("UPDATE roles SET permissions = ? WHERE key = 'hr'").run(JSON.stringify(merged));
     }
     db.prepare("INSERT OR REPLACE INTO settings (key,value) VALUES ('rbac_erp_v1','true')").run();
+  }
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'rbac_erp_v2'").get()) {
+    const row = db.prepare("SELECT permissions FROM roles WHERE key = 'hr'").get() as { permissions: string } | undefined;
+    if (row) {
+      const extra = ["assets.view", "assets.manage", "payroll.view", "payroll.manage"];
+      const merged = [...new Set([...(JSON.parse(row.permissions) as string[]), ...extra])];
+      db.prepare("UPDATE roles SET permissions = ? WHERE key = 'hr'").run(JSON.stringify(merged));
+    }
+    db.prepare("INSERT OR REPLACE INTO settings (key,value) VALUES ('rbac_erp_v2','true')").run();
   }
   // Engineering roles (Nov 2026): added once to existing installs; never overwrites a role with the same key.
   if (!db.prepare("SELECT 1 FROM settings WHERE key = 'roles_engineering_v1'").get()) {

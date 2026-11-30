@@ -41,7 +41,7 @@ export function can(user: Pick<AdminUser, "permissions">, permission: string): b
 }
 
 export function needsTwoFactorSetup(user: Pick<AdminUser, "permissions" | "twoFactor">, required: boolean): boolean {
-  return required && !user.twoFactor && ["users", "users.manage", "roles.manage", "settings.manage"].some((permission) => can(user, permission));
+  return required && !user.twoFactor && ["users", "users.manage", "roles.manage", "settings.manage", "payroll.manage"].some((permission) => can(user, permission));
 }
 
 /** True when the person sees every record of a scoped module, not only their own. */
@@ -176,7 +176,11 @@ export async function createUser(input: {
          1 + MAX(
            COALESCE((SELECT MAX(id) FROM users), 0),
            COALESCE((SELECT MAX(user_id) FROM documents), 0),
-           COALESCE((SELECT MAX(user_id) FROM expense_claims), 0)
+           COALESCE((SELECT MAX(user_id) FROM expense_claims), 0),
+           COALESCE((SELECT MAX(assigned_to) FROM assets), 0),
+           COALESCE((SELECT MAX(user_id) FROM asset_events), 0),
+           COALESCE((SELECT MAX(user_id) FROM salary_profiles), 0),
+           COALESCE((SELECT MAX(user_id) FROM payslips), 0)
          ),
          ?,?,?,?,?,?
        )`,
@@ -196,13 +200,39 @@ export async function setPassword(userId: number, password: string, temporary = 
   if (temporary) getDb().prepare("DELETE FROM password_tokens WHERE user_id = ? AND used_at IS NULL").run(userId);
 }
 
-export function updateUser(userId: number, patch: { name?: string; role?: Role; active?: boolean }): void {
+function returnAssignedAssets(userId: number, actorId?: number): void {
   const db = getDb();
-  if (patch.name !== undefined) db.prepare("UPDATE users SET name = ? WHERE id = ?").run(patch.name.trim(), userId);
-  if (patch.role !== undefined) db.prepare("UPDATE users SET role = ? WHERE id = ?").run(patch.role, userId);
-  if (patch.active !== undefined) {
-    db.prepare("UPDATE users SET active = ? WHERE id = ?").run(patch.active ? 1 : 0, userId);
-    if (!patch.active) db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  const assigned = db.prepare("SELECT id, tag, name FROM assets WHERE assigned_to = ?").all(userId) as { id: number; tag: string; name: string }[];
+  if (!assigned.length) return;
+  const actor = actorId ? getUser(actorId) : null;
+  const actorName = actor?.name ?? "System";
+  const now = new Date().toISOString();
+  const update = db.prepare("UPDATE assets SET status = 'available', assigned_to = NULL, assigned_at = NULL WHERE id = ?");
+  const event = db.prepare("INSERT INTO asset_events (asset_id,kind,user_id,actor_id,note,created_at) VALUES (?,'returned',?,?,?,?)");
+  for (const asset of assigned) {
+    update.run(asset.id);
+    event.run(asset.id, userId, actorId ?? null, "Returned automatically when the account was removed/deactivated", now);
+    audit(actorName, "returned equipment", "asset", `${asset.tag} ${asset.name}: returned automatically when the account was removed/deactivated`);
+  }
+}
+
+export function updateUser(userId: number, patch: { name?: string; role?: Role; active?: boolean }, actorId?: number): void {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    if (patch.name !== undefined) db.prepare("UPDATE users SET name = ? WHERE id = ?").run(patch.name.trim(), userId);
+    if (patch.role !== undefined) db.prepare("UPDATE users SET role = ? WHERE id = ?").run(patch.role, userId);
+    if (patch.active !== undefined) {
+      db.prepare("UPDATE users SET active = ? WHERE id = ?").run(patch.active ? 1 : 0, userId);
+      if (!patch.active) {
+        db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+        returnAssignedAssets(userId, actorId);
+      }
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
   }
 }
 
@@ -211,10 +241,11 @@ export function updateUser(userId: number, patch: { name?: string; role?: Role; 
  * (cascade); work history such as tasks, time and leave stays and shows as
  * "Former member".
  */
-export function deleteUser(userId: number): void {
+export function deleteUser(userId: number, actorId?: number): void {
   const db = getDb();
-  db.exec("BEGIN");
+  db.exec("BEGIN IMMEDIATE");
   try {
+    returnAssignedAssets(userId, actorId);
     db.prepare("UPDATE users SET manager_id = NULL WHERE manager_id = ?").run(userId);
     db.prepare("DELETE FROM notifications WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM work_updates WHERE user_id = ?").run(userId);
