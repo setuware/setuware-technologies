@@ -269,7 +269,7 @@ export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueTod
   const parts = [
     { label: "Overdue", n: overdue, colour: "#ef4444" },
     { label: "Due today", n: dueToday, colour: "#f59e0b" },
-    { label: "Upcoming", n: upcoming, colour: "#4f7cff" },
+    { label: "Later or no date", n: upcoming, colour: "#4f7cff" },
   ];
   const size = 132;
   const stroke = 16;
