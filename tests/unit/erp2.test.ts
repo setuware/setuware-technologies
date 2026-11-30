@@ -158,18 +158,17 @@ describe("payroll", () => {
     }
   });
 
-  it("backfills a missing exit-date snapshot when finalizing a draft", async () => {
+  it("finalizes with the exit-date snapshot calculated on the draft", async () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");
     const month = "2024-04";
-    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=?,exit_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, `${month}-20`, employee.id);
     saveSalary(employee.id, salary(), owner.id);
     const runId = createRun(month, owner.id);
     const [before] = listSlipsForRun(runId, owner.id);
-    expect(before.exit_on).toBeNull();
-    getDb().prepare("UPDATE users SET exit_on=? WHERE id=?").run("2024-04-20", employee.id);
+    expect(before.exit_on).toBe(`${month}-20`);
     finalizeRun(runId, owner.id);
-    expect(listSlipsForRun(runId, owner.id)[0].exit_on).toBe("2024-04-20");
+    expect(listSlipsForRun(runId, owner.id)[0].exit_on).toBe(`${month}-20`);
   });
 
   it("adds newly profiled eligible employees when recalculating a draft", async () => {
@@ -292,8 +291,23 @@ describe("payroll", () => {
     expect(recalculateRun(runId, manager.id)).toEqual({ skippedOwnSlips: 1, added: 0 });
 
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
-    expect(() => finalizeRun(runId, owner.id)).toThrow("Salary changed for manager since this draft was calculated. Recalculate before finalizing.");
+    expect(() => finalizeRun(runId, owner.id)).toThrow("Salary or employment dates changed for manager since this draft was calculated. Recalculate before finalizing.");
     expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(() => finalizeRun(runId, owner.id)).not.toThrow();
+  });
+
+  it("requires recalculation when an employee's exit date changes after draft creation", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    getDb().prepare("UPDATE users SET exit_on=? WHERE id=?").run(`${month}-20`, employee.id);
+
+    expect(() => finalizeRun(runId, owner.id)).toThrow("Salary or employment dates changed for employee since this draft was calculated. Recalculate before finalizing.");
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(listSlipsForRun(runId, owner.id)[0].exit_on).toBe(`${month}-20`);
     expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });
 

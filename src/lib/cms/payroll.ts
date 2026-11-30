@@ -438,13 +438,18 @@ export function finalizeRun(id: number, actorId: number): void {
     const run = runRow(id);
     if (!run || run.status !== "draft") throw new Error("Only draft payroll runs can be finalized.");
     const slips = slipRows(id);
-    const existingUsers = new Set(listUsers().map((user) => user.id));
+    const users = new Map(listUsers().map((user) => [user.id, user]));
+    const existingUsers = new Set(users.keys());
     const changedNames = slips.flatMap((slip) => {
-      if (!existingUsers.has(slip.user_id)) return [];
+      const user = users.get(slip.user_id);
+      if (!user) return [];
       const profile = salaryRaw(slip.user_id);
-      return profile && !sameSnapshot(slip.salary_json, asSnapshot(profile)) ? [slip.name] : [];
+      const salaryChanged = profile !== null && !sameSnapshot(slip.salary_json, asSnapshot(profile));
+      const employmentDatesChanged = (slip.exit_on ?? null) !== (user.exitOn ?? null)
+        || (slip.joined_on !== null && slip.joined_on !== (user.joinedOn ?? null));
+      return salaryChanged || employmentDatesChanged ? [slip.name] : [];
     });
-    if (changedNames.length) throw new Error(`Salary changed for ${changedNames.join(", ")} since this draft was calculated. Recalculate before finalizing.`);
+    if (changedNames.length) throw new Error(`Salary or employment dates changed for ${changedNames.join(", ")} since this draft was calculated. Recalculate before finalizing.`);
     if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");
     getDb().prepare("UPDATE payslips SET joined_on=COALESCE(joined_on,(SELECT joined_on FROM users WHERE users.id=payslips.user_id)),exit_on=COALESCE(exit_on,(SELECT exit_on FROM users WHERE users.id=payslips.user_id)) WHERE run_id=? AND (joined_on IS NULL OR exit_on IS NULL)").run(id);
     const result = getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, new Date().toISOString(), id);
