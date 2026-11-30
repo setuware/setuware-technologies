@@ -115,6 +115,45 @@ describe("payroll", () => {
     expect((getDb().prepare("SELECT COUNT(*) AS count FROM payroll_runs").get() as { count: number }).count).toBe(0);
   });
 
+  it("excludes employees who left before the month and ignores attendance LOP after exit", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const former = await member("former@example.com");
+    const exiting = await member("exiting@example.com");
+    const month = "2026-11";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=?,exit_on=? WHERE id=?").run("2026-01-01T00:00:00.000Z", "2026-01-01", "2026-10-31", former.id);
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=?,exit_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, "2026-11-15", exiting.id);
+    saveSalary(former.id, salary(), owner.id);
+    saveSalary(exiting.id, salary(), owner.id);
+    for (const day of daysInMonth(month)) {
+      if (day <= "2026-11-15" && new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(exiting.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-30T12:00:00.000Z"));
+    try {
+      const runId = createRun(month, owner.id);
+      const slips = listSlipsForRun(runId, owner.id);
+      expect(slips.map((slip) => slip.user_id)).toEqual([exiting.id]);
+      expect(slips[0]).toMatchObject({ exit_on: "2026-11-15", employed_days: 15, lop_days: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("backfills a missing exit-date snapshot when finalizing a draft", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [before] = listSlipsForRun(runId, owner.id);
+    expect(before.exit_on).toBeNull();
+    getDb().prepare("UPDATE users SET exit_on=? WHERE id=?").run("2024-04-20", employee.id);
+    finalizeRun(runId, owner.id);
+    expect(listSlipsForRun(runId, owner.id)[0].exit_on).toBe("2024-04-20");
+  });
+
   it("adds newly profiled eligible employees when recalculating a draft", async () => {
     const owner = await member("owner@example.com", "owner");
     const existing = await member("existing@example.com");

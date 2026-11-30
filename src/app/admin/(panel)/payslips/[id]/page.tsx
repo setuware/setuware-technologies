@@ -20,19 +20,28 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
   const salary = salaryForPayslip(slip);
   const month = new Date(`${slip.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   const address = [site.address.street, site.address.city, site.address.region, site.address.postalCode, "India"].join(", ");
-  const joined = slip.joined_on ?? (slip.run_status === "draft" ? getUser(slip.user_id)?.joinedOn ?? null : null);
+  const employee = getUser(slip.user_id);
+  const joined = slip.joined_on ?? (slip.run_status === "draft" ? employee?.joinedOn ?? null : null);
+  const exitOn = slip.exit_on ?? (slip.run_status === "draft" ? employee?.exitOn ?? null : null);
   const longDate = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const lastDay = `${slip.month}-${String(slip.days_in_month).padStart(2, "0")}`;
+  const lastWorkingDay = exitOn && exitOn <= lastDay ? longDate(exitOn) : "";
   const details: [string, string][] = [
     ["Employee name", slip.name],
     ["Employee code", slip.employee_code || "—"],
     ["Designation", slip.designation || "—"],
-    ["Department", slip.department || "—"],
+    ...(slip.department ? [["Department", slip.department] as [string, string]] : []),
     ["Date of joining", joined ? longDate(joined) : "—"],
     ["PAN", salary.pan || "—"],
+    ["UAN", salary.uan || "—"],
+    ...(salary.pf_number ? [["PF number", salary.pf_number] as [string, string]] : []),
+    ...(salary.esi_number ? [["ESI number", salary.esi_number] as [string, string]] : []),
+    ...(employee?.location ? [["Location", employee.location] as [string, string]] : []),
+    ...(lastWorkingDay ? [["Last working day", lastWorkingDay] as [string, string]] : []),
     ["Bank", salary.bank_name || "—"],
     ["Account number", salary.bank_account || "—"],
     ["IFSC", salary.ifsc || "—"],
+    ...(salary.bank_account ? [["Payment mode", "Bank transfer"] as [string, string]] : []),
     ["Pay period", `${longDate(`${slip.month}-01`)} – ${longDate(lastDay)}`],
   ];
   const rows = Math.max(slip.result.earnings.length, slip.result.deductions.length);

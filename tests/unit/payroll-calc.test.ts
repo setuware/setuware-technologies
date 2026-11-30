@@ -62,6 +62,18 @@ describe("attendance helpers", () => {
     expect(employedDaysIn(days, "2026-10-01")).toBe(3);
   });
 
+  it("counts only employment days through the exit date and ignores later LOP", () => {
+    const days = Array.from({ length: 30 }, (_, index) => `2026-11-${String(index + 1).padStart(2, "0")}`);
+    expect(employedDaysIn(days, "2026-11-01", "2026-11-15")).toBe(15);
+    expect(lopFromCells([
+      { day: "2026-11-14", code: "A" as const, leave: null },
+    ], "2026-11-01", "2026-11-15")).toBe(1);
+    expect(lopFromCells([
+      { day: "2026-11-16", code: "A" as const, leave: null },
+      { day: "2026-11-30", code: "A" as const, leave: null },
+    ], "2026-11-01", "2026-11-15")).toBe(0);
+  });
+
   it("counts absences and unpaid leave as loss of pay, ignoring days before joining", () => {
     const cells = [
       { day: "2026-11-01", code: "A" as const, leave: null },
