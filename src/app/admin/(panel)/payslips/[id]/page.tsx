@@ -20,7 +20,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
   const salary = salaryForPayslip(slip);
   const month = new Date(`${slip.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   const address = [site.address.street, site.address.city, site.address.region, site.address.postalCode, "India"].join(", ");
-  const joined = getUser(slip.user_id)?.joinedOn ?? null;
+  const joined = slip.joined_on ?? getUser(slip.user_id)?.joinedOn ?? null;
   const longDate = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const lastDay = `${slip.month}-${String(slip.days_in_month).padStart(2, "0")}`;
   const details: [string, string][] = [

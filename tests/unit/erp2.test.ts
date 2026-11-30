@@ -283,6 +283,25 @@ describe("payroll", () => {
     expect(listPayslipsFor(employee.id)).toMatchObject([{ id: slip.id, name: "employee", employee_code: "EMP-100" }]);
   });
 
+  it("keeps the finalized payslip joining date when the employee profile changes", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    expect(slip.joined_on).toBe(`${month}-01`);
+
+    finalizeRun(runId, owner.id);
+    getDb().prepare("UPDATE users SET joined_on=? WHERE id=?").run(`${month}-10`, employee.id);
+
+    expect(getPayslip(slip.id, employee.id)?.joined_on).toBe(`${month}-01`);
+  });
+
   it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");

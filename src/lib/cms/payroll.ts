@@ -45,6 +45,7 @@ export interface Payslip {
   id: number;
   run_id: number;
   user_id: number;
+  joined_on: string | null;
   days_in_month: number;
   employed_days: number;
   lop_days: number;
@@ -210,8 +211,8 @@ function insertSlip(runId: number, user: AdminUser, profile: SalaryProfile, days
   const joined = user.joinedOn ?? localDay(new Date(user.created_at));
   const employed = employedDaysIn(days, joined);
   const calculated = computeOrError(profile, days.length, employed, lop, 0, 0);
-  getDb().prepare("INSERT INTO payslips (run_id,user_id,employee_name,employee_code,days_in_month,employed_days,lop_days,attendance_lop,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,?,?, ?,0,0,?,?,?,?)")
-    .run(runId, user.id, user.name, user.employeeCode, days.length, employed, lop, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
+  getDb().prepare("INSERT INTO payslips (run_id,user_id,employee_name,employee_code,joined_on,days_in_month,employed_days,lop_days,attendance_lop,bonus_paise,other_deduction_paise,salary_json,result_json,net_paise,note) VALUES (?,?,?,?,?,?,?,?,?,0,0,?,?,?,?)")
+    .run(runId, user.id, user.name, user.employeeCode, joined, days.length, employed, lop, lop, JSON.stringify(asSnapshot(profile)), JSON.stringify({ ...calculated.result, calculationError: calculated.note }), calculated.result.netPaise, calculated.note);
 }
 
 export function createRun(month: string, actorId: number): number {
@@ -350,7 +351,7 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
       const lop = overriddenLop ? slip.lop_days : calculated.lop;
       const previousResult = JSON.parse(slip.result_json) as PayResult & { calculationError?: string };
       saveCalculation(updated, asSnapshot(profile), lop, slip.bonus_paise, slip.other_deduction_paise, previousResult.calculationError ? "" : slip.note);
-      getDb().prepare("UPDATE payslips SET employed_days=?,employee_name=?,employee_code=?,attendance_lop=? WHERE id=?").run(updated.employed_days, user.name, user.employeeCode, calculated.lop, slip.id);
+      getDb().prepare("UPDATE payslips SET employed_days=?,employee_name=?,employee_code=?,attendance_lop=?,joined_on=? WHERE id=?").run(updated.employed_days, user.name, user.employeeCode, calculated.lop, joined, slip.id);
     }
     const exclusions = new Set(
       (getDb().prepare("SELECT user_id FROM payroll_run_exclusions WHERE run_id=?").all(runId) as { user_id: number }[]).map((row) => Number(row.user_id)),
