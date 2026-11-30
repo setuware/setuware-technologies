@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   checkIn,
   checkOut,
+  addHoliday,
   decideRequest,
   endBreak,
   isLate,
@@ -89,6 +90,21 @@ describe("attendance", () => {
     expect(casual).toMatchObject({ used: 3, left: 9 });
     const board = todayBoard([{ id: asha, name: "Asha" }], at("2026-11-10T06:00:00Z"));
     expect(board[0]).toMatchObject({ state: "leave", leave: "Casual" });
+  });
+
+  it("does not count approved leave on weekly offs or holidays", () => {
+    addHoliday("2026-11-09", "Founders day");
+    const id = requestLeave(asha, { type: "Unpaid", from: "2026-11-07", to: "2026-11-10", halfDay: false, reason: "Family" });
+    decideRequest(id, true, "Ravi");
+
+    const [row] = register("2026-11", [{ id: asha, name: "Asha" }], at("2026-11-06T06:00:00Z"));
+    const code = (day: string) => row.cells.find((cell) => cell.day === day)?.code;
+
+    expect(code("2026-11-07")).toBe("L");
+    expect(code("2026-11-08")).toBe("WO");
+    expect(code("2026-11-09")).toBe("H");
+    expect(code("2026-11-10")).toBe("L");
+    expect(row.totals.leave).toBe(2);
   });
 
   it("applies an approved correction to the day", () => {

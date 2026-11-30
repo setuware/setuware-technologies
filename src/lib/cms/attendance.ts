@@ -458,9 +458,9 @@ function codeFor(
     if (minutes >= settings.halfDayHours * 60) return { code: "HD", minutes };
     return { code: "S", minutes };
   }
-  if (leave) return { code: leave.leave_type === "Work from home" ? "WFH" : leave.half_day ? "HL" : "L", minutes: 0 };
   if (holiday) return { code: "H", minutes: 0 };
   if (settings.weeklyOff.includes(weekday(day))) return { code: "WO", minutes: 0 };
+  if (leave) return { code: leave.leave_type === "Work from home" ? "WFH" : leave.half_day ? "HL" : "L", minutes: 0 };
   if (day >= today) return { code: "", minutes: 0 };
   return { code: "A", minutes: 0 };
 }
