@@ -512,6 +512,15 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
     color: #111 !important;
     border-color: #ddd !important;
   }
+  .payslip-print .payslip-net-pay {
+    border: 1px solid #cbd5e1 !important;
+    background: #eef2ff !important;
+    background-image: none !important;
+  }
+  .payslip-print .payslip-net-pay,
+  .payslip-print .payslip-net-pay * {
+    color: #111 !important;
+  }
   .payslip-actions {
     display: none !important;
   }

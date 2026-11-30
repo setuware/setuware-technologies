@@ -92,7 +92,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
             </div>
           </section>
 
-          <section className="rounded-2xl bg-[linear-gradient(135deg,#0b1020,#1b2a6b)] p-5 text-white sm:p-6">
+          <section className="payslip-net-pay rounded-2xl bg-[linear-gradient(135deg,#0b1020,#1b2a6b)] p-5 text-white sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div><p className="text-xs uppercase tracking-[0.18em] text-white/60">Net pay</p><p className="mt-1 text-sm text-white/80">Gross earnings − total deductions</p></div>
               <p className="font-display text-3xl font-semibold tabular-nums">{inr(slip.net_paise)}</p>
