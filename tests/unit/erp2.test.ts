@@ -5,9 +5,10 @@ import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
 import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
 import { getDb, resetDb } from "@/lib/cms/db";
 import { computePay } from "@/lib/cms/payroll-calc";
-import { createRun, finalizeRun, getPayslip, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, saveSalary, updateSlip } from "@/lib/cms/payroll";
+import { createRun, finalizeRun, getPayslip, getRun, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, saveSalary, updateSlip } from "@/lib/cms/payroll";
 import type { SalaryInput } from "@/lib/cms/payroll";
 import { amountInWords } from "@/lib/cms/payroll-words";
+import { notify } from "@/lib/cms/notify";
 
 vi.mock("@/lib/cms/notify", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/cms/notify")>();
@@ -151,6 +152,29 @@ describe("payroll", () => {
     recalculateRun(runId, manager.id);
 
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
+  });
+
+  it("keeps payslips visible after an employee is deleted", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    vi.mocked(notify).mockClear();
+
+    deleteUser(employee.id, owner.id);
+    expect(listSlipsForRun(runId, owner.id)).toMatchObject([{ id: slip.id, name: "Former member" }]);
+    expect(getRun(runId)?.headcount).toBe(1);
+    finalizeRun(runId, owner.id);
+
+    expect(vi.mocked(notify)).not.toHaveBeenCalled();
+    expect(getPayslip(slip.id, owner.id)).toMatchObject({ name: "Former member" });
+    expect(listPayslipsFor(employee.id)).toMatchObject([{ id: slip.id, name: "Former member" }]);
   });
 
   it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {

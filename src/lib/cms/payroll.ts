@@ -57,9 +57,9 @@ export interface Payslip {
   month: string;
   run_status: string;
   name: string;
-  employee_code: string;
-  designation: string;
-  department: string;
+  employee_code: string | null;
+  designation: string | null;
+  department: string | null;
 }
 
 export type PayslipDetails = Payslip & { salary: SalarySnapshot; result: PayResult & { calculationError?: string } };
@@ -222,9 +222,9 @@ export function getRun(id: number): PayrollRun | null {
 
 function slipRows(runId: number): Payslip[] {
   return getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,u.name,u.employee_code,u.designation,u.department
-     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id
-     WHERE p.run_id=? ORDER BY u.name`,
+    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id
+     WHERE p.run_id=? ORDER BY name`,
   ).all(runId) as Payslip[];
 }
 
@@ -235,8 +235,8 @@ export function listSlipsForRun(runId: number, actorId: number): PayslipDetails[
 
 function getSlipForUpdate(id: number): (Payslip & { created_by: number; salary: SalarySnapshot; result: PayResult }) | null {
   const slip = getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,r.created_by,u.name,u.employee_code,u.designation,u.department
-     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id WHERE p.id=?`,
+    `SELECT p.*,r.month,r.status AS run_status,r.created_by,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id WHERE p.id=?`,
   ).get(id) as (Payslip & { created_by: number }) | undefined;
   return slip ? { ...slip, salary: JSON.parse(slip.salary_json) as SalarySnapshot, result: JSON.parse(slip.result_json) as PayResult } : null;
 }
@@ -250,8 +250,8 @@ export function getPayslip(id: number, viewerId: number): PayslipDetails | null 
 
 export function listPayslipsFor(userId: number): PayslipDetails[] {
   return getDb().prepare(
-    `SELECT p.*,r.month,r.status AS run_status,u.name,u.employee_code,u.designation,u.department
-     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id JOIN users u ON u.id=p.user_id
+    `SELECT p.*,r.month,r.status AS run_status,COALESCE(u.name,'Former member') AS name,u.employee_code,u.designation,u.department
+     FROM payslips p JOIN payroll_runs r ON r.id=p.run_id LEFT JOIN users u ON u.id=p.user_id
      WHERE p.user_id=? AND r.status IN ('finalized','paid') ORDER BY r.month DESC`,
   ).all(userId).map((row) => {
     const slip = row as Payslip;
@@ -326,7 +326,10 @@ export function finalizeRun(id: number, actorId: number): void {
   const now = new Date().toISOString();
   getDb().prepare("UPDATE payroll_runs SET status='finalized',finalized_by=?,finalized_at=? WHERE id=? AND status='draft'").run(actorId, now, id);
   const label = new Date(`${run.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-  for (const slip of slips) notify(slip.user_id, `Your payslip for ${label} is ready`, ["Your finalized payslip is ready to view or download."], `/admin/payslips/${slip.id}`, "View payslip");
+  const existingUsers = new Set(listUsers().map((user) => user.id));
+  for (const slip of slips) {
+    if (existingUsers.has(slip.user_id)) notify(slip.user_id, `Your payslip for ${label} is ready`, ["Your finalized payslip is ready to view or download."], `/admin/payslips/${slip.id}`, "View payslip");
+  }
   audit(actor.name, "finalized payroll run", "payroll run", run.month);
 }
 
