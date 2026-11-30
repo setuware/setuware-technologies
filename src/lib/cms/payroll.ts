@@ -134,6 +134,24 @@ function asSnapshot(profile: SalaryProfile): SalarySnapshot {
   };
 }
 
+function sameSnapshot(stored: string, current: SalarySnapshot): boolean {
+  let storedSnapshot: unknown;
+  try {
+    storedSnapshot = JSON.parse(stored) as unknown;
+  } catch {
+    return false;
+  }
+  if (!storedSnapshot || typeof storedSnapshot !== "object" || Array.isArray(storedSnapshot)) return false;
+  const parsed = storedSnapshot as Partial<SalarySnapshot>;
+  const normalized = {
+    ...parsed,
+    uan: parsed.uan ?? "",
+    pf_number: parsed.pf_number ?? "",
+    esi_number: parsed.esi_number ?? "",
+  };
+  return (Object.keys(current) as (keyof SalarySnapshot)[]).every((key) => normalized[key] === current[key]);
+}
+
 function salaryRaw(userId: number): SalaryProfile | null {
   const row = getDb().prepare("SELECT * FROM salary_profiles WHERE user_id=?").get(userId) as Record<string, unknown> | undefined;
   return row ? asProfile(row) : null;
@@ -424,7 +442,7 @@ export function finalizeRun(id: number, actorId: number): void {
     const changedNames = slips.flatMap((slip) => {
       if (!existingUsers.has(slip.user_id)) return [];
       const profile = salaryRaw(slip.user_id);
-      return profile && slip.salary_json !== JSON.stringify(asSnapshot(profile)) ? [slip.name] : [];
+      return profile && !sameSnapshot(slip.salary_json, asSnapshot(profile)) ? [slip.name] : [];
     });
     if (changedNames.length) throw new Error(`Salary changed for ${changedNames.join(", ")} since this draft was calculated. Recalculate before finalizing.`);
     if (slips.some((slip) => (JSON.parse(slip.result_json) as { calculationError?: string }).calculationError)) throw new Error("Resolve every payslip calculation error before finalizing.");

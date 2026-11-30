@@ -115,6 +115,24 @@ describe("payroll", () => {
     expect((getDb().prepare("SELECT COUNT(*) AS count FROM payroll_runs").get() as { count: number }).count).toBe(0);
   });
 
+  it("accepts a legacy salary snapshot without statutory identifiers", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    const snapshot = JSON.parse(slip.salary_json) as Record<string, unknown>;
+    delete snapshot.uan;
+    delete snapshot.pf_number;
+    delete snapshot.esi_number;
+    const reorderedSnapshot = Object.fromEntries(Object.entries(snapshot).reverse());
+    getDb().prepare("UPDATE payslips SET salary_json=? WHERE id=?").run(JSON.stringify(reorderedSnapshot), slip.id);
+
+    expect(() => finalizeRun(runId, owner.id)).not.toThrow();
+  });
+
   it("excludes employees who left before the month and ignores attendance LOP after exit", async () => {
     const owner = await member("owner@example.com", "owner");
     const former = await member("former@example.com");
