@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 
-import { createPayrollRunAction, lookupIfscAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
+import { createPayrollRunAction, generateMissingEmployeeCodesAction, lookupIfscAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
 import { computePay } from "@/lib/cms/payroll-calc";
 import { PROFESSIONAL_TAX_MONTHLY_PAISE, suggestSalary } from "@/lib/cms/salary-autofill";
 import type { SalaryProfile } from "@/lib/cms/payroll";
@@ -35,6 +35,9 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
   const [metro, setMetro] = useState(false);
   const [fillNote, setFillNote] = useState("");
   const [pan, setPan] = useState(initial?.pan ?? "");
+  const [uan, setUan] = useState(initial?.uan ?? "");
+  const [pfNumber, setPfNumber] = useState(initial?.pf_number ?? "");
+  const [esiNumber, setEsiNumber] = useState(initial?.esi_number ?? "");
   const [ifsc, setIfsc] = useState(initial?.ifsc ?? "");
   const [bankName, setBankName] = useState(initial?.bank_name ?? "");
   const [bankHint, setBankHint] = useState("");
@@ -133,6 +136,9 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
       </section>
       <section className="grid gap-4 sm:grid-cols-2">
         <div><Label htmlFor="salary-pan">PAN</Label><input id="salary-pan" name="pan" maxLength={10} value={pan} onChange={(event) => setPan(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title="10 characters, e.g. ABCDE1234F" placeholder="ABCDE1234F" className={inputClass} /></div>
+        <div><Label htmlFor="salary-uan">UAN</Label><input id="salary-uan" name="uan" inputMode="numeric" maxLength={12} value={uan} onChange={(event) => setUan(event.target.value.replace(/\D/g, "").slice(0, 12))} pattern="[0-9]{12}" title="12 digits" placeholder="12-digit UAN" className={inputClass} /></div>
+        <div><Label htmlFor="salary-pf-number">PF number</Label><input id="salary-pf-number" name="pf_number" maxLength={26} value={pfNumber} onChange={(event) => setPfNumber(event.target.value.toUpperCase().replace(/[^A-Z0-9/]/g, ""))} pattern="[A-Z0-9/]{1,26}" title="Up to 26 letters, numbers or slashes" className={inputClass} /></div>
+        <div><Label htmlFor="salary-esi-number">ESI number</Label><input id="salary-esi-number" name="esi_number" inputMode="numeric" maxLength={17} value={esiNumber} onChange={(event) => setEsiNumber(event.target.value.replace(/\D/g, "").slice(0, 17))} pattern="([0-9]{10}|[0-9]{17})" title="10 or 17 digits" className={inputClass} /></div>
         <div><Label htmlFor="salary-ifsc">IFSC</Label><input id="salary-ifsc" name="ifsc" maxLength={11} value={ifsc} onChange={(event) => changeIfsc(event.target.value)} pattern="[A-Z]{4}0[A-Z0-9]{6}" title="11 characters, e.g. HDFC0001234" placeholder="HDFC0001234" className={inputClass} />{looking ? <p className="mt-1 text-xs text-muted-foreground">Looking up bank…</p> : bankHint ? <p className="mt-1 text-xs text-muted-foreground">{bankHint}</p> : null}</div>
         <div><Label htmlFor="salary-bank-name">Bank name</Label><input id="salary-bank-name" name="bank_name" maxLength={100} value={bankName} onChange={(event) => { lookupSequence.current++; autoFilledBank.current = null; setBankName(event.target.value); }} placeholder="Filled from IFSC" className={inputClass} /></div>
         <div><Label htmlFor="salary-account">Bank account number</Label><input id="salary-account" name="bank_account" inputMode="numeric" maxLength={18} pattern="[0-9]{9,18}" title="9–18 digits" defaultValue={initial?.bank_account} className={inputClass} /></div>
@@ -155,6 +161,14 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
         </div>
       </> : <p className="mt-4 text-sm text-muted-foreground">Enter a basic pay above ₹0 to see the preview.</p>}
     </aside>
+  </form>;
+}
+
+export function GenerateEmployeeCodesForm() {
+  const [state, action] = useActionState<FormState, FormData>(generateMissingEmployeeCodesAction, {});
+  return <form action={action} className="flex flex-wrap items-center gap-3">
+    <SubmitButton>Generate missing employee codes</SubmitButton>
+    <FormMessage state={state} />
   </form>;
 }
 

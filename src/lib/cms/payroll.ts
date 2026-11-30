@@ -10,6 +10,9 @@ export interface SalaryProfile extends SalaryStructure {
   bank_name: string;
   bank_account: string;
   ifsc: string;
+  uan: string;
+  pf_number: string;
+  esi_number: string;
   updated_by: number | null;
   updated_at: string;
 }
@@ -19,6 +22,9 @@ export interface SalaryInput extends SalaryStructure {
   bankName: string;
   bankAccount: string;
   ifsc: string;
+  uan: string;
+  pfNumber: string;
+  esiNumber: string;
 }
 
 interface SalarySnapshot extends SalaryStructure {
@@ -26,6 +32,9 @@ interface SalarySnapshot extends SalaryStructure {
   bank_name: string;
   bank_account: string;
   ifsc: string;
+  uan: string;
+  pf_number: string;
+  esi_number: string;
 }
 
 export interface PayrollRun {
@@ -98,6 +107,9 @@ function asProfile(row: Record<string, unknown>): SalaryProfile {
     bank_name: String(row.bank_name ?? ""),
     bank_account: String(row.bank_account ?? ""),
     ifsc: String(row.ifsc ?? ""),
+    uan: String(row.uan ?? ""),
+    pf_number: String(row.pf_number ?? ""),
+    esi_number: String(row.esi_number ?? ""),
     updated_by: row.updated_by == null ? null : Number(row.updated_by),
     updated_at: String(row.updated_at),
   };
@@ -115,6 +127,9 @@ function asSnapshot(profile: SalaryProfile): SalarySnapshot {
     bank_name: profile.bank_name,
     bank_account: profile.bank_account,
     ifsc: profile.ifsc,
+    uan: profile.uan,
+    pf_number: profile.pf_number,
+    esi_number: profile.esi_number,
   };
 }
 
@@ -152,15 +167,21 @@ export function saveSalary(userId: number, input: SalaryInput, actorId: number):
   const pan = input.pan.trim();
   const ifsc = input.ifsc.trim();
   const account = input.bankAccount.trim();
+  const uan = input.uan.trim();
+  const pfNumber = input.pfNumber.trim().toUpperCase();
+  const esiNumber = input.esiNumber.trim();
   if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) throw new Error("Enter a valid PAN or leave it blank.");
   if (ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) throw new Error("Enter a valid IFSC or leave it blank.");
   if (account && !/^\d{9,18}$/.test(account)) throw new Error("Bank account must be 9–18 digits or blank.");
+  if (uan && !/^\d{12}$/.test(uan)) throw new Error("UAN must be 12 digits or blank.");
+  if (pfNumber && !/^[A-Z0-9/]{1,26}$/.test(pfNumber)) throw new Error("PF number must be up to 26 letters, numbers or slashes.");
+  if (esiNumber && !/^(?:\d{10}|\d{17})$/.test(esiNumber)) throw new Error("ESI number must be 10 or 17 digits.");
   const now = new Date().toISOString();
   getDb().prepare(
-    `INSERT INTO salary_profiles (user_id,basic_paise,hra_paise,allowance_paise,pf_enabled,professional_tax_paise,tds_paise,pan,bank_name,bank_account,ifsc,updated_by,updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(user_id) DO UPDATE SET basic_paise=excluded.basic_paise,hra_paise=excluded.hra_paise,allowance_paise=excluded.allowance_paise,pf_enabled=excluded.pf_enabled,professional_tax_paise=excluded.professional_tax_paise,tds_paise=excluded.tds_paise,pan=excluded.pan,bank_name=excluded.bank_name,bank_account=excluded.bank_account,ifsc=excluded.ifsc,updated_by=excluded.updated_by,updated_at=excluded.updated_at`,
-  ).run(userId, input.basicPaise, input.hraPaise, input.allowancePaise, input.pfEnabled ? 1 : 0, input.professionalTaxPaise, input.tdsPaise, pan, input.bankName.trim(), account, ifsc, actorId, now);
+    `INSERT INTO salary_profiles (user_id,basic_paise,hra_paise,allowance_paise,pf_enabled,professional_tax_paise,tds_paise,pan,bank_name,bank_account,ifsc,uan,pf_number,esi_number,updated_by,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(user_id) DO UPDATE SET basic_paise=excluded.basic_paise,hra_paise=excluded.hra_paise,allowance_paise=excluded.allowance_paise,pf_enabled=excluded.pf_enabled,professional_tax_paise=excluded.professional_tax_paise,tds_paise=excluded.tds_paise,pan=excluded.pan,bank_name=excluded.bank_name,bank_account=excluded.bank_account,ifsc=excluded.ifsc,uan=excluded.uan,pf_number=excluded.pf_number,esi_number=excluded.esi_number,updated_by=excluded.updated_by,updated_at=excluded.updated_at`,
+  ).run(userId, input.basicPaise, input.hraPaise, input.allowancePaise, input.pfEnabled ? 1 : 0, input.professionalTaxPaise, input.tdsPaise, pan, input.bankName.trim(), account, ifsc, uan, pfNumber, esiNumber, actorId, now);
   audit(actor.name, "updated salary details", "salary", `User #${userId}`);
   return salaryRaw(userId) as SalaryProfile;
 }
@@ -442,6 +463,9 @@ export function salaryForPayslip(slip: PayslipDetails): SalaryProfile {
     bank_name: slip.salary.bank_name,
     bank_account: maskedAccount(slip.salary.bank_account),
     ifsc: slip.salary.ifsc,
+    uan: slip.salary.uan,
+    pf_number: slip.salary.pf_number,
+    esi_number: slip.salary.esi_number,
     updated_by: null,
     updated_at: "",
   };

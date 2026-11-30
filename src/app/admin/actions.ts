@@ -37,6 +37,8 @@ import {
   setPassword,
   signIn,
   signOut,
+  nextEmployeeCode,
+  updateEmployment,
   updateProfile,
   updateUser,
   verifyPassword,
@@ -432,6 +434,11 @@ export async function createUserAction(_previous: FormState, form: FormData): Pr
   if (Object.keys(fields).length) return { error: "Please fix the highlighted fields.", fields };
 
   const user = await createUser({ email, name, role, ...(password ? { password } : {}) });
+  updateEmployment(user.id, {
+    employeeCode: text(form, "employee_code", 30) || nextEmployeeCode(),
+    employmentType: "",
+    exitOn: null,
+  });
   const profile = { designation: text(form, "designation", 80), department: text(form, "department", 60), joinedOn: joinedOn || null, managerId };
   if (profile.designation || profile.department || profile.joinedOn || profile.managerId) {
     updateProfile(user.id, { ...profile, phone: "", birthday: null });

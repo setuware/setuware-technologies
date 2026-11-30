@@ -411,6 +411,9 @@ CREATE TABLE IF NOT EXISTS salary_profiles (
   bank_name TEXT NOT NULL DEFAULT '',
   bank_account TEXT NOT NULL DEFAULT '',
   ifsc TEXT NOT NULL DEFAULT '',
+  uan TEXT NOT NULL DEFAULT '',
+  pf_number TEXT NOT NULL DEFAULT '',
+  esi_number TEXT NOT NULL DEFAULT '',
   updated_by INTEGER,
   updated_at TEXT NOT NULL
 );
@@ -557,6 +560,9 @@ const COLUMNS: [table: string, column: string, definition: string][] = [
   ["payslips", "employee_code", "TEXT NOT NULL DEFAULT ''"],
   ["payslips", "attendance_lop", "REAL"],
   ["payslips", "joined_on", "TEXT"],
+  ["salary_profiles", "uan", "TEXT NOT NULL DEFAULT ''"],
+  ["salary_profiles", "pf_number", "TEXT NOT NULL DEFAULT ''"],
+  ["salary_profiles", "esi_number", "TEXT NOT NULL DEFAULT ''"],
   ["tasks", "repeat", "TEXT"],
   ["tasks", "next_id", "INTEGER"],
 ];

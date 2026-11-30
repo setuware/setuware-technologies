@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createUser, deleteUser, getUser, updateAbout, updateEmployment, updatePersonalDetails } from "@/lib/cms/auth";
+import { createUser, deleteUser, getUser, nextEmployeeCode, updateAbout, updateEmployment, updatePersonalDetails } from "@/lib/cms/auth";
 import { resetDb } from "@/lib/cms/db";
 import { activityFor, deleteUpdate, listUpdates, monthSummary, postUpdate, upcomingMoments } from "@/lib/cms/people";
 import { createTask, logTime, updateTask } from "@/lib/cms/tasks";
@@ -55,6 +55,15 @@ describe("profile details", () => {
     expect(getUser(asha)!.gender).toBe("");
     updateEmployment(asha, { employeeCode: "SW-001", employmentType: "Wizard", exitOn: null });
     expect(getUser(asha)!.employmentType).toBe("");
+  });
+
+  it("generates zero-padded employee codes above the highest matching code", () => {
+    updateEmployment(asha, { employeeCode: "SW-0007", employmentType: "", exitOn: null });
+    updateEmployment(ravi, { employeeCode: "SW-0012", employmentType: "", exitOn: null });
+    updateEmployment(asha, { employeeCode: "SW-INVALID", employmentType: "", exitOn: null });
+    expect(nextEmployeeCode()).toBe("SW-0013");
+    updateEmployment(ravi, { employeeCode: "SW-10000", employmentType: "", exitOn: null });
+    expect(nextEmployeeCode()).toBe("SW-10001");
   });
 });
 

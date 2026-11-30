@@ -158,6 +158,15 @@ export function getUser(id: number): AdminUser | null {
   return row ? rowToUser(row) : null;
 }
 
+export function nextEmployeeCode(): string {
+  const codes = getDb().prepare("SELECT employee_code FROM users WHERE employee_code LIKE 'SW-%'").all() as { employee_code: string }[];
+  const highest = codes.reduce((max, { employee_code }) => {
+    const match = /^SW-(\d+)$/.exec(employee_code);
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 0);
+  return `SW-${String(highest + 1).padStart(4, "0")}`;
+}
+
 export function getUserByEmail(email: string): AdminUser | null {
   const row = getDb().prepare("SELECT * FROM users WHERE email = ?").get(email.trim().toLowerCase()) as Record<string, unknown> | undefined;
   return row ? rowToUser(row) : null;

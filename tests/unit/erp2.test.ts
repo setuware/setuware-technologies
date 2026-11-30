@@ -33,6 +33,9 @@ const salary = (overrides: Partial<SalaryInput> = {}): SalaryInput => ({
   bankName: "",
   bankAccount: "",
   ifsc: "",
+  uan: "",
+  pfNumber: "",
+  esiNumber: "",
   ...overrides,
 });
 
@@ -88,14 +91,18 @@ describe("equipment", () => {
 });
 
 describe("payroll", () => {
-  it("validates PAN, IFSC and bank account values and prevents salary self-edits", async () => {
+  it("validates PAN, statutory identifiers, IFSC and bank account values and prevents salary self-edits", async () => {
     const owner = await member("owner@example.com", "owner");
     expect(() => saveSalary(owner.id, salary(), owner.id)).not.toThrow();
     const employee = await member("employee@example.com");
     saveSalary(employee.id, salary({ pan: "ABCDE1234F", ifsc: "ABCD0123456", bankAccount: "123456789" }), owner.id);
+    saveSalary(employee.id, salary({ uan: "123456789012", pfNumber: "AB/123", esiNumber: "1234567890" }), owner.id);
     expect(() => saveSalary(employee.id, salary({ pan: "invalid" }), owner.id)).toThrow("valid PAN");
     expect(() => saveSalary(employee.id, salary({ ifsc: "BAD" }), owner.id)).toThrow("valid IFSC");
     expect(() => saveSalary(employee.id, salary({ bankAccount: "123" }), owner.id)).toThrow("9–18 digits");
+    expect(() => saveSalary(employee.id, salary({ uan: "123" }), owner.id)).toThrow("12 digits");
+    expect(() => saveSalary(employee.id, salary({ pfNumber: "A".repeat(27) }), owner.id)).toThrow("26 letters");
+    expect(() => saveSalary(employee.id, salary({ esiNumber: "12345" }), owner.id)).toThrow("10 or 17 digits");
 
     getDb().prepare("UPDATE roles SET permissions=? WHERE key='developer'").run(JSON.stringify(["payroll.view", "payroll.manage"]));
     const payrollManager = await member("manager@example.com");

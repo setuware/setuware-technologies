@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { parseAmountPaise } from "@/lib/cms/expense-types";
+import { audit, can, listUsers, nextEmployeeCode, updateEmployment } from "@/lib/cms/auth";
+import { getDb } from "@/lib/cms/db";
 import { createRun, deleteRun, finalizeRun, markRunPaid, recalculateRun, removeSlip, saveSalary, updateSlip } from "@/lib/cms/payroll";
 import { requireUser } from "@/lib/cms/session";
 
@@ -31,12 +33,37 @@ export async function saveSalaryAction(_state: FormState, form: FormData): Promi
       bankName: value(form, "bank_name", 100),
       bankAccount: value(form, "bank_account", 20),
       ifsc: value(form, "ifsc", 20),
+      uan: value(form, "uan", 20),
+      pfNumber: value(form, "pf_number", 30),
+      esiNumber: value(form, "esi_number", 20),
     }, actor.id);
     refresh();
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Salary could not be saved." };
   }
   redirect(`/admin/payroll?saved=${userId}`);
+}
+
+export async function generateMissingEmployeeCodesAction(_state: FormState): Promise<FormState> {
+  const actor = await requireUser();
+  if (!can(actor, "users.manage") && !can(actor, "payroll.manage")) return { error: "You do not have permission to generate employee codes." };
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  let assigned = 0;
+  try {
+    const missing = listUsers().filter((member) => !member.employeeCode.trim()).sort((a, b) => a.id - b.id);
+    for (const member of missing) {
+      updateEmployment(member.id, { employeeCode: nextEmployeeCode(), employmentType: member.employmentType, exitOn: member.exitOn });
+      assigned += 1;
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    return { error: error instanceof Error ? error.message : "Employee codes could not be generated." };
+  }
+  audit(actor.name, "generated missing employee codes", "employees", `${assigned} users`);
+  refresh();
+  return { ok: assigned ? `Generated employee codes for ${assigned} employee(s).` : "All employees already have employee codes." };
 }
 
 export async function createPayrollRunAction(_state: FormState, form: FormData): Promise<FormState> {
