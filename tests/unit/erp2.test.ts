@@ -135,6 +135,36 @@ describe("payroll", () => {
     expect(recalculated).toMatchObject({ bonus_paise: 12_345, other_deduction_paise: 2345, note: "One-time adjustment", salary: { basicPaise: 400_000 } });
   });
 
+  it("preserves manual LOP overrides while refreshing attendance LOP", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const manual = await member("manual@example.com");
+    const automatic = await member("automatic@example.com");
+    const month = "2024-04";
+    const workdays = daysInMonth(month).filter((day) => new Date(`${day}T12:00:00Z`).getUTCDay() !== 0);
+    for (const user of [manual, automatic]) {
+      getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, user.id);
+      saveSalary(user.id, salary(), owner.id);
+      for (const day of workdays) setAttendance(user.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    const runId = createRun(month, owner.id);
+    const slips = listSlipsForRun(runId, owner.id);
+    const manualSlip = slips.find((slip) => slip.user_id === manual.id)!;
+    const automaticSlip = slips.find((slip) => slip.user_id === automatic.id)!;
+    expect(slips.map((slip) => slip.attendance_lop)).toEqual([0, 0]);
+
+    updateSlip(manualSlip.id, { lopDays: 2, bonusPaise: 0, otherDeductionPaise: 0 }, owner.id);
+    const absence = workdays[0];
+    getDb().prepare("DELETE FROM attendance WHERE user_id=? AND day=?").run(manual.id, absence);
+    getDb().prepare("DELETE FROM attendance WHERE user_id=? AND day=?").run(automatic.id, absence);
+    getDb().prepare("UPDATE payslips SET attendance_lop=NULL WHERE id=?").run(automaticSlip.id);
+
+    recalculateRun(runId, owner.id);
+
+    const recalculated = listSlipsForRun(runId, owner.id);
+    expect(recalculated.find((slip) => slip.id === manualSlip.id)).toMatchObject({ lop_days: 2, attendance_lop: 1 });
+    expect(recalculated.find((slip) => slip.id === automaticSlip.id)).toMatchObject({ lop_days: 1, attendance_lop: 1 });
+  });
+
   it("does not recalculate a payroll manager's own payslip", async () => {
     const owner = await member("owner@example.com", "owner");
     getDb().prepare("UPDATE roles SET permissions=? WHERE key='developer'").run(JSON.stringify(["payroll.view", "payroll.manage"]));

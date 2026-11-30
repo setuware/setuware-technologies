@@ -433,6 +433,7 @@ CREATE TABLE IF NOT EXISTS payslips (
   days_in_month INTEGER NOT NULL,
   employed_days INTEGER NOT NULL,
   lop_days REAL NOT NULL,
+  attendance_lop REAL,
   bonus_paise INTEGER NOT NULL DEFAULT 0,
   other_deduction_paise INTEGER NOT NULL DEFAULT 0,
   salary_json TEXT NOT NULL,
@@ -544,6 +545,7 @@ const COLUMNS: [table: string, column: string, definition: string][] = [
   ["users", "employment_type", "TEXT NOT NULL DEFAULT ''"],
   ["payslips", "employee_name", "TEXT NOT NULL DEFAULT ''"],
   ["payslips", "employee_code", "TEXT NOT NULL DEFAULT ''"],
+  ["payslips", "attendance_lop", "REAL"],
   ["tasks", "repeat", "TEXT"],
   ["tasks", "next_id", "INTEGER"],
 ];
