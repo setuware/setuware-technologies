@@ -146,15 +146,30 @@ export function CreateRunForm({ month }: { month: string }) {
 }
 
 export function PayslipEditForm({ slip }: { slip: PayslipDetails }) {
-  const [state, action] = useActionState<FormState, FormData>(updatePayslipAction, {});
-  return <form action={action} className="grid gap-3 rounded-xl border border-border bg-background/50 p-3 sm:grid-cols-4">
-    <input type="hidden" name="id" value={slip.id} />
-    <label className="text-xs">LOP days<input name="lop_days" type="number" min="0" max={slip.employed_days} step="0.5" defaultValue={slip.lop_days} className={`${inputClass} mt-1`} /></label>
-    <label className="text-xs">Bonus (₹)<input name="bonus" type="number" min="0" step="0.01" defaultValue={rupees(slip.bonus_paise)} className={`${inputClass} mt-1`} /></label>
-    <label className="text-xs">Other deductions (₹)<input name="other_deduction" type="number" min="0" step="0.01" defaultValue={rupees(slip.other_deduction_paise)} className={`${inputClass} mt-1`} /></label>
-    <label className="text-xs">Note<input name="note" maxLength={500} defaultValue={slip.note} className={`${inputClass} mt-1`} /></label>
-    <div className="flex flex-col justify-end gap-2"><SubmitButton variant="secondary">Save draft slip</SubmitButton><FormMessage state={state} /></div>
-  </form>;
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [state, action] = useActionState<FormState, FormData>(async (previous, formData) => {
+    const result = await updatePayslipAction(previous, formData);
+    if (result.ok) {
+      setOpen(false);
+      setSaved(true);
+    }
+    return result;
+  }, {});
+  return <div className="grid gap-2">
+    <div className="flex items-center gap-2">
+      <button type="button" aria-expanded={open} onClick={() => { setSaved(false); setOpen((current) => !current); }} className={buttonClass.secondary}>Edit slip</button>
+      {saved ? <span role="status" className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Saved</span> : null}
+    </div>
+    {open ? <form action={action} className="grid gap-3 rounded-xl border border-border bg-background/50 p-3 sm:grid-cols-4">
+      <input type="hidden" name="id" value={slip.id} />
+      <label className="text-xs">LOP days<input name="lop_days" type="number" min="0" max={slip.employed_days} step="0.5" defaultValue={slip.lop_days} className={`${inputClass} mt-1`} /></label>
+      <label className="text-xs">Bonus (₹)<input name="bonus" type="number" min="0" step="0.01" defaultValue={rupees(slip.bonus_paise)} className={`${inputClass} mt-1`} /></label>
+      <label className="text-xs">Other deductions (₹)<input name="other_deduction" type="number" min="0" step="0.01" defaultValue={rupees(slip.other_deduction_paise)} className={`${inputClass} mt-1`} /></label>
+      <label className="text-xs">Note<input name="note" maxLength={500} defaultValue={slip.note} className={`${inputClass} mt-1`} /></label>
+      <div className="flex flex-col justify-end gap-2"><SubmitButton variant="secondary">Save draft slip</SubmitButton>{state.error ? <FormMessage state={state} /> : null}</div>
+    </form> : null}
+  </div>;
 }
 
 export function PayrollOperation({ id, operation, label, confirm }: { id: number; operation: string; label: string; confirm?: string }) {

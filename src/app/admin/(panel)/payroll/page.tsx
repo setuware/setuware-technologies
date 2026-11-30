@@ -19,17 +19,21 @@ function previousMonth(): string {
 
 const inr = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
 
-export default async function PayrollPage() {
+export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const user = await requireUser();
   const manages = can(user, "payroll.manage");
   if (!manages && !can(user, "payroll.view")) redirect("/admin?denied=1");
+  const { saved } = await searchParams;
   const runs = listRuns();
   const profiles = manages ? listSalaryProfiles(user.id) : [];
   const people = manages ? listUsers().filter((member) => member.active) : [];
   const profileIds = new Set(profiles.map((profile) => profile.user_id));
+  const savedId = Number(saved);
+  const savedProfile = Number.isSafeInteger(savedId) && savedId > 0 ? profiles.find((profile) => profile.user_id === savedId) : undefined;
   const ownSalary = getSalary(user.id, user.id);
   return <>
     <PageHeader title="Payroll" description="Monthly payroll runs, status and totals." />
+    {savedProfile ? <p role="status" className="mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300">Salary saved for {savedProfile.name}.</p> : null}
     {manages ? <Card className="mb-5 p-5"><h2 className="mb-3 font-semibold">Create a payroll run</h2><CreateRunForm month={previousMonth()} /></Card> : null}
     <Card className="mb-6 overflow-hidden">
       <h2 className="border-b border-border px-5 py-4 font-semibold">Payroll runs</h2>

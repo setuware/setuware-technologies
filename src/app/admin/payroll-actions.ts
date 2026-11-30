@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { parseAmountPaise } from "@/lib/cms/expense-types";
 import { createRun, deleteRun, finalizeRun, markRunPaid, recalculateRun, removeSlip, saveSalary, updateSlip } from "@/lib/cms/payroll";
@@ -17,8 +18,9 @@ function paise(form: FormData, key: string): number {
 
 export async function saveSalaryAction(_state: FormState, form: FormData): Promise<FormState> {
   const actor = await requireUser("payroll.manage");
+  const userId = Number(form.get("user_id"));
   try {
-    saveSalary(Number(form.get("user_id")), {
+    saveSalary(userId, {
       basicPaise: paise(form, "basic"),
       hraPaise: paise(form, "hra"),
       allowancePaise: paise(form, "allowance"),
@@ -31,10 +33,10 @@ export async function saveSalaryAction(_state: FormState, form: FormData): Promi
       ifsc: value(form, "ifsc", 20),
     }, actor.id);
     refresh();
-    return { ok: "Salary profile saved." };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Salary could not be saved." };
   }
+  redirect(`/admin/payroll?saved=${userId}`);
 }
 
 export async function createPayrollRunAction(_state: FormState, form: FormData): Promise<FormState> {
