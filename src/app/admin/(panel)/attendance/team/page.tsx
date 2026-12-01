@@ -307,9 +307,9 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
       ) : null}
       {manage ? (
         <Card className="mt-6 max-w-2xl p-5 sm:p-6">
-          <h2 className="mb-1 text-sm font-semibold text-foreground">Mark attendance for a period</h2>
-          <p className="mb-4 text-xs text-muted-foreground">Marks every past working day in the range as present. Weekly offs, holidays, approved leave and days that already have a record are left unchanged.</p>
-          <BulkAttendanceForm team={everyone.map(({ id, name }) => ({ id, name }))} today={today} start={attendanceSettings().start} />
+          <h2 className="mb-1 text-sm font-semibold text-foreground">Mass attendance update</h2>
+          <p className="mb-4 text-xs text-muted-foreground">Update several people over a date range at once. Only past working days within each person’s joining and exit dates change. Weekly offs, holidays and approved leave are left as they are.</p>
+          <BulkAttendanceForm team={everyone.map(({ id, name }) => ({ id, name }))} today={today} start={attendanceSettings().start} fullDayHours={attendanceSettings().fullDayHours} />
         </Card>
       ) : null}
       <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">

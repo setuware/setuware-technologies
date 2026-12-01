@@ -330,20 +330,31 @@ export function setAttendance(userId: number, day: string, checkInAt: string, ch
 }
 
 /**
- * Marks someone present on every working day in a range (weekly offs,
- * holidays, approved leave, future days and days already recorded are skipped).
+ * Records the same times on every past working day in a range. Weekly offs,
+ * holidays, approved leave and future days are skipped, and so are days that
+ * already have a record unless `overwrite` is set.
  */
-export function markAttendanceRange(userId: number, from: string, to: string, inTime: string, outTime: string, by: string, today: string = localDay()): { marked: number; skipped: number } {
+export function markAttendanceRange(
+  userId: number,
+  from: string,
+  to: string,
+  { inTime, outTime, by, today = localDay(), overwrite = false }: { inTime: string; outTime: string; by: string; today?: string; overwrite?: boolean },
+): { marked: number; skipped: number } {
   const last = to < today ? to : addDays(today, -1);
   const leaves = listRequests({ userId, status: "approved", from, to: last, limit: null }).filter((request) => request.kind === "leave");
   const days = last >= from ? workingDays(from, last) : [];
   let marked = 0;
   for (const day of days) {
-    if (recordFor(userId, day) || leaves.some((request) => request.from_day <= day && request.to_day >= day)) continue;
+    if ((!overwrite && recordFor(userId, day)) || leaves.some((request) => request.from_day <= day && request.to_day >= day)) continue;
     setAttendance(userId, day, toIso(day, inTime), toIso(day, outTime), by, 0);
     marked++;
   }
   return { marked, skipped: days.length - marked };
+}
+
+/** Removes someone's records in a range; returns how many were removed. */
+export function clearAttendanceRange(userId: number, from: string, to: string): number {
+  return Number(getDb().prepare("DELETE FROM attendance WHERE user_id = ? AND day BETWEEN ? AND ?").run(userId, from, to).changes);
 }
 
 export function deleteAttendance(userId: number, day: string): void {

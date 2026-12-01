@@ -389,29 +389,74 @@ export function FixAttendanceForm({ team, today }: { team: { id: number; name: s
   );
 }
 
-/** Marks someone present for a run of past working days, e.g. to backfill attendance. */
-export function BulkAttendanceForm({ team, today, start }: { team: { id: number; name: string }[]; today: string; start: string }) {
+/** Mass update: marks several people present / half day, or clears their records, over a date range. */
+export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team: { id: number; name: string }[]; today: string; start: string; fullDayHours: number }) {
   const [state, action] = useActionState<FormState, FormData>(bulkAttendanceAction, {});
+  const [picked, setPicked] = useState<number[]>([]);
+  const [status, setStatus] = useState("present");
   const [h, m] = start.split(":").map(Number);
-  const end = `${String(Math.min(23, h + 9)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const endMinutes = Math.min(23 * 60 + 59, h * 60 + m + fullDayHours * 60);
+  const end = `${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+  const all = picked.length === team.length && team.length > 0;
+  const toggle = (id: number) => setPicked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} className="grid gap-4">
+      <fieldset>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <legend className={LABEL}>People</legend>
+          <label className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+            <input type="checkbox" checked={all} onChange={() => setPicked(all ? [] : team.map((member) => member.id))} className="size-4 accent-[#2f56d8]" /> Select everyone
+          </label>
+        </div>
+        <div className="grid max-h-52 gap-1 overflow-y-auto rounded-xl border border-border p-2 sm:grid-cols-2">
+          {team.map((member) => (
+            <label key={member.id} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-foreground hover:bg-muted">
+              <input type="checkbox" name="user_id" value={member.id} checked={picked.includes(member.id)} onChange={() => toggle(member.id)} className="size-4 shrink-0 accent-[#2f56d8]" />
+              <span className="truncate">{member.name}</span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">{picked.length ? `${picked.length} selected` : "Choose one or more people."}</p>
+      </fieldset>
       <div>
-        <label htmlFor="b_user" className={LABEL}>Person</label>
-        <select id="b_user" name="user_id" required className={inputClass}>
-          {team.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-        </select>
+        <span className={LABEL}>Mark as</span>
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 text-xs font-semibold" role="radiogroup" aria-label="Mark as">
+          {[
+            ["present", "Present"],
+            ["half", "Half day"],
+            ["clear", "Clear records"],
+          ].map(([value, label]) => (
+            <label key={value} className={cn("cursor-pointer rounded-lg px-2 py-2 text-center", status === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}>
+              <input type="radio" name="status" value={value} checked={status === value} onChange={() => setStatus(value)} className="sr-only" />
+              {label}
+            </label>
+          ))}
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label htmlFor="b_from" className={LABEL}>From</label><input id="b_from" name="from" type="date" required max={today} className={inputClass} /></div>
         <div><label htmlFor="b_to" className={LABEL}>To</label><input id="b_to" name="to" type="date" required max={today} defaultValue={today} className={inputClass} /></div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div><label htmlFor="b_in" className={LABEL}>In</label><input id="b_in" name="check_in" type="time" required defaultValue={start} className={inputClass} /></div>
-        <div><label htmlFor="b_out" className={LABEL}>Out</label><input id="b_out" name="check_out" type="time" required defaultValue={end} className={inputClass} /></div>
-      </div>
+      {status !== "clear" ? (
+        <div className="grid grid-cols-2 gap-3">
+          <div><label htmlFor="b_in" className={LABEL}>In</label><input id="b_in" name="check_in" type="time" required defaultValue={start} className={inputClass} /></div>
+          {status === "present" ? (
+            <div><label htmlFor="b_out" className={LABEL}>Out</label><input id="b_out" name="check_out" type="time" required defaultValue={end} className={inputClass} /></div>
+          ) : (
+            <p className="self-end pb-2 text-xs text-muted-foreground">Out is set from the half-day hours in settings.</p>
+          )}
+        </div>
+      ) : null}
+      {status !== "clear" ? (
+        <label className="flex items-start gap-2 text-sm text-foreground">
+          <input type="checkbox" name="overwrite" value="1" className="mt-0.5 size-4 accent-[#2f56d8]" />
+          <span>Replace existing records<span className="block text-xs text-muted-foreground">Off: days that already have a record are kept.</span></span>
+        </label>
+      ) : (
+        <p className="text-xs text-muted-foreground">Removes every record in the dates for the selected people. Today and later are not touched.</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        <SubmitButton pendingLabel="Marking…">Mark present</SubmitButton>
+        <SubmitButton variant={status === "clear" ? "danger" : "primary"} pendingLabel="Updating…">{status === "clear" ? "Clear records" : "Update attendance"}</SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>

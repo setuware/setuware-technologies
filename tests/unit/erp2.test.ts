@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { daysInMonth, listHolidays, markAttendanceRange, recordFor, removeHoliday, setAttendance, workingDays } from "@/lib/cms/attendance";
+import { clearAttendanceRange, daysInMonth, listHolidays, markAttendanceRange, recordFor, removeHoliday, setAttendance, workingDays } from "@/lib/cms/attendance";
 import { parseIndiaHolidays } from "@/lib/cms/india-holidays";
 import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
 import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
@@ -109,12 +109,17 @@ describe("holidays and bulk attendance", () => {
   it("marks past working days present without touching existing records", async () => {
     const employee = await member("employee@example.com");
     setAttendance(employee.id, "2026-10-05", "2026-10-05T05:00:00.000Z", "2026-10-05T07:00:00.000Z", "x");
-    const result = markAttendanceRange(employee.id, "2026-10-01", "2026-10-10", "10:00", "19:00", "Owner", "2026-10-09");
+    const result = markAttendanceRange(employee.id, "2026-10-01", "2026-10-10", { inTime: "10:00", outTime: "19:00", by: "Owner", today: "2026-10-09" });
     // 1–8 Oct: Sun 4 Oct off, Gandhi Jayanti 2 Oct off, 5 Oct already recorded, 9–10 Oct not past.
     expect(result).toEqual({ marked: 5, skipped: 1 });
     expect(recordFor(employee.id, "2026-10-05")?.check_out_at).toBe("2026-10-05T07:00:00.000Z");
     expect(recordFor(employee.id, "2026-10-06")?.check_in_at).toBe("2026-10-06T04:30:00.000Z");
     expect(recordFor(employee.id, "2026-10-02")).toBeNull();
+
+    expect(markAttendanceRange(employee.id, "2026-10-05", "2026-10-05", { inTime: "10:00", outTime: "19:00", by: "Owner", today: "2026-10-09", overwrite: true })).toEqual({ marked: 1, skipped: 0 });
+    expect(recordFor(employee.id, "2026-10-05")?.check_out_at).toBe("2026-10-05T13:30:00.000Z");
+    expect(clearAttendanceRange(employee.id, "2026-10-01", "2026-10-06")).toBe(4);
+    expect(recordFor(employee.id, "2026-10-07")).not.toBeNull();
   });
 });
 

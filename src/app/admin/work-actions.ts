@@ -21,6 +21,7 @@ import {
   LEAVE_TYPES,
   MODES,
   getRequest,
+  clearAttendanceRange,
   importHolidays,
   markAttendanceRange,
   removeHoliday,
@@ -527,22 +528,59 @@ export async function fixAttendanceAction(_previous: FormState, form: FormData):
   return { ok: `Saved ${member.name}'s attendance for ${day}.` };
 }
 
+const BULK_STATUSES = ["present", "half", "clear"] as const;
+
+function addToTime(time: string, minutes: number): string {
+  const [h, m] = time.split(":").map(Number);
+  const total = Math.min(23 * 60 + 59, h * 60 + m + minutes);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Marks several people present / half day, or clears their records, over a date range. */
 export async function bulkAttendanceAction(_previous: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser("attendance.manage");
-  const member = getUser(Number(form.get("user_id")));
+  const members = [...new Set(form.getAll("user_id").map(Number))].map((id) => getUser(id)).filter((member): member is AdminUser => Boolean(member));
   const from = text(form, "from", 10);
   const to = text(form, "to", 10);
+  const status = (BULK_STATUSES as readonly string[]).includes(text(form, "status", 10)) ? (text(form, "status", 10) as (typeof BULK_STATUSES)[number]) : "present";
   const inTime = text(form, "check_in", 5);
-  const outTime = text(form, "check_out", 5);
   const today = localDay();
-  if (!member || !DAY.test(from) || !DAY.test(to)) return { error: "Choose a person and the dates." };
+  if (!members.length) return { error: "Choose at least one person." };
+  if (!DAY.test(from) || !DAY.test(to)) return { error: "Choose the start and end dates." };
   if (to < from) return { error: "The end date must be on or after the start date." };
-  if (from >= today) return { error: "Only past days can be marked. Today is marked by checking in." };
-  if (!TIME.test(inTime) || !TIME.test(outTime) || outTime <= inTime) return { error: "Check-out must be after check-in." };
-  const { marked, skipped } = markAttendanceRange(member.id, from, to, inTime, outTime, user.name, today);
-  audit(user.name, "marked attendance", "attendance", `${member.name} ${from}–${to} (${marked} days)`);
+  if (from >= today) return { error: "Only past days can be updated. Today is marked by checking in." };
+  if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > 366) return { error: "Update up to one year at a time." };
+  const outTime = status === "half" ? addToTime(inTime, attendanceSettings().halfDayHours * 60) : text(form, "check_out", 5);
+  if (status !== "clear") {
+    if (!TIME.test(inTime)) return { error: "Enter the check-in time." };
+    if (!TIME.test(outTime) || outTime <= inTime) return { error: "Check-out must be after check-in." };
+  }
+  let changed = 0;
+  let skipped = 0;
+  const outside: string[] = [];
+  for (const member of members) {
+    const start = member.joinedOn && member.joinedOn > from ? member.joinedOn : from;
+    const end = member.exitOn && member.exitOn < to ? member.exitOn : to;
+    if (start > end || start >= today) {
+      outside.push(member.name);
+      continue;
+    }
+    if (status === "clear") changed += clearAttendanceRange(member.id, start, end < today ? end : localDay(new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000)));
+    else {
+      const result = markAttendanceRange(member.id, start, end, { inTime, outTime, by: user.name, today, overwrite: form.get("overwrite") === "1" });
+      changed += result.marked;
+      skipped += result.skipped;
+    }
+  }
+  const people = members.length - outside.length;
+  audit(user.name, `bulk attendance: ${status}`, "attendance", `${people} people ${from}–${to} (${changed} days)`);
   refresh();
-  return { ok: `Marked ${member.name} present on ${marked} working day${marked === 1 ? "" : "s"}.${skipped ? ` Skipped ${skipped} already recorded or on leave.` : ""} Weekly offs and holidays are left as they are.` };
+  const who = people === 1 ? members.find((member) => !outside.includes(member.name))?.name ?? "1 person" : `${people} people`;
+  const summary =
+    status === "clear"
+      ? `Removed ${changed} record${changed === 1 ? "" : "s"} for ${who}.`
+      : `Marked ${who} ${status === "half" ? "half day" : "present"} on ${changed} working day${changed === 1 ? "" : "s"} in total.${skipped ? ` Skipped ${skipped} already recorded or on leave.` : ""} Weekly offs and holidays are left as they are.`;
+  return { ok: `${summary}${outside.length ? ` Not employed in these dates: ${outside.join(", ")}.` : ""}` };
 }
 
 export async function syncHolidaysAction(_previous: FormState): Promise<FormState> {
