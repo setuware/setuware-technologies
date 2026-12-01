@@ -5,7 +5,7 @@ import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
 import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
 import { getDb, resetDb } from "@/lib/cms/db";
 import { computePay } from "@/lib/cms/payroll-calc";
-import { createRun, finalizeRun, getPayslip, getRun, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, saveSalary, updateSlip } from "@/lib/cms/payroll";
+import { createRun, finalizeRun, getPayslip, getRun, getSalary, listPayslipsFor, listSlipsForRun, markRunPaid, recalculateRun, removeSlip, saveSalary, updateSlip } from "@/lib/cms/payroll";
 import type { SalaryInput } from "@/lib/cms/payroll";
 import { amountInWords } from "@/lib/cms/payroll-words";
 import { notify } from "@/lib/cms/notify";
@@ -102,6 +102,52 @@ describe("payroll", () => {
     expect(() => saveSalary(payrollManager.id, salary(), payrollManager.id)).toThrow("Someone else must change your own salary.");
   });
 
+  it("does not create a payroll run when no eligible employees have salary profiles", async () => {
+    const owner = await member("owner@example.com", "owner");
+    expect(() => createRun("2024-04", owner.id)).toThrow("No employees have a salary profile for April 2024. Set up salaries first.");
+    expect((getDb().prepare("SELECT COUNT(*) AS count FROM payroll_runs").get() as { count: number }).count).toBe(0);
+  });
+
+  it("adds newly profiled eligible employees when recalculating a draft", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const existing = await member("existing@example.com");
+    const added = await member("added@example.com");
+    const month = "2024-04";
+    for (const user of [existing, added]) getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, user.id);
+    saveSalary(existing.id, salary(), owner.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(existing.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+
+    const runId = createRun(month, owner.id);
+    expect(listSlipsForRun(runId, owner.id).map((slip) => slip.user_id)).toEqual([existing.id]);
+
+    saveSalary(added.id, salary(), owner.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(added.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 1 });
+    expect(listSlipsForRun(runId, owner.id).map((slip) => slip.user_id).sort((a, b) => a - b)).toEqual([existing.id, added.id].sort((a, b) => a - b));
+  });
+
+  it("does not re-add an employee removed from a draft during recalculation", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+
+    removeSlip(slip.id, owner.id);
+
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
+    expect(listSlipsForRun(runId, owner.id)).toEqual([]);
+  });
+
   it("calculates LOP and joiner days from attendance and preserves adjustments on recalculation", async () => {
     const owner = await member("owner@example.com", "owner");
     const alice = await member("alice@example.com");
@@ -130,7 +176,7 @@ describe("payroll", () => {
     expect(aliceSlip.net_paise).toBe(computePay({ salary: salary(), daysInMonth: days.length, employedDays: days.length, lopDays: 1 }).netPaise);
     updateSlip(aliceSlip.id, { lopDays: 1, bonusPaise: 12_345, otherDeductionPaise: 2345, note: "One-time adjustment" }, owner.id);
     saveSalary(alice.id, salary({ basicPaise: 400_000 }), owner.id);
-    recalculateRun(runId, owner.id);
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
     const recalculated = listSlipsForRun(runId, owner.id).find((slip) => slip.id === aliceSlip.id)!;
     expect(recalculated).toMatchObject({ bonus_paise: 12_345, other_deduction_paise: 2345, note: "One-time adjustment", salary: { basicPaise: 400_000 } });
   });
@@ -158,7 +204,7 @@ describe("payroll", () => {
     getDb().prepare("DELETE FROM attendance WHERE user_id=? AND day=?").run(automatic.id, absence);
     getDb().prepare("UPDATE payslips SET attendance_lop=NULL WHERE id=?").run(automaticSlip.id);
 
-    recalculateRun(runId, owner.id);
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
 
     const recalculated = listSlipsForRun(runId, owner.id);
     expect(recalculated.find((slip) => slip.id === manualSlip.id)).toMatchObject({ lop_days: 2, attendance_lop: 1 });
@@ -179,11 +225,11 @@ describe("payroll", () => {
     const [slip] = listSlipsForRun(runId, owner.id);
     saveSalary(manager.id, salary({ basicPaise: 400_000 }), owner.id);
 
-    expect(recalculateRun(runId, manager.id)).toBe(1);
+    expect(recalculateRun(runId, manager.id)).toEqual({ skippedOwnSlips: 1, added: 0 });
 
     expect(listSlipsForRun(runId, owner.id).find((row) => row.id === slip.id)?.salary.basicPaise).toBe(300_000);
     expect(() => finalizeRun(runId, owner.id)).toThrow("Salary changed for manager since this draft was calculated. Recalculate before finalizing.");
-    expect(recalculateRun(runId, owner.id)).toBe(0);
+    expect(recalculateRun(runId, owner.id)).toEqual({ skippedOwnSlips: 0, added: 0 });
     expect(() => finalizeRun(runId, owner.id)).not.toThrow();
   });
 
@@ -237,6 +283,25 @@ describe("payroll", () => {
     expect(listPayslipsFor(employee.id)).toMatchObject([{ id: slip.id, name: "employee", employee_code: "EMP-100" }]);
   });
 
+  it("keeps the finalized payslip joining date when the employee profile changes", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    const month = "2024-04";
+    getDb().prepare("UPDATE users SET created_at=?,joined_on=? WHERE id=?").run(`${month}-01T00:00:00.000Z`, `${month}-01`, employee.id);
+    for (const day of daysInMonth(month)) {
+      if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) setAttendance(employee.id, day, `${day}T04:30:00.000Z`, `${day}T12:30:00.000Z`, "test");
+    }
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun(month, owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id);
+    expect(slip.joined_on).toBe(`${month}-01`);
+
+    finalizeRun(runId, owner.id);
+    getDb().prepare("UPDATE users SET joined_on=? WHERE id=?").run(`${month}-10`, employee.id);
+
+    expect(getPayslip(slip.id, employee.id)?.joined_on).toBe(`${month}-01`);
+  });
+
   it("rejects duplicate and future months, blocks calculation errors, and restricts finalized payslips", async () => {
     const owner = await member("owner@example.com", "owner");
     const employee = await member("employee@example.com");
@@ -245,7 +310,7 @@ describe("payroll", () => {
     saveSalary(employee.id, salary({ basicPaise: 1_000, hraPaise: 0, allowancePaise: 0, pfEnabled: false, tdsPaise: 100_000 }), owner.id);
     expect(() => createRun("2999-01", owner.id)).toThrow("future month");
     const runId = createRun("2024-03", owner.id);
-    expect(() => createRun("2024-03", owner.id)).toThrow("already exists");
+    expect(() => createRun("2024-03", owner.id)).toThrow("A payroll run for March 2024 already exists. Open it from the list below.");
     expect(() => markRunPaid(runId, owner.id)).toThrow("Only finalized");
     const [slip] = listSlipsForRun(runId, owner.id);
     expect(slip.note).toContain("Deductions are more than gross pay");

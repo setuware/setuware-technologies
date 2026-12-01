@@ -424,12 +424,18 @@ CREATE TABLE IF NOT EXISTS payroll_runs (
   finalized_at TEXT,
   paid_at TEXT
 );
+CREATE TABLE IF NOT EXISTS payroll_run_exclusions (
+  run_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  PRIMARY KEY (run_id, user_id)
+);
 CREATE TABLE IF NOT EXISTS payslips (
   id INTEGER PRIMARY KEY,
   run_id INTEGER NOT NULL,
   user_id INTEGER NOT NULL,
   employee_name TEXT NOT NULL DEFAULT '',
   employee_code TEXT NOT NULL DEFAULT '',
+  joined_on TEXT,
   days_in_month INTEGER NOT NULL,
   employed_days INTEGER NOT NULL,
   lop_days REAL NOT NULL,
@@ -546,6 +552,7 @@ const COLUMNS: [table: string, column: string, definition: string][] = [
   ["payslips", "employee_name", "TEXT NOT NULL DEFAULT ''"],
   ["payslips", "employee_code", "TEXT NOT NULL DEFAULT ''"],
   ["payslips", "attendance_lop", "REAL"],
+  ["payslips", "joined_on", "TEXT"],
   ["tasks", "repeat", "TEXT"],
   ["tasks", "next_id", "INTEGER"],
 ];

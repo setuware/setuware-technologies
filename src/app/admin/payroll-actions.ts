@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { parseAmountPaise } from "@/lib/cms/expense-types";
 import { createRun, deleteRun, finalizeRun, markRunPaid, recalculateRun, removeSlip, saveSalary, updateSlip } from "@/lib/cms/payroll";
@@ -17,8 +18,9 @@ function paise(form: FormData, key: string): number {
 
 export async function saveSalaryAction(_state: FormState, form: FormData): Promise<FormState> {
   const actor = await requireUser("payroll.manage");
+  const userId = Number(form.get("user_id"));
   try {
-    saveSalary(Number(form.get("user_id")), {
+    saveSalary(userId, {
       basicPaise: paise(form, "basic"),
       hraPaise: paise(form, "hra"),
       allowancePaise: paise(form, "allowance"),
@@ -31,10 +33,10 @@ export async function saveSalaryAction(_state: FormState, form: FormData): Promi
       ifsc: value(form, "ifsc", 20),
     }, actor.id);
     refresh();
-    return { ok: "Salary profile saved." };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Salary could not be saved." };
   }
+  redirect(`/admin/payroll?saved=${userId}`);
 }
 
 export async function createPayrollRunAction(_state: FormState, form: FormData): Promise<FormState> {
@@ -70,9 +72,9 @@ export async function payrollOperationAction(_state: FormState, form: FormData):
   const operation = value(form, "operation", 20);
   try {
     if (operation === "recalculate") {
-      const skippedOwnSlips = recalculateRun(id, actor.id);
+      const { skippedOwnSlips, added } = recalculateRun(id, actor.id);
       refresh();
-      return { ok: skippedOwnSlips > 0 ? "Your own payslip wasn't recalculated — someone else must recalculate it." : "Payroll updated." };
+      return { ok: `Payroll updated.${added > 0 ? ` Added ${added} employee(s).` : ""}${skippedOwnSlips > 0 ? " Your own payslip wasn't recalculated — someone else must recalculate it." : ""}` };
     } else if (operation === "finalize") finalizeRun(id, actor.id);
     else if (operation === "paid") markRunPaid(id, actor.id);
     else if (operation === "delete-run") deleteRun(id, actor.id);
@@ -82,5 +84,23 @@ export async function payrollOperationAction(_state: FormState, form: FormData):
     return { ok: "Payroll updated." };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Payroll could not be updated." };
+  }
+}
+
+/** Looks up a bank and branch for an IFSC so the salary form can fill the bank name. */
+export async function lookupIfscAction(code: string): Promise<{ bank?: string; branch?: string; error?: string }> {
+  await requireUser("payroll.manage");
+  const ifsc = String(code ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) return { error: "Enter a valid 11-character IFSC." };
+  try {
+    const response = await fetch(`https://ifsc.razorpay.com/${ifsc}`, { signal: AbortSignal.timeout(4000), cache: "force-cache" });
+    if (response.status === 404) return { error: "No bank branch found for this IFSC." };
+    if (!response.ok) return { error: "Bank lookup is unavailable; enter the bank name yourself." };
+    const data = (await response.json()) as { BANK?: unknown; BRANCH?: unknown; CITY?: unknown };
+    const bank = typeof data.BANK === "string" ? data.BANK.slice(0, 100) : "";
+    const branch = [data.BRANCH, data.CITY].filter((part): part is string => typeof part === "string" && part.length > 0).join(", ").slice(0, 160);
+    return bank ? { bank, branch } : { error: "No bank branch found for this IFSC." };
+  } catch {
+    return { error: "Bank lookup is unavailable; enter the bank name yourself." };
   }
 }
