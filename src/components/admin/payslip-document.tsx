@@ -52,7 +52,7 @@ export function PayslipDocument({ slip }: { slip: PayslipDetails }) {
   const rows = Math.max(slip.result.earnings.length, slip.result.deductions.length);
   const status = slip.run_status === "paid" ? "Paid" : slip.run_status === "finalized" ? "Processed" : "Draft";
 
-  return <article className="payslip-sheet relative mx-auto w-full max-w-[210mm] border border-[#d5dbe5] bg-white p-5 text-[13px] leading-5 text-[#1e293b] shadow-[0_1px_3px_rgb(15_23_42/0.08)] sm:p-10">
+  return <article className="payslip-sheet relative mx-auto overflow-hidden w-full max-w-[210mm] border border-[#d5dbe5] bg-white p-5 text-[13px] leading-5 text-[#1e293b] shadow-[0_1px_3px_rgb(15_23_42/0.08)] sm:p-10">
     {draft ? <p aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-[96px] font-bold tracking-[0.2em] text-[#b45309]/[0.07] [transform:rotate(-24deg)]">DRAFT</p> : null}
     <header className="flex flex-col gap-4 border-b-2 border-[#1b2a6b] pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-center gap-4">
