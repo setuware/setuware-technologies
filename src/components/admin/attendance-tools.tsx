@@ -391,7 +391,7 @@ export function FixAttendanceForm({ team, today }: { team: { id: number; name: s
 
 /** Mass update: marks several people present / half day, or clears their records, over a date range. */
 export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team: { id: number; name: string }[]; today: string; start: string; fullDayHours: number }) {
-  const [state, action] = useActionState<FormState, FormData>(bulkAttendanceAction, {});
+  const [state, action, saving] = useActionState<FormState, FormData>(bulkAttendanceAction, {});
   const [, startTransition] = useTransition();
   const [picked, setPicked] = useState<number[]>([]);
   const [status, setStatus] = useState("present");
@@ -406,6 +406,7 @@ export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team:
         // Submit without React's automatic form reset, which would clear the
         // checkboxes while the selection state above still shows them ticked.
         event.preventDefault();
+        if (saving) return;
         const data = new FormData(event.currentTarget);
         startTransition(() => action(data));
       }}
@@ -466,7 +467,7 @@ export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team:
         <p className="text-xs text-muted-foreground">Removes every record in the dates for the selected people. Today and later are not touched.</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <SubmitButton variant={status === "clear" ? "danger" : "primary"} pendingLabel="Updating…">{status === "clear" ? "Clear records" : "Update attendance"}</SubmitButton>
+        <SubmitButton variant={status === "clear" ? "danger" : "primary"} pending={saving} pendingLabel="Updating…">{status === "clear" ? "Clear records" : "Update attendance"}</SubmitButton>
         <FormMessage state={state} />
       </div>
     </form>
