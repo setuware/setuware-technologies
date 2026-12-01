@@ -101,7 +101,7 @@ export function PayslipDocument({ slip }: { slip: PayslipDetails }) {
       <p className="px-4 py-2.5"><span className="text-[#64748b]">Amount in words: </span><span className="font-medium text-[#0f172a]">{amountInWords(slip.net_paise / 100)}</span></p>
     </section>
 
-    {slip.note ? <p className="mt-4"><span className="text-[#64748b]">Note: </span>{slip.note}</p> : null}
+    {slip.note ? <p className="mt-4 [overflow-wrap:anywhere]"><span className="text-[#64748b]">Note: </span>{slip.note}</p> : null}
 
     <footer className="mt-10 flex flex-col gap-1 border-t border-[#d5dbe5] pt-3 text-[11px] text-[#64748b] sm:flex-row sm:justify-between">
       <span>This is a system-generated payslip and does not require a signature.</span>
