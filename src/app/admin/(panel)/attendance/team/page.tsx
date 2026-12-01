@@ -26,7 +26,7 @@ const STATE: Record<BoardRow["state"], { label: string; style: string }> = {
 };
 
 function Spot({ label, lat, lng, distance, accuracy, radius }: { label: string; lat: number | null; lng: number | null; distance: number | null; accuracy: number | null; radius: number | null }) {
-  if (lat === null || lng === null) return <span className="text-muted-foreground/70">{label}: no location</span>;
+  if (lat === null || lng === null) return <span className="text-muted-foreground">{label}: no location</span>;
   const far = distance !== null && radius !== null && distance > radius;
   const where =
     distance === null || radius === null
@@ -40,7 +40,7 @@ function Spot({ label, lat, lng, distance, accuracy, radius }: { label: string; 
       target="_blank"
       rel="noreferrer"
       title={accuracy ? `Accurate to about ${accuracy} m` : undefined}
-      className={cn("inline-flex items-center gap-1 hover:underline", far ? "font-semibold text-amber-600 dark:text-amber-400" : "text-[#2f56d8] dark:text-[#8fb0ff]")}
+      className={cn("inline-flex items-center gap-1 hover:underline", far ? "font-semibold text-amber-700 dark:text-amber-400" : "text-[#2f56d8] dark:text-[#8fb0ff]")}
     >
       <MapPin className="size-3" aria-hidden /> {label}: {where}
     </a>
@@ -184,7 +184,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
                   </td>
                   <td className="px-5 py-3 tabular-nums text-foreground">
                     {row.record ? localTime(row.record.check_in_at) : "—"}
-                    {row.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">late</span> : null}
+                    {row.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">late</span> : null}
                   </td>
                   <td className="px-5 py-3 tabular-nums text-muted-foreground">{row.record?.check_out_at ? localTime(row.record.check_out_at) : "—"}</td>
                   <td className="px-5 py-3 tabular-nums text-foreground">{row.record ? formatMinutes(row.minutes) : "—"}</td>
@@ -271,7 +271,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
                       <td className="whitespace-nowrap px-5 py-2.5 text-foreground">{formatDay(cell.day)}</td>
                       <td className="whitespace-nowrap px-5 py-2.5 tabular-nums">
                         {cell.record ? `${localTime(cell.record.check_in_at)} – ${cell.record.check_out_at ? localTime(cell.record.check_out_at) : "?"}` : cell.leave}
-                        {cell.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-600">late</span> : null}
+                        {cell.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">late</span> : null}
                       </td>
                       <td className="px-5 py-2.5 tabular-nums text-muted-foreground">{cell.record?.break_minutes ? `${cell.record.break_minutes}m` : "—"}</td>
                       <td className="px-5 py-2.5 tabular-nums text-foreground">{cell.minutes ? formatMinutes(cell.minutes) : "—"}</td>

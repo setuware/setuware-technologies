@@ -151,7 +151,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               <input type="hidden" name="task_id" value={task.id} />
               <input type="hidden" name="op" value="add" />
               <input name="body" required maxLength={300} placeholder="Add a step…" aria-label="New checklist step" className={inputClass} />
-              <button className={buttonClass.secondary}>Add</button>
+              <button className={`${buttonClass.secondary} shrink-0`}>Add</button>
             </form>
           </Card>
 

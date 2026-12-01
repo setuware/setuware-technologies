@@ -134,7 +134,7 @@ export function RegisterGrid({ rows, today, query = "" }: { rows: RegisterRow[];
               <td className={cn("border-t border-border px-2 text-center tabular-nums", row.totals.absent ? "font-semibold text-red-600 dark:text-red-400" : "text-muted-foreground")}>
                 {row.totals.absent}
               </td>
-              <td className={cn("border-t border-border px-2 text-center tabular-nums", row.totals.late ? "font-semibold text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>
+              <td className={cn("border-t border-border px-2 text-center tabular-nums", row.totals.late ? "font-semibold text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>
                 {row.totals.late}
               </td>
               <td className="border-t border-border px-3 text-right font-semibold tabular-nums text-foreground">{Math.round(row.totals.minutes / 6) / 10}</td>

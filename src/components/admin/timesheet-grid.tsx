@@ -77,7 +77,7 @@ export function TimesheetGrid({
             <tr className="whitespace-nowrap border-b border-border text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
               <th className="sticky left-0 z-20 bg-surface px-4 py-3">Task</th>
               {days.map((day) => (
-                <th key={day} className={cn("w-[4.6rem] px-1 py-3 text-center", day === today && "text-[#2f56d8]")}>
+                <th key={day} className={cn("w-[4.6rem] px-1 py-3 text-center", day === today && "text-[#2f56d8] dark:text-[#8fb0ff]")}>
                   {new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}
                   <span className="block text-[10px] font-medium normal-case tracking-normal">{Number(day.slice(8))}</span>
                 </th>

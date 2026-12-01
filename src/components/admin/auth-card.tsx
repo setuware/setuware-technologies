@@ -15,7 +15,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
         </div>
         <div className="rounded-xl border border-white/10 bg-[#0e1426] p-6">{children}</div>
         <InstallButton />
-        <p className="mt-6 text-center text-xs text-white/40">Authorised staff only. Sign-ins are logged.</p>
+        <p className="mt-6 text-center text-xs text-white/55">Authorised staff only. Sign-ins are logged.</p>
       </div>
     </div>
   );

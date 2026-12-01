@@ -87,6 +87,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The payslip is a document: keep its own figures. */
+[data-core] .payslip-sheet {
+  font-variant-numeric: normal;
+}
+
 .dark [data-core],
 [data-core].dark {
   --background: #0a0e17;
@@ -105,7 +110,7 @@
   background-size: 28px 28px;
 }
 
-:is(.dark .core-grid, .dark.core-grid) {
+:is(.dark .core-grid, .dark.core-grid, .core-grid-dark) {
   --grid-line: rgb(255 255 255 / 0.05);
 }
 
