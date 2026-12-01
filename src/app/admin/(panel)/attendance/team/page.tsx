@@ -8,7 +8,7 @@ import { listRoles } from "@/lib/cms/rbac";
 import { mayApproveFor, teamScope } from "@/lib/cms/notify";
 import { requireUser } from "@/lib/cms/session";
 import { redirect } from "next/navigation";
-import { FixAttendanceForm } from "@/components/admin/attendance-tools";
+import { BulkAttendanceForm, FixAttendanceForm } from "@/components/admin/attendance-tools";
 import { Legend, monthLabel, monthParam, RegisterGrid, shiftMonth } from "@/components/admin/attendance-view";
 import { Avatar, buttonClass, Card, Empty, formatDay, inputClass, PageHeader, Stat, theadClass } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
@@ -303,6 +303,13 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
           <h2 className="mb-1 text-sm font-semibold text-foreground">Fix a record</h2>
           <p className="mb-4 text-xs text-muted-foreground">Set someone’s times for a day (it is marked as edited by you), or remove a wrong check-in.</p>
           <FixAttendanceForm team={everyone.map(({ id, name }) => ({ id, name }))} today={today} />
+        </Card>
+      ) : null}
+      {manage ? (
+        <Card className="mt-6 max-w-2xl p-5 sm:p-6">
+          <h2 className="mb-1 text-sm font-semibold text-foreground">Mass attendance update</h2>
+          <p className="mb-4 text-xs text-muted-foreground">Update several people over a date range at once. Only past days within each person’s joining and exit dates change. Marking skips weekly offs, holidays and approved leave; clearing removes every record in the dates.</p>
+          <BulkAttendanceForm team={everyone.map(({ id, name }) => ({ id, name }))} today={today} start={attendanceSettings().start} fullDayHours={attendanceSettings().fullDayHours} />
         </Card>
       ) : null}
       <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">

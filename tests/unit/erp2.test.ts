@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { daysInMonth, setAttendance } from "@/lib/cms/attendance";
+import { clearAttendanceRange, daysInMonth, listHolidays, markAttendanceRange, recordFor, removeHoliday, setAttendance, workingDays } from "@/lib/cms/attendance";
+import { parseIndiaHolidays } from "@/lib/cms/india-holidays";
 import { createUser, deleteUser, updateUser } from "@/lib/cms/auth";
 import { assignAsset, assetHistory, createAsset, getAsset, markRepaired, reportIssue, retireAsset, returnAsset, sendToRepair } from "@/lib/cms/assets";
 import { getDb, resetDb } from "@/lib/cms/db";
@@ -87,6 +88,38 @@ describe("equipment", () => {
       { user_id: second.id, note: "Returned automatically when the account was removed/deactivated" },
       { user_id: first.id, note: "Returned automatically when the account was removed/deactivated" },
     ]);
+  });
+});
+
+describe("holidays and bulk attendance", () => {
+  it("adds India's public holidays automatically and keeps removed ones removed", () => {
+    const holidays = listHolidays("2026");
+    expect(holidays).toContainEqual({ day: "2026-08-15", name: "Independence Day" });
+    expect(holidays).toContainEqual({ day: "2026-11-08", name: "Diwali" });
+    removeHoliday("2026-08-15");
+    expect(listHolidays("2026").some((holiday) => holiday.day === "2026-08-15")).toBe(false);
+    expect(workingDays("2026-10-01", "2026-10-03")).toEqual(["2026-10-01", "2026-10-03"]);
+  });
+
+  it("reads public holidays, not observances, from the calendar feed", () => {
+    const ics = ["BEGIN:VEVENT", "DTSTART;VALUE=DATE:20261020", "SUMMARY:Dussehra", "DESCRIPTION:Public holiday", "END:VEVENT", "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20261029", "SUMMARY:Karaka Chaturthi", "DESCRIPTION:Observance", "END:VEVENT", "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20270310", "SUMMARY:Ramzan Id (tentative)", "DESCRIPTION:Public holiday", "END:VEVENT"].join("\r\n");
+    expect(parseIndiaHolidays(ics, ["2026", "2027"])).toEqual([{ day: "2026-10-20", name: "Dussehra" }, { day: "2027-03-10", name: "Ramzan Id" }]);
+  });
+
+  it("marks past working days present without touching existing records", async () => {
+    const employee = await member("employee@example.com");
+    setAttendance(employee.id, "2026-10-05", "2026-10-05T05:00:00.000Z", "2026-10-05T07:00:00.000Z", "x");
+    const result = markAttendanceRange(employee.id, "2026-10-01", "2026-10-10", { inTime: "10:00", outTime: "19:00", by: "Owner", today: "2026-10-09" });
+    // 1–8 Oct: Sun 4 Oct off, Gandhi Jayanti 2 Oct off, 5 Oct already recorded, 9–10 Oct not past.
+    expect(result).toEqual({ marked: 5, skipped: 1 });
+    expect(recordFor(employee.id, "2026-10-05")?.check_out_at).toBe("2026-10-05T07:00:00.000Z");
+    expect(recordFor(employee.id, "2026-10-06")?.check_in_at).toBe("2026-10-06T04:30:00.000Z");
+    expect(recordFor(employee.id, "2026-10-02")).toBeNull();
+
+    expect(markAttendanceRange(employee.id, "2026-10-05", "2026-10-05", { inTime: "10:00", outTime: "19:00", by: "Owner", today: "2026-10-09", overwrite: true })).toEqual({ marked: 1, skipped: 0 });
+    expect(recordFor(employee.id, "2026-10-05")?.check_out_at).toBe("2026-10-05T13:30:00.000Z");
+    expect(clearAttendanceRange(employee.id, "2026-10-01", "2026-10-06")).toBe(4);
+    expect(recordFor(employee.id, "2026-10-07")).not.toBeNull();
   });
 });
 

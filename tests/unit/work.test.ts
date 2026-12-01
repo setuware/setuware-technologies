@@ -4,6 +4,7 @@ import {
   checkIn,
   checkOut,
   addHoliday,
+  removeHoliday,
   decideRequest,
   endBreak,
   isLate,
@@ -94,6 +95,7 @@ describe("attendance", () => {
   });
 
   it("does not count approved leave on weekly offs or holidays", () => {
+    removeHoliday("2026-11-08");
     addHoliday("2026-11-09", "Founders day");
     const id = requestLeave(asha, { type: "Unpaid", from: "2026-11-07", to: "2026-11-10", halfDay: false, reason: "Family" });
     decideRequest(id, true, "Ravi");

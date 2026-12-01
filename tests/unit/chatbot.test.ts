@@ -226,12 +226,12 @@ describe("knowledge topics", () => {
   it.each(["When was Setuware founded?", "When was Setuware established?"])(
     "includes the founding month and year for %s",
     (question) => {
-      expect(replyTo(question).text).toContain("August 2026");
+      expect(replyTo(question).text).toContain("April 2026");
     },
   );
 
   it("routes the founding-month phrasing to the about topic", () => {
-    expect(replyTo("When did Setuware get started?").text).toContain("August 2026");
+    expect(replyTo("When did Setuware get started?").text).toContain("April 2026");
   });
 
   it("shows case-study cards for past work", () => {

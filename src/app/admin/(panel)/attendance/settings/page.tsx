@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { holidayAction } from "@/app/admin/work-actions";
 import { attendanceSettings, listHolidays, localDay } from "@/lib/cms/attendance";
 import { requireUser } from "@/lib/cms/session";
-import { AttendanceSettingsForm } from "@/components/admin/attendance-tools";
+import { AttendanceSettingsForm, SyncHolidaysButton } from "@/components/admin/attendance-tools";
 import { buttonClass, Card, formatDay, inputClass, PageHeader } from "@/components/admin/ui";
 
 // Signed-in page: rendered per request (see the panel layout).
@@ -22,6 +22,8 @@ export default async function AttendanceSettingsPage() {
         </Card>
         <Card className="h-fit p-5">
           <h2 className="text-sm font-semibold text-foreground">Holidays</h2>
+          <p className="mt-1 text-xs text-muted-foreground">India&apos;s national public holidays are added automatically. Fetch to pick up this year&apos;s and next year&apos;s official dates; add regional holidays below.</p>
+          <SyncHolidaysButton />
           <form action={holidayAction} className="mt-3 grid gap-2">
             <input type="hidden" name="op" value="add" />
             <input name="day" type="date" required aria-label="Date" className={inputClass} />

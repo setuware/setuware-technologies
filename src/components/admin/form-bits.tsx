@@ -16,9 +16,12 @@ export function SubmitButton({
   className,
   onClick,
   disabled,
+  pending: busy,
 }: {
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
+  /** Pending state for forms submitted through a transition instead of a form action. */
+  pending?: boolean;
   children: React.ReactNode;
   pendingLabel?: string;
   variant?: keyof typeof buttonClass;
@@ -26,7 +29,7 @@ export function SubmitButton({
   value?: string;
   className?: string;
 }) {
-  const { pending } = useFormStatus();
+  const pending = useFormStatus().pending || Boolean(busy);
   return (
     <button type="submit" name={name} value={value} disabled={pending || disabled} onClick={onClick} className={cn(buttonClass[variant], className)}>
       {pending ? (
