@@ -486,6 +486,7 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
   }
   html:has(.payslip-sheet),
   html:has(.payslip-sheet) body {
+    color-scheme: light !important;
     background: #fff !important;
   }
   body:has(.payslip-sheet) :not(.payslip-sheet, .payslip-sheet *) {
