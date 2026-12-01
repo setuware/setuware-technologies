@@ -67,7 +67,7 @@ export default async function ApplicationsPage({
           <form action={bulkStatusAction}>
             <input type="hidden" name="entity" value="application" />
             <BulkBar statuses={APPLICATION_STATUSES} />
-          <div className="overflow-x-auto">
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className={theadClass}>
                 <tr>
@@ -107,6 +107,23 @@ export default async function ApplicationsPage({
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-border sm:hidden">{items.map((item) => <li key={item.id} className="p-4">
+            <div className="flex items-start gap-3">
+              <input type="checkbox" name="ids" value={item.id} aria-label={`Select ${item.name}`} className="mt-1 size-4 shrink-0 accent-[#2f56d8]" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <Link href={`/admin/applications/${item.id}`} className="flex min-w-0 items-center gap-2 font-semibold text-foreground hover:underline"><Avatar name={item.name} size="sm" /><span className="min-w-0 break-words">{item.name}</span></Link>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                  <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><StatusBadge status={item.status} /></dd></div>
+                  <div><dt className="text-muted-foreground">Email</dt><dd className="mt-0.5 break-all">{item.email}</dd></div>
+                  <div><dt className="text-muted-foreground">Role</dt><dd className="mt-0.5">{item.job_title}</dd></div>
+                  <div><dt className="text-muted-foreground">Rating</dt><dd className="mt-0.5 text-amber-400">{item.rating ? "★".repeat(item.rating) : "—"}</dd></div>
+                  <div><dt className="text-muted-foreground">Received</dt><dd className="mt-0.5" title={formatWhen(item.created_at)}>{timeAgo(item.created_at)}</dd></div>
+                </dl>
+              </div>
+            </div>
+          </li>)}</ul>
           </form>
         )}
       </Card>

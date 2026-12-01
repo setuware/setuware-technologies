@@ -27,14 +27,15 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
         }
       />
       <form className="mb-4 flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Search email…" className={`${inputClass} max-w-xs`} />
-        <button className={buttonClass.secondary}>Search</button>
+        <input name="q" defaultValue={q} placeholder="Search email…" className={`${inputClass} min-w-0 flex-1 sm:max-w-xs`} />
+        <button className={`${buttonClass.secondary} shrink-0 whitespace-nowrap`}>Search</button>
       </form>
       <Card className="overflow-hidden">
         {items.length === 0 ? (
           <Empty title="No subscribers yet">Sign-ups from the footer and blog appear here.</Empty>
         ) : (
-          <table className="w-full text-sm">
+          <>
+          <table className="hidden w-full text-sm sm:table">
             <thead className={theadClass}>
               <tr>
                 <th className="px-5 py-3 font-medium">Email</th>
@@ -68,6 +69,18 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
               ))}
             </tbody>
           </table>
+          <ul className="divide-y divide-border sm:hidden">{items.map((item) => <li key={item.id} className="p-4">
+            <p className="break-all font-medium text-foreground">{item.email}</p>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+              <div><dt className="text-muted-foreground">Source</dt><dd className="mt-0.5">{item.source || "website"}</dd></div>
+              <div><dt className="text-muted-foreground">Joined</dt><dd className="mt-0.5" title={formatWhen(item.created_at)}>{timeAgo(item.created_at)}</dd></div>
+            </dl>
+            <form action={deleteSubscriberAction} className="mt-3">
+              <input type="hidden" name="id" value={item.id} />
+              <SubmitButton variant="secondary" className="h-8 px-3 text-xs" pendingLabel="…">Remove</SubmitButton>
+            </form>
+          </li>)}</ul>
+          </>
         )}
       </Card>
     </>

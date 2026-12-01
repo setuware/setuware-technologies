@@ -70,11 +70,12 @@ export function TimesheetGrid({
   return (
     <form action={action}>
       <input type="hidden" name="week" value={week} />
+      <div className="relative">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[46rem] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-              <th className="px-4 py-3">Task</th>
+            <tr className="whitespace-nowrap border-b border-border text-left text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              <th className="sticky left-0 z-20 bg-surface px-4 py-3">Task</th>
               {days.map((day) => (
                 <th key={day} className={cn("w-[4.6rem] px-1 py-3 text-center", day === today && "text-[#2f56d8]")}>
                   {new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))}
@@ -89,7 +90,7 @@ export function TimesheetGrid({
               const rowTotal = days.reduce((sum, day) => sum + parse(values[`${row.task_id}:${day}`] ?? ""), 0);
               return (
                 <tr key={row.task_id}>
-                  <td className="max-w-64 px-4 py-2">
+                  <td className="sticky left-0 z-10 max-w-64 bg-surface px-4 py-2">
                     <Link href={`/admin/tasks/${row.task_id}`} className="block truncate font-medium text-foreground hover:underline">
                       {row.title}
                     </Link>
@@ -133,7 +134,7 @@ export function TimesheetGrid({
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-border font-semibold">
-              <td className="px-4 py-2.5 text-foreground">Logged</td>
+              <td className="sticky left-0 z-10 bg-surface px-4 py-2.5 text-foreground">Logged</td>
               {dayTotals.map((minutes, i) => (
                 <td key={days[i]} className="px-1 py-2.5 text-center tabular-nums text-foreground">
                   {fmt(minutes) || "·"}
@@ -142,7 +143,7 @@ export function TimesheetGrid({
               <td className="px-4 py-2.5 text-right tabular-nums text-foreground">{total(weekTotal)}</td>
             </tr>
             <tr className="text-xs text-muted-foreground">
-              <td className="px-4 pb-3">At work (attendance)</td>
+              <td className="sticky left-0 z-10 bg-surface px-4 pb-3">At work (attendance)</td>
               {atWork.map((minutes, i) => (
                 <td
                   key={days[i]}
@@ -156,6 +157,8 @@ export function TimesheetGrid({
             </tr>
           </tfoot>
         </table>
+      </div>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface to-transparent" />
       </div>
 
       {editable ? (

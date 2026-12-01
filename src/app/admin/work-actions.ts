@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 
-import { audit, can, getUser, seesAll, updateAbout, updateEmployment, updateProfile, type AdminUser } from "@/lib/cms/auth";
+import { audit, can, getUser, seesAll, updateAbout, updateEmployment, updatePersonalDetails, updateProfile, type AdminUser } from "@/lib/cms/auth";
 import { deleteUpdate, postUpdate, UPDATE_MAX } from "@/lib/cms/people";
 import { markRead } from "@/lib/cms/notifications";
 import { PROJECT_STATUSES, saveProject, type ProjectStatus } from "@/lib/cms/projects";
@@ -279,9 +279,7 @@ export async function bulkTaskAction(form: FormData): Promise<void> {
   const user = await requireUser();
   const op = text(form, "bulk_op", 20);
   const value = text(form, "bulk_value", 20);
-  const tasks = form
-    .getAll("ids")
-    .map(Number)
+  const tasks = [...new Set(form.getAll("ids").map(Number))]
     .filter(Boolean)
     .slice(0, 500)
     .map(getTask)
@@ -683,16 +681,29 @@ export async function saveProfileAction(_previous: FormState, form: FormData): P
     const value = text(form, key, 10);
     return DAY.test(value) ? value : null;
   };
+  const joinedOn = manage ? date("joined_on") : member.joinedOn;
+  const exitOnInput = manage ? text(form, "exit_on", 10) : "";
+  const personalEmail = text(form, "personal_email", 254).toLowerCase();
+  if (personalEmail && !/^\S+@\S+\.\S+$/.test(personalEmail)) return { error: "Enter a valid personal email address." };
+  if (exitOnInput && !DAY.test(exitOnInput)) return { error: "Choose a valid last working day." };
+  const exitOn = manage ? exitOnInput || null : member.exitOn;
+  const effectiveJoinedOn = joinedOn ?? member.created_at.slice(0, 10);
+  if (manage && exitOn && exitOn < effectiveJoinedOn) return { error: "Last working day cannot be before the joining date." };
   const phone = text(form, "phone", 30);
   if (phone && !/^[+\d][\d\s()-]{5,}$/.test(phone)) return { error: "Enter a valid phone number." };
   updateProfile(member.id, {
     // People can update their own phone and birthday; job details are set by an owner.
     designation: manage ? text(form, "designation", 80) : member.designation,
     department: manage ? text(form, "department", 60) : member.department,
-    joinedOn: manage ? date("joined_on") : member.joinedOn,
+    joinedOn,
     managerId: manage ? Number(form.get("manager_id")) || null : member.managerId,
     phone,
     birthday: date("birthday"),
+  });
+  updatePersonalDetails(member.id, {
+    gender: text(form, "gender", 40),
+    personalEmail,
+    address: text(form, "address", 300),
   });
   updateAbout(member.id, {
     bio: text(form, "bio", 600),
@@ -701,7 +712,7 @@ export async function saveProfileAction(_previous: FormState, form: FormData): P
     emergencyContact: text(form, "emergency_contact", 120),
   });
   if (manage) {
-    updateEmployment(member.id, { employeeCode: text(form, "employee_code", 30), employmentType: text(form, "employment_type", 20) });
+    updateEmployment(member.id, { employeeCode: text(form, "employee_code", 30), employmentType: text(form, "employment_type", 20), exitOn });
   }
   if (manage && member.id !== user.id) audit(user.name, "updated profile", "user", member.name);
   refresh();

@@ -29,23 +29,30 @@ export function TaskBulkBar({ team, canAssign, me }: { team: { id: number; name:
     const form = ref.current?.closest("form");
     if (!form) return;
     const boxes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="ids"]')];
-    const update = () => {
-      setTotal(boxes().length);
-      setCount(boxes().filter((box) => box.checked).length);
+    const uniqueBoxes = () => [...new Map(boxes().map((box) => [box.value, box])).values()];
+    const update = (event: Event) => {
+      const changed = event.target;
+      if (changed instanceof HTMLInputElement && changed.name === "ids") {
+        boxes().filter((box) => box.value === changed.value).forEach((box) => {
+          box.checked = changed.checked;
+        });
+      }
+      const unique = uniqueBoxes();
+      setTotal(unique.length);
+      setCount(unique.filter((box) => box.checked).length);
     };
-    update();
     form.addEventListener("change", update);
+    update(new Event("change"));
     return () => form.removeEventListener("change", update);
   }, []);
 
   const toggleAll = (checked: boolean) => {
-    ref.current
-      ?.closest("form")
-      ?.querySelectorAll<HTMLInputElement>('input[name="ids"]')
-      .forEach((box) => {
-        box.checked = checked;
-      });
-    setCount(checked ? total : 0);
+    const form = ref.current?.closest("form");
+    const boxes = [...(form?.querySelectorAll<HTMLInputElement>('input[name="ids"]') ?? [])];
+    boxes.forEach((box) => {
+      box.checked = checked;
+    });
+    setCount(checked ? new Set(boxes.map((box) => box.value)).size : 0);
   };
 
   const people = canAssign ? team : team.filter((member) => member.id === me);

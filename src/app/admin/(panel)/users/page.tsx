@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/cms/session";
 import { ShieldAlert, UserPlus } from "lucide-react";
 import { SubmitButton } from "@/components/admin/form-bits";
 import { AddUserForm, RemoveUser, UserAccess } from "@/components/admin/team-forms";
+import { GenerateEmployeeCodesForm } from "@/components/admin/payroll-tools";
 import { Avatar, Card, inputClass, PageHeader, timeAgo } from "@/components/admin/ui";
 
 // Signed-in page: rendered per request (see the panel layout).
@@ -73,6 +74,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           </Card>
         ))}
       </dl>
+
+      {manage ? <Card className="mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div><h2 className="font-semibold text-foreground">Employee codes</h2><p className="mt-1 text-sm text-muted-foreground">Assign codes to existing team members who do not have one yet.</p></div>
+        <GenerateEmployeeCodesForm />
+      </Card> : null}
 
       {!manage ? (
         <p className="mb-6 flex items-start gap-2 rounded-xl bg-blue-500/8 px-4 py-3 text-sm text-blue-800 dark:text-blue-300">

@@ -219,8 +219,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         />
       </div>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-2 2xl:grid-cols-4">
-        <Card className="p-5 sm:p-6 lg:col-span-2">
+      <div className="mb-6 grid gap-6 md:grid-cols-2 2xl:grid-cols-4">
+        <Card className="p-5 sm:p-6 md:col-span-2">
           <div className="mb-2 flex items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-foreground">Week at a glance</h2>
@@ -254,8 +254,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Card>
       </div>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="mb-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid min-w-0 gap-6 md:grid-cols-2 xl:flex xl:flex-col">
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">

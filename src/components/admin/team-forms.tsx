@@ -155,6 +155,9 @@ export function AddUserForm({
             <Field id="new-joined" label="Joining date" hint="Optional" error={f.joined_on}>
               <input id="new-joined" name="joined_on" type="date" className={inputClass} />
             </Field>
+            <Field id="new-employee-code" label="Employee ID" hint="Leave blank to generate automatically">
+              <input id="new-employee-code" name="employee_code" maxLength={30} placeholder="SW-0001" className={inputClass} />
+            </Field>
           </div>
         </section>
 

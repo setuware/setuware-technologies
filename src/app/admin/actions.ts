@@ -37,6 +37,8 @@ import {
   setPassword,
   signIn,
   signOut,
+  nextEmployeeCode,
+  updateEmployment,
   updateProfile,
   updateUser,
   verifyPassword,
@@ -432,6 +434,11 @@ export async function createUserAction(_previous: FormState, form: FormData): Pr
   if (Object.keys(fields).length) return { error: "Please fix the highlighted fields.", fields };
 
   const user = await createUser({ email, name, role, ...(password ? { password } : {}) });
+  updateEmployment(user.id, {
+    employeeCode: text(form, "employee_code", 30) || nextEmployeeCode(),
+    employmentType: "",
+    exitOn: null,
+  });
   const profile = { designation: text(form, "designation", 80), department: text(form, "department", 60), joinedOn: joinedOn || null, managerId };
   if (profile.designation || profile.department || profile.joinedOn || profile.managerId) {
     updateProfile(user.id, { ...profile, phone: "", birthday: null });
@@ -849,9 +856,7 @@ export async function bulkStatusAction(form: FormData): Promise<void> {
   const user = await requireUser(`${AREA[entity]}.edit`);
   const status = text(form, "bulk_status");
   const allowed: readonly string[] = entity === "enquiry" ? ENQUIRY_STATUSES : entity === "application" ? APPLICATION_STATUSES : leadStatuses();
-  const ids = form
-    .getAll("ids")
-    .map(Number)
+  const ids = [...new Set(form.getAll("ids").map(Number))]
     .filter(Boolean)
     .slice(0, 500)
     .filter((id) => inScope(user, entity, getRecord(entity, id)));

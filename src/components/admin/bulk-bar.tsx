@@ -18,21 +18,30 @@ export function BulkBar({ statuses }: { statuses: readonly string[] }) {
     const form = ref.current?.closest("form");
     if (!form) return;
     const boxes = () => [...form.querySelectorAll<HTMLInputElement>('input[name="ids"]')];
-    const update = () => {
-      setTotal(boxes().length);
-      setCount(boxes().filter((box) => box.checked).length);
+    const uniqueBoxes = () => [...new Map(boxes().map((box) => [box.value, box])).values()];
+    const update = (event: Event) => {
+      const changed = event.target;
+      if (changed instanceof HTMLInputElement && changed.name === "ids") {
+        boxes().filter((box) => box.value === changed.value).forEach((box) => {
+          box.checked = changed.checked;
+        });
+      }
+      const unique = uniqueBoxes();
+      setTotal(unique.length);
+      setCount(unique.filter((box) => box.checked).length);
     };
-    update();
     form.addEventListener("change", update);
+    update(new Event("change"));
     return () => form.removeEventListener("change", update);
   }, []);
 
   const toggleAll = (checked: boolean) => {
     const form = ref.current?.closest("form");
-    form?.querySelectorAll<HTMLInputElement>('input[name="ids"]').forEach((box) => {
+    const boxes = [...(form?.querySelectorAll<HTMLInputElement>('input[name="ids"]') ?? [])];
+    boxes.forEach((box) => {
       box.checked = checked;
     });
-    setCount(checked ? total : 0);
+    setCount(checked ? new Set(boxes.map((box) => box.value)).size : 0);
   };
 
   return (

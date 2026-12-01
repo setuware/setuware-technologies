@@ -33,7 +33,8 @@ export default async function JobsPage() {
         {jobs.length === 0 ? (
           <Empty title="No jobs yet">Post your first role.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead className={theadClass}>
                 <tr>
@@ -73,6 +74,19 @@ export default async function JobsPage() {
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-border sm:hidden">
+            {jobs.map((job) => <li key={job.id} className="p-4">
+              <Link href={`/admin/jobs/${job.id}`} className="font-semibold text-foreground hover:underline">{job.title}</Link>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                <div><dt className="text-muted-foreground">Team</dt><dd className="mt-0.5">{job.team}</dd></div>
+                <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><StatusBadge status={job.status} /></dd></div>
+                <div><dt className="text-muted-foreground">Location · type</dt><dd className="mt-0.5">{job.location} · {job.type}</dd></div>
+                <div><dt className="text-muted-foreground">Posted</dt><dd className="mt-0.5">{formatDay(job.posted_at)}</dd></div>
+                <div><dt className="text-muted-foreground">Applications</dt><dd className="mt-0.5"><Link href={`/admin/applications?job=${job.slug}`} className="font-semibold text-[#2f56d8] hover:underline dark:text-[#8fb0ff]">{counts.get(job.slug) ?? 0}</Link></dd></div>
+              </dl>
+            </li>)}
+          </ul>
+          </>
         )}
       </Card>
     </>

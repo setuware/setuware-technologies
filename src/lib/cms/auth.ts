@@ -65,6 +65,10 @@ export interface AdminUser {
   hasPassword: boolean;
   designation: string;
   department: string;
+  gender: string;
+  personalEmail: string;
+  address: string;
+  exitOn: string | null;
   phone: string;
   joinedOn: string | null;
   birthday: string | null;
@@ -122,6 +126,10 @@ function rowToUser(row: Record<string, unknown>): AdminUser {
     hasPassword: row.password_hash !== NO_PASSWORD,
     designation: String(row.designation ?? ""),
     department: String(row.department ?? ""),
+    gender: String(row.gender ?? ""),
+    personalEmail: String(row.personal_email ?? ""),
+    address: String(row.address ?? ""),
+    exitOn: (row.exit_on as string | null) ?? null,
     phone: String(row.phone ?? ""),
     joinedOn: (row.joined_on as string | null) ?? null,
     birthday: (row.birthday as string | null) ?? null,
@@ -148,6 +156,15 @@ export function listUsers(): AdminUser[] {
 export function getUser(id: number): AdminUser | null {
   const row = getDb().prepare("SELECT * FROM users WHERE id = ?").get(id) as Record<string, unknown> | undefined;
   return row ? rowToUser(row) : null;
+}
+
+export function nextEmployeeCode(): string {
+  const codes = getDb().prepare("SELECT employee_code FROM users WHERE employee_code LIKE 'SW-%'").all() as { employee_code: string }[];
+  const highest = codes.reduce((max, { employee_code }) => {
+    const match = /^SW-(\d+)$/.exec(employee_code);
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 0);
+  return `SW-${String(highest + 1).padStart(4, "0")}`;
 }
 
 export function getUserByEmail(email: string): AdminUser | null {
@@ -292,10 +309,16 @@ export function updateAbout(userId: number, about: { bio: string; skills: string
     .run(about.bio, skills.join(", "), about.location, about.emergencyContact, userId);
 }
 
+export function updatePersonalDetails(userId: number, personal: { gender: string; personalEmail: string; address: string }): void {
+  const genders = ["Female", "Male", "Non-binary", "Prefer not to say"];
+  const gender = genders.includes(personal.gender) ? personal.gender : "";
+  getDb().prepare("UPDATE users SET gender = ?, personal_email = ?, address = ? WHERE id = ?").run(gender, personal.personalEmail.trim(), personal.address.trim(), userId);
+}
+
 /** HR details only someone who manages the team can set. */
-export function updateEmployment(userId: number, employment: { employeeCode: string; employmentType: string }): void {
+export function updateEmployment(userId: number, employment: { employeeCode: string; employmentType: string; exitOn: string | null }): void {
   const type = (EMPLOYMENT_TYPES as readonly string[]).includes(employment.employmentType) ? employment.employmentType : "";
-  getDb().prepare("UPDATE users SET employee_code = ?, employment_type = ? WHERE id = ?").run(employment.employeeCode, type, userId);
+  getDb().prepare("UPDATE users SET employee_code = ?, employment_type = ?, exit_on = ? WHERE id = ?").run(employment.employeeCode, type, employment.exitOn, userId);
 }
 
 /** People who report to `managerId`, directly or through others. */

@@ -83,19 +83,19 @@ export function computePay(input: PayInput): PayResult {
   return { paidDays, earnings, deductions, grossPaise, deductionsPaise, netPaise: grossPaise - deductionsPaise };
 }
 
-/** Days in the month on or after `joined` (YYYY-MM-DD); all days when joined is earlier or unknown. */
-export function employedDaysIn(days: string[], joined: string | null): number {
-  return joined ? days.filter((day) => day >= joined).length : days.length;
+/** Days in the month within the employee's [joined, exit] dates. */
+export function employedDaysIn(days: string[], joined: string | null, exitOn: string | null = null): number {
+  return days.filter((day) => (!joined || day >= joined) && (!exitOn || day <= exitOn)).length;
 }
 
 /**
  * Loss of pay from an attendance register row: absent days count 1, unpaid
  * leave 1 (0.5 for a half day). Days before joining never count.
  */
-export function lopFromCells(cells: Pick<DayCell, "day" | "code" | "leave">[], joined: string | null): number {
+export function lopFromCells(cells: Pick<DayCell, "day" | "code" | "leave">[], joined: string | null, exitOn: string | null = null): number {
   let lop = 0;
   for (const cell of cells) {
-    if (joined && cell.day < joined) continue;
+    if ((joined && cell.day < joined) || (exitOn && cell.day > exitOn)) continue;
     if (cell.code === "A") lop += 1;
     else if (cell.code === "L" && cell.leave === "Unpaid") lop += 1;
     else if (cell.code === "HL" && cell.leave === "Unpaid") lop += 0.5;
