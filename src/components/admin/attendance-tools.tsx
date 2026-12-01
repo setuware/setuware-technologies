@@ -392,6 +392,7 @@ export function FixAttendanceForm({ team, today }: { team: { id: number; name: s
 /** Mass update: marks several people present / half day, or clears their records, over a date range. */
 export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team: { id: number; name: string }[]; today: string; start: string; fullDayHours: number }) {
   const [state, action] = useActionState<FormState, FormData>(bulkAttendanceAction, {});
+  const [, startTransition] = useTransition();
   const [picked, setPicked] = useState<number[]>([]);
   const [status, setStatus] = useState("present");
   const [h, m] = start.split(":").map(Number);
@@ -400,7 +401,16 @@ export function BulkAttendanceForm({ team, today, start, fullDayHours }: { team:
   const all = picked.length === team.length && team.length > 0;
   const toggle = (id: number) => setPicked((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   return (
-    <form action={action} className="grid gap-4">
+    <form
+      onSubmit={(event) => {
+        // Submit without React's automatic form reset, which would clear the
+        // checkboxes while the selection state above still shows them ticked.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="grid gap-4"
+    >
       <fieldset>
         <div className="mb-1 flex items-center justify-between gap-2">
           <legend className={LABEL}>People</legend>

@@ -530,9 +530,10 @@ export async function fixAttendanceAction(_previous: FormState, form: FormData):
 
 const BULK_STATUSES = ["present", "half", "clear"] as const;
 
-function addToTime(time: string, minutes: number): string {
+function addToTime(time: string, minutes: number): string | null {
   const [h, m] = time.split(":").map(Number);
-  const total = Math.min(23 * 60 + 59, h * 60 + m + minutes);
+  const total = h * 60 + m + minutes;
+  if (total > 23 * 60 + 59) return null;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
@@ -550,9 +551,10 @@ export async function bulkAttendanceAction(_previous: FormState, form: FormData)
   if (to < from) return { error: "The end date must be on or after the start date." };
   if (from >= today) return { error: "Only past days can be updated. Today is marked by checking in." };
   if ((Date.parse(to) - Date.parse(from)) / 86_400_000 > 366) return { error: "Update up to one year at a time." };
-  const outTime = status === "half" ? addToTime(inTime, attendanceSettings().halfDayHours * 60) : text(form, "check_out", 5);
+  const outTime = status === "half" ? (TIME.test(inTime) ? addToTime(inTime, attendanceSettings().halfDayHours * 60) : "") : text(form, "check_out", 5);
   if (status !== "clear") {
     if (!TIME.test(inTime)) return { error: "Enter the check-in time." };
+    if (outTime === null) return { error: "A half day from that check-in time would end after midnight. Choose an earlier time." };
     if (!TIME.test(outTime) || outTime <= inTime) return { error: "Check-out must be after check-in." };
   }
   let changed = 0;
@@ -567,7 +569,7 @@ export async function bulkAttendanceAction(_previous: FormState, form: FormData)
     }
     if (status === "clear") changed += clearAttendanceRange(member.id, start, end < today ? end : localDay(new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000)));
     else {
-      const result = markAttendanceRange(member.id, start, end, { inTime, outTime, by: user.name, today, overwrite: form.get("overwrite") === "1" });
+      const result = markAttendanceRange(member.id, start, end, { inTime, outTime: outTime ?? "", by: user.name, today, overwrite: form.get("overwrite") === "1" });
       changed += result.marked;
       skipped += result.skipped;
     }
