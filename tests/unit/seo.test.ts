@@ -5,6 +5,7 @@ import {
   breadcrumbJsonLd,
   DEFAULT_OG_IMAGE,
   faqJsonLd,
+  founderProfileJsonLd,
   fitTitle,
   HOME_DESCRIPTION,
   HOME_TITLE,
@@ -165,7 +166,20 @@ describe("structured data", () => {
       jobTitle: "Founder",
       email: "satyam.raj@setuware.in",
     });
-    expect(organization.founder.sameAs).toHaveLength(3);
+    expect(organization.founder.sameAs).toEqual([
+      "https://www.linkedin.com/in/satyamraj1/",
+      "https://github.com/stymrj",
+      "https://x.com/ersatyamraj",
+    ]);
+    expect(organization.founder.image?.url).toMatch(/\/images\/team\/satyam-raj\.jpg$/);
+    expect(organization.founder.url).toMatch(/\/about\/satyam-raj$/);
+  });
+
+  it("publishes the founder's page as a ProfilePage about the same Person", () => {
+    const profile = founderProfileJsonLd();
+    expect(profile["@type"]).toBe("ProfilePage");
+    expect(profile.mainEntity["@id"]).toBe(organization.founder["@id"]);
+    expect(profile.mainEntity.sameAs).toHaveLength(3);
   });
 
   it("lists separate sales and customer support contact points", () => {
