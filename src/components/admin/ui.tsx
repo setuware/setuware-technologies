@@ -53,6 +53,8 @@ const TONES: Record<string, string> = {
   open: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
   hired: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
   won: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+  paid: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+  processing: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
   draft: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   closed: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   new: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
@@ -74,7 +76,7 @@ export function StatusBadge({ status }: { status: string }) {
     <span
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ring-1 ring-inset ring-current/15",
-        TONES[status] ?? "bg-slate-500/12 text-slate-600",
+        TONES[status.toLowerCase()] ?? "bg-slate-500/12 text-slate-600 dark:text-slate-300",
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
