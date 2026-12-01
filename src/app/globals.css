@@ -484,6 +484,13 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
     size: A4;
     margin: 12mm;
   }
+  html:has(.payslip-sheet),
+  html:has(.payslip-sheet) body {
+    background: #fff !important;
+  }
+  body:has(.payslip-sheet) :not(.payslip-sheet, .payslip-sheet *) {
+    background: transparent !important;
+  }
   .payslip-sheet {
     max-width: none !important;
     border: 0 !important;
