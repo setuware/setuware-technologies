@@ -339,7 +339,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </SideCard>
           <SideCard title="Latest payslip" href="/admin/payslips" link="All" icon={<homeIcons.Wallet className="size-4" aria-hidden />}>
             {latestSlip ? (
-              <Link href={`/admin/payslips/${latestSlip.id}`} className="block rounded-xl bg-[linear-gradient(120deg,rgba(47,86,216,0.08),rgba(10,142,166,0.08))] p-4 hover:brightness-105">
+              <Link href={`/admin/payslips/${latestSlip.id}`} className="block rounded-xl border border-[#2f56d8]/20 bg-[#2f56d8]/[0.05] p-4 hover:border-[#2f56d8]/40">
                 <span className="block text-xs text-muted-foreground">
                   {new Date(`${latestSlip.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })} · net pay
                 </span>
@@ -709,7 +709,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <ol className="relative ml-1.5 border-l border-border">
               {activity.map((entry, index) => (
                 <li key={index} className="relative mb-4 pl-6 last:mb-0">
-                  <span aria-hidden className="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-surface bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)]" />
+                  <span aria-hidden className="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-surface bg-[#2f56d8]" />
                   <p className="text-sm text-foreground">
                     <strong className="font-semibold">{entry.actor}</strong> {entry.action}
                     <span className="text-muted-foreground"> · {entry.summary}</span>

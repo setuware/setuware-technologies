@@ -27,7 +27,7 @@ export default async function RolesPage() {
             <Card key={role.key} className="p-5">
               <details>
                 <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2f56d8] to-[#0a8ea6] text-white">
+                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#2f56d8] text-white">
                     <ShieldCheck className="size-4" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">

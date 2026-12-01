@@ -99,9 +99,7 @@ export function PunchCard({ punch, inTime, outTime }: { punch: PunchState; inTim
   }[punch.state];
 
   return (
-    <section className="dark relative overflow-hidden rounded-3xl bg-[#0b1020] p-6 text-white shadow-[0_24px_60px_-28px_rgba(11,16,32,0.8)] sm:p-7">
-      <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-[#2f56d8]/35 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-24 left-10 size-60 rounded-full bg-[#0a8ea6]/25 blur-3xl" />
+    <section className="dark relative overflow-hidden rounded-xl bg-[#0b1020] p-6 text-white sm:p-7">
       <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
@@ -152,7 +150,7 @@ export function PunchCard({ punch, inTime, outTime }: { punch: PunchState; inTim
                 type="button"
                 disabled={busy}
                 onClick={doCheckIn}
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(100deg,#2f56d8,#1477c0_55%,#0a8ea6)] text-base font-semibold text-white shadow-[0_12px_30px_-12px_rgba(47,86,216,0.9)] transition-[filter] hover:brightness-110 disabled:opacity-70"
+                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2f56d8] text-base font-semibold text-white transition-colors hover:bg-[#2448c0] disabled:opacity-70"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Fingerprint className="size-5" aria-hidden />}
                 {locating ? "Getting location…" : pending ? "Checking in…" : "Check in"}

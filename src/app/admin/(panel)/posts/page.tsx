@@ -69,7 +69,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
                             // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail
                             <img src={post.cover_src} alt="" className="h-11 w-16 shrink-0 rounded-lg border border-border object-cover" />
                           ) : (
-                            <span aria-hidden className="h-11 w-16 shrink-0 rounded-lg bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] opacity-80" />
+                            <span aria-hidden className="h-11 w-16 shrink-0 rounded-lg bg-[#2f56d8] opacity-80" />
                           )}
                           <span className="min-w-0">
                             <span className="line-clamp-1 font-semibold text-foreground hover:underline">{post.title}</span>

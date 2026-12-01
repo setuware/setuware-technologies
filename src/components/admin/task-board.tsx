@@ -114,7 +114,7 @@ export function TaskCard({ task, today, dragging, onDragStart, onMove }: {
           title={task.assignee_name ?? "Unassigned"}
           className={cn(
             "ml-auto inline-flex size-6 items-center justify-center rounded-full text-[10px] font-bold",
-            task.assignee_name ? "bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-white" : "border border-dashed border-border text-muted-foreground",
+            task.assignee_name ? "bg-[#2f56d8] text-white" : "border border-dashed border-border text-muted-foreground",
           )}
         >
           {initials || "?"}

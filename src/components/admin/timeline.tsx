@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 import { formatWhen, timeAgo } from "./ui";
 
 const KINDS: Record<Note["kind"], { Icon: typeof Mail; tone: string; label: string }> = {
-  note: { Icon: MessageSquare, tone: "from-[#2f56d8] to-[#4f7cff]", label: "Note" },
-  email: { Icon: Mail, tone: "from-[#0a8ea6] to-[#22c3e6]", label: "Email" },
-  status: { Icon: ArrowRightLeft, tone: "from-[#7c3aed] to-[#a78bfa]", label: "Status" },
-  assign: { Icon: UserRoundCheck, tone: "from-[#f59e0b] to-[#fb923c]", label: "Owner" },
-  system: { Icon: Settings2, tone: "from-slate-500 to-slate-400", label: "Update" },
+  note: { Icon: MessageSquare, tone: "bg-[#2f56d8]", label: "Note" },
+  email: { Icon: Mail, tone: "bg-[#0a8ea6]", label: "Email" },
+  status: { Icon: ArrowRightLeft, tone: "bg-[#7c3aed]", label: "Status" },
+  assign: { Icon: UserRoundCheck, tone: "bg-[#d97706]", label: "Owner" },
+  system: { Icon: Settings2, tone: "bg-slate-500", label: "Update" },
 };
 
 /** Notes, emails and changes for a record, newest first. */
@@ -24,7 +24,7 @@ export function Timeline({ notes, legacyNote, received }: { notes: Note[]; legac
         const [first, ...rest] = note.body.split("\n");
         return (
           <li key={note.id} className="relative flex gap-3.5">
-            <span className={cn("relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white ring-4 ring-surface", kind.tone)}>
+            <span className={cn("relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-surface", kind.tone)}>
               <kind.Icon className="size-3.5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1 pt-1">
@@ -45,7 +45,7 @@ export function Timeline({ notes, legacyNote, received }: { notes: Note[]; legac
       })}
       {legacyNote ? (
         <li className="relative flex gap-3.5">
-          <span className={cn("relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white ring-4 ring-surface", KINDS.note.tone)}>
+          <span className={cn("relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white ring-4 ring-surface", KINDS.note.tone)}>
             <MessageSquare className="size-3.5" aria-hidden />
           </span>
           <p className="min-w-0 flex-1 whitespace-pre-wrap pt-1.5 text-sm text-foreground/85">{legacyNote}</p>

@@ -113,7 +113,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             {items.length ? (
               <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]">
                 <span
-                  className="block h-full rounded-full bg-[linear-gradient(90deg,#2f56d8,#0a8ea6)]"
+                  className="block h-full rounded-full bg-[#2f56d8]"
                   style={{ width: `${(items.filter((item) => item.done).length / items.length) * 100}%` }}
                 />
               </div>
@@ -201,7 +201,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               <button
                 className={cn(
                   "flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110",
-                  timingThis ? "bg-red-500" : "bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)]",
+                  timingThis ? "bg-red-500" : "bg-[#2f56d8]",
                 )}
               >
                 {timingThis && timer ? (

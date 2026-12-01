@@ -73,6 +73,42 @@
   --shadow-color: 0 0 0;
 }
 
+/*
+ * Setuware Core: a calm, flat "instrument panel" over a faint ledger grid.
+ * Scoped to the portal so the marketing site keeps its own surfaces.
+ */
+[data-core] {
+  --background: #f2f5f9;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --foreground: #101828;
+  --muted-foreground: #556072;
+  --border: #dbe2ec;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark [data-core],
+[data-core].dark {
+  --background: #0a0e17;
+  --surface: #0f1522;
+  --surface-2: #151c2c;
+  --foreground: #e6ebf5;
+  --muted-foreground: #97a3b8;
+  --border: #212a3c;
+}
+
+.core-grid {
+  --grid-line: rgb(16 24 40 / 0.055);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:is(.dark .core-grid, .dark.core-grid) {
+  --grid-line: rgb(255 255 255 / 0.05);
+}
+
 /* Dark mode lifts --color-setu for readable text; solid fills keep the deeper
    brand blue so white labels on them stay legible. */
 .dark :is(.bg-setu, .hover\:bg-setu:hover, .group:hover .group-hover\:bg-setu, .peer:checked ~ .peer-checked\:bg-setu) {
