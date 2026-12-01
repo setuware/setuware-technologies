@@ -91,6 +91,38 @@ describe("equipment", () => {
 });
 
 describe("payroll", () => {
+  it("does not count days before the Core account existed as loss of pay", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    getDb().prepare("UPDATE users SET joined_on='2024-03-01',created_at='2024-04-16T06:00:00.000Z' WHERE id=?").run(employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun("2024-04", owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id).filter((item) => item.user_id === employee.id);
+    expect(slip.employed_days).toBe(30);
+    // 16–30 April without check-ins, less two Sundays, are absent; 1–15 April are not.
+    expect(slip.lop_days).toBe(13);
+  });
+
+  it("explains when salaried employees joined after the payroll month", async () => {
+    const owner = await member("owner@example.com", "owner");
+    getDb().prepare("UPDATE users SET joined_on=NULL,created_at='2024-05-02T06:00:00.000Z' WHERE id=?").run(owner.id);
+    saveSalary(owner.id, salary(), owner.id);
+    expect(() => createRun("2024-04", owner.id)).toThrow("owner joined after April 2024. Set the correct joining date");
+  });
+
+  it("lets payroll managers, not employees, preview draft payslips", async () => {
+    const owner = await member("owner@example.com", "owner");
+    const employee = await member("employee@example.com");
+    getDb().prepare("UPDATE users SET joined_on='2024-04-01',created_at='2024-04-01T00:00:00.000Z' WHERE id=?").run(employee.id);
+    saveSalary(employee.id, salary(), owner.id);
+    const runId = createRun("2024-04", owner.id);
+    const [slip] = listSlipsForRun(runId, owner.id).filter((item) => item.user_id === employee.id);
+    expect(getPayslip(slip.id, owner.id)?.run_status).toBe("draft");
+    expect(getPayslip(slip.id, employee.id)).toBeNull();
+    finalizeRun(runId, owner.id);
+    expect(getPayslip(slip.id, employee.id)?.run_status).toBe("finalized");
+  });
+
   it("validates PAN, statutory identifiers, IFSC and bank account values and prevents salary self-edits", async () => {
     const owner = await member("owner@example.com", "owner");
     expect(() => saveSalary(owner.id, salary(), owner.id)).not.toThrow();

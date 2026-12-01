@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 
 import { createPayrollRunAction, generateMissingEmployeeCodesAction, lookupIfscAction, payrollOperationAction, saveSalaryAction, updatePayslipAction } from "@/app/admin/payroll-actions";
 import { computePay } from "@/lib/cms/payroll-calc";
@@ -209,6 +209,15 @@ export function PayrollOperation({ id, operation, label, confirm }: { id: number
   return <form action={action} onSubmit={(event) => { if (confirm && !window.confirm(confirm)) event.preventDefault(); }} className="flex flex-col items-start gap-2"><input type="hidden" name="id" value={id} /><input type="hidden" name="operation" value={operation} /><SubmitButton variant={operation === "delete-run" || operation === "remove-slip" ? "danger" : "secondary"}>{label}</SubmitButton><FormMessage state={state} /></form>;
 }
 
-export function PrintPayslipButton() {
-  return <button type="button" onClick={() => window.print()} className={buttonClass.primary}>Print / Save as PDF</button>;
+export function PayslipToolbar({ backHref, fileName, autoPrint }: { backHref: string; fileName: string; autoPrint: boolean }) {
+  useEffect(() => {
+    document.title = fileName;
+    if (!autoPrint) return;
+    const timer = window.setTimeout(() => window.print(), 300);
+    return () => window.clearTimeout(timer);
+  }, [autoPrint, fileName]);
+  return <div className="mx-auto mb-4 flex max-w-[210mm] items-center justify-between gap-3 print:hidden">
+    <a href={backHref} className="text-sm font-medium text-[#334155] hover:underline">← Back to Core</a>
+    <button type="button" onClick={() => window.print()} className={buttonClass.primary}>Download PDF</button>
+  </div>;
 }

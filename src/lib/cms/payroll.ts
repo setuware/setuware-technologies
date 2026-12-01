@@ -233,9 +233,23 @@ function eligibleUsers(days: string[]): { user: AdminUser; profile: SalaryProfil
   });
 }
 
+/**
+ * First day attendance can count as absent: the joining date, or the day the
+ * Core account was created if later, since nobody can check in before that.
+ */
+function attendanceFrom(user: AdminUser): string {
+  const joined = user.joinedOn ?? localDay(new Date(user.created_at));
+  const created = localDay(new Date(user.created_at));
+  return created > joined ? created : joined;
+}
+
+function registerFor(month: string, users: AdminUser[]) {
+  return new Map(register(month, users.map((user) => ({ id: user.id, name: user.name, created_at: `${attendanceFrom(user)}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+}
+
 function attendanceFor(month: string, user: AdminUser, days: string[]) {
   const joined = user.joinedOn ?? localDay(new Date(user.created_at));
-  const row = register(month, [{ id: user.id, name: user.name, created_at: `${joined}T00:00:00.000Z` }]).find((item) => item.userId === user.id);
+  const row = registerFor(month, [user]).get(user.id);
   return { joined, employed: employedDaysIn(days, joined, user.exitOn), lop: lopFromCells(row?.cells ?? [], joined, user.exitOn) };
 }
 
@@ -262,8 +276,13 @@ export function createRun(month: string, actorId: number): number {
   const duplicateMessage = `A payroll run for ${monthLabel(month)} already exists. Open it from the list below.`;
   if (db.prepare("SELECT 1 FROM payroll_runs WHERE month=?").get(month)) throw new Error(duplicateMessage);
   const candidates = eligibleUsers(days);
-  if (!candidates.length) throw new Error(`No employees have a salary profile for ${monthLabel(month)}. Set up salaries first.`);
-  const attendance = new Map(register(month, candidates.map(({ user }) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+  if (!candidates.length) {
+    const lastDay = days[days.length - 1];
+    const joinedLater = listUsers().filter((user) => user.active && salaryRaw(user.id) && (user.joinedOn ?? localDay(new Date(user.created_at))) > lastDay);
+    if (joinedLater.length) throw new Error(`${joinedLater.map((user) => user.name).join(", ")} joined after ${monthLabel(month)}. Set the correct joining date on their profile, or run payroll for a later month.`);
+    throw new Error(`No employees have a salary profile for ${monthLabel(month)}. Set up salaries first.`);
+  }
+  const attendance = registerFor(month, candidates.map(({ user }) => user));
   db.exec("BEGIN IMMEDIATE");
   try {
     const result = db.prepare("INSERT INTO payroll_runs (month,status,created_by,created_at) VALUES (?,'draft',?,?)").run(month, actorId, new Date().toISOString());
@@ -326,7 +345,9 @@ function getSlipForUpdate(id: number): (Payslip & { created_by: number; salary: 
 export function getPayslip(id: number, viewerId: number): PayslipDetails | null {
   const viewer = getUser(viewerId);
   const slip = getSlipForUpdate(id);
-  if (!viewer || !slip || !["finalized", "paid"].includes(slip.run_status) || (slip.user_id !== viewerId && !can(viewer, "payroll.manage"))) return null;
+  if (!viewer || !slip) return null;
+  const manages = can(viewer, "payroll.manage");
+  if (slip.run_status === "draft" ? !manages : slip.user_id !== viewerId && !manages) return null;
   return slip;
 }
 
@@ -403,7 +424,7 @@ export function recalculateRun(runId: number, actorId: number): { skippedOwnSlip
       (getDb().prepare("SELECT user_id FROM payroll_run_exclusions WHERE run_id=?").all(runId) as { user_id: number }[]).map((row) => Number(row.user_id)),
     );
     const addedUsers = eligibleUsers(days).filter(({ user }) => !existingUserIds.has(user.id) && !exclusions.has(user.id));
-    const attendance = new Map(register(run.month, addedUsers.map(({ user }) => ({ id: user.id, name: user.name, created_at: `${user.joinedOn ?? localDay(new Date(user.created_at))}T00:00:00.000Z` }))).map((row) => [row.userId, row]));
+    const attendance = registerFor(run.month, addedUsers.map(({ user }) => user));
     for (const { user, profile } of addedUsers) {
       const joined = user.joinedOn ?? localDay(new Date(user.created_at));
       const lop = lopFromCells(attendance.get(user.id)?.cells ?? [], joined, user.exitOn);
