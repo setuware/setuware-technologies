@@ -310,7 +310,7 @@ export function AdminShell({
   return (
     <div className="relative isolate flex min-h-dvh bg-background">
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgb(47_86_216/0.10),transparent_60%),radial-gradient(40rem_24rem_at_20%_0%,rgb(34_211_238/0.08),transparent_60%),radial-gradient(50rem_30rem_at_60%_110%,rgb(139_92_246/0.07),transparent_60%)]" />
-      <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 lg:block print:hidden">{sidebar}</aside>
 
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -320,7 +320,7 @@ export function AdminShell({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="dark sticky top-0 z-40 flex items-center justify-between bg-[#0b1020] px-4 py-3 text-white lg:hidden">
+        <header className="dark sticky top-0 z-40 flex items-center justify-between bg-[#0b1020] px-4 py-3 text-white lg:hidden print:hidden">
           <Link href="/admin" className="flex items-center gap-2">
             <LogoMark className="size-8" />
             <span className="hidden font-[family-name:var(--font-brand)] font-bold tracking-[0.06em] min-[440px]:inline">CORE</span>
@@ -345,7 +345,7 @@ export function AdminShell({
           </form>
         </header>
         <div className="relative flex-1 bg-[radial-gradient(60rem_30rem_at_100%_-10%,rgba(47,86,216,0.07),transparent),radial-gradient(40rem_24rem_at_0%_0%,rgba(10,142,166,0.05),transparent)]">
-          <div className="hidden items-center justify-between border-b border-border/60 bg-surface/55 px-10 py-3 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-xl backdrop-saturate-150 lg:flex">
+          <div className="hidden items-center justify-between border-b border-border/60 bg-surface/55 px-10 py-3 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-xl backdrop-saturate-150 lg:flex print:hidden">
             <form action="/admin/search" className="relative w-80">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <input
@@ -377,13 +377,13 @@ export function AdminShell({
               </button>
             </form>
           </div>
-          <div data-admin-content className="mx-auto w-full max-w-6xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:py-9 lg:pb-9">{children}</div>
+          <div data-admin-content className="mx-auto w-full max-w-6xl px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:py-9 lg:pb-9 print:max-w-none print:p-0">{children}</div>
         </div>
       </div>
 
       <nav
         aria-label="Quick links"
-        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
         style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}
       >
         {tabs.map(({ href, Icon }) => {
