@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { builtInIndiaHolidays, BUILT_IN_YEARS, type Holiday } from "./india-holidays";
 
 /**
  * Attendance, breaks, leave and corrections. Times are stored in UTC (ISO);
@@ -147,17 +148,40 @@ export function saveAttendanceSettings(settings: AttendanceSettings): void {
     .run(JSON.stringify(settings));
 }
 
+/** Adds India's public holidays once per built-in year, so removed ones stay removed. */
+function seedHolidays(): void {
+  const db = getDb();
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'holidaysSeeded'").get() as { value: string } | undefined;
+  const seeded = new Set<string>(row ? (JSON.parse(row.value) as string[]) : []);
+  const missing = BUILT_IN_YEARS.filter((year) => !seeded.has(year));
+  if (!missing.length) return;
+  for (const year of missing) {
+    importHolidays(builtInIndiaHolidays(year));
+    seeded.add(year);
+  }
+  db.prepare("INSERT INTO settings (key,value) VALUES ('holidaysSeeded',?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify([...seeded].sort()));
+}
+
+/** Adds holidays on days that have none yet; returns how many were added. */
+export function importHolidays(holidays: Holiday[]): number {
+  const insert = getDb().prepare("INSERT INTO holidays (day,name) VALUES (?,?) ON CONFLICT(day) DO NOTHING");
+  return holidays.reduce((added, holiday) => added + Number(insert.run(holiday.day, holiday.name).changes), 0);
+}
+
 export function listHolidays(year?: string): { day: string; name: string }[] {
+  seedHolidays();
   return getDb()
     .prepare(year ? "SELECT * FROM holidays WHERE day LIKE ? ORDER BY day" : "SELECT * FROM holidays ORDER BY day")
     .all(...(year ? [`${year}-%`] : [])) as { day: string; name: string }[];
 }
 
 export function addHoliday(day: string, name: string): void {
+  seedHolidays();
   getDb().prepare("INSERT INTO holidays (day,name) VALUES (?,?) ON CONFLICT(day) DO UPDATE SET name = excluded.name").run(day, name);
 }
 
 export function removeHoliday(day: string): void {
+  seedHolidays();
   getDb().prepare("DELETE FROM holidays WHERE day = ?").run(day);
 }
 
@@ -303,6 +327,23 @@ export function setAttendance(userId: number, day: string, checkInAt: string, ch
       .prepare("INSERT INTO attendance (user_id,day,check_in_at,check_out_at,break_minutes,edited_by) VALUES (?,?,?,?,?,?)")
       .run(userId, day, checkInAt, checkOutAt, breakMinutes ?? 0, by);
   }
+}
+
+/**
+ * Marks someone present on every working day in a range (weekly offs,
+ * holidays, approved leave, future days and days already recorded are skipped).
+ */
+export function markAttendanceRange(userId: number, from: string, to: string, inTime: string, outTime: string, by: string, today: string = localDay()): { marked: number; skipped: number } {
+  const last = to < today ? to : addDays(today, -1);
+  const leaves = listRequests({ userId, status: "approved", from, to: last, limit: null }).filter((request) => request.kind === "leave");
+  const days = last >= from ? workingDays(from, last) : [];
+  let marked = 0;
+  for (const day of days) {
+    if (recordFor(userId, day) || leaves.some((request) => request.from_day <= day && request.to_day >= day)) continue;
+    setAttendance(userId, day, toIso(day, inTime), toIso(day, outTime), by, 0);
+    marked++;
+  }
+  return { marked, skipped: days.length - marked };
 }
 
 export function deleteAttendance(userId: number, day: string): void {

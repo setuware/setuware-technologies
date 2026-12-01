@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Coffee, Fingerprint, Loader2, LogIn, LogOut, MapPin } from "lucide-react";
 
-import { breakAction, checkInAction, checkOutAction, correctionRequestAction, fixAttendanceAction, attendanceSettingsAction, leaveRequestAction } from "@/app/admin/work-actions";
+import { breakAction, bulkAttendanceAction, checkInAction, checkOutAction, correctionRequestAction, fixAttendanceAction, attendanceSettingsAction, leaveRequestAction, syncHolidaysAction } from "@/app/admin/work-actions";
 import type { FormState } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
@@ -385,6 +385,45 @@ export function FixAttendanceForm({ team, today }: { team: { id: number; name: s
         </SubmitButton>
         <FormMessage state={state} />
       </div>
+    </form>
+  );
+}
+
+/** Marks someone present for a run of past working days, e.g. to backfill attendance. */
+export function BulkAttendanceForm({ team, today, start }: { team: { id: number; name: string }[]; today: string; start: string }) {
+  const [state, action] = useActionState<FormState, FormData>(bulkAttendanceAction, {});
+  const [h, m] = start.split(":").map(Number);
+  const end = `${String(Math.min(23, h + 9)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  return (
+    <form action={action} className="grid gap-3">
+      <div>
+        <label htmlFor="b_user" className={LABEL}>Person</label>
+        <select id="b_user" name="user_id" required className={inputClass}>
+          {team.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+        </select>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div><label htmlFor="b_from" className={LABEL}>From</label><input id="b_from" name="from" type="date" required max={today} className={inputClass} /></div>
+        <div><label htmlFor="b_to" className={LABEL}>To</label><input id="b_to" name="to" type="date" required max={today} defaultValue={today} className={inputClass} /></div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div><label htmlFor="b_in" className={LABEL}>In</label><input id="b_in" name="check_in" type="time" required defaultValue={start} className={inputClass} /></div>
+        <div><label htmlFor="b_out" className={LABEL}>Out</label><input id="b_out" name="check_out" type="time" required defaultValue={end} className={inputClass} /></div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton pendingLabel="Marking…">Mark present</SubmitButton>
+        <FormMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+export function SyncHolidaysButton() {
+  const [state, action] = useActionState<FormState>(syncHolidaysAction, {});
+  return (
+    <form action={action} className="mt-3 grid gap-2">
+      <SubmitButton variant="secondary" pendingLabel="Fetching holidays…">Fetch Indian public holidays</SubmitButton>
+      <FormMessage state={state} />
     </form>
   );
 }

@@ -21,6 +21,8 @@ import {
   LEAVE_TYPES,
   MODES,
   getRequest,
+  importHolidays,
+  markAttendanceRange,
   removeHoliday,
   requestCorrection,
   requestLeave,
@@ -33,6 +35,7 @@ import {
 } from "@/lib/cms/attendance";
 import { decideSheet, hasLockedTime, isLocked, reopenSheet, setCell, submitSheet, weekDays, weekStart } from "@/lib/cms/timesheets";
 import { addNote } from "@/lib/cms/crm";
+import { builtInIndiaHolidays, fetchIndiaHolidays } from "@/lib/cms/india-holidays";
 import { approversFor, mayApproveFor, notify } from "@/lib/cms/notify";
 import { requireUser } from "@/lib/cms/session";
 import { esc } from "@/lib/slack";
@@ -515,12 +518,50 @@ export async function fixAttendanceAction(_previous: FormState, form: FormData):
   }
   const inTime = text(form, "check_in", 5);
   const outTime = text(form, "check_out", 5);
+  if (!inTime) return { error: "Enter the check-in time." };
   if (!TIME.test(inTime) || (outTime && (!TIME.test(outTime) || outTime <= inTime))) return { error: "Check-out must be after check-in." };
   const breakMinutes = Math.max(0, Math.min(600, Number(text(form, "break_minutes", 4)) || 0));
   setAttendance(member.id, day, toIso(day, inTime), outTime ? toIso(day, outTime) : null, user.name, breakMinutes);
   audit(user.name, "edited attendance", "attendance", `${member.name} ${day} ${inTime}–${outTime || "open"}`);
   refresh();
   return { ok: `Saved ${member.name}'s attendance for ${day}.` };
+}
+
+export async function bulkAttendanceAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser("attendance.manage");
+  const member = getUser(Number(form.get("user_id")));
+  const from = text(form, "from", 10);
+  const to = text(form, "to", 10);
+  const inTime = text(form, "check_in", 5);
+  const outTime = text(form, "check_out", 5);
+  const today = localDay();
+  if (!member || !DAY.test(from) || !DAY.test(to)) return { error: "Choose a person and the dates." };
+  if (to < from) return { error: "The end date must be on or after the start date." };
+  if (from >= today) return { error: "Only past days can be marked. Today is marked by checking in." };
+  if (!TIME.test(inTime) || !TIME.test(outTime) || outTime <= inTime) return { error: "Check-out must be after check-in." };
+  const { marked, skipped } = markAttendanceRange(member.id, from, to, inTime, outTime, user.name, today);
+  audit(user.name, "marked attendance", "attendance", `${member.name} ${from}–${to} (${marked} days)`);
+  refresh();
+  return { ok: `Marked ${member.name} present on ${marked} working day${marked === 1 ? "" : "s"}.${skipped ? ` Skipped ${skipped} already recorded or on leave.` : ""} Weekly offs and holidays are left as they are.` };
+}
+
+export async function syncHolidaysAction(_previous: FormState): Promise<FormState> {
+  const user = await requireUser("attendance.manage");
+  const year = Number(localDay().slice(0, 4));
+  const years = [String(year), String(year + 1)];
+  let holidays;
+  let source = "Google's India holiday calendar";
+  try {
+    holidays = await fetchIndiaHolidays(years);
+    if (!holidays.length) throw new Error("No holidays found.");
+  } catch {
+    holidays = years.flatMap(builtInIndiaHolidays);
+    source = "the built-in list (the online calendar couldn't be reached)";
+  }
+  const added = importHolidays(holidays);
+  audit(user.name, "synced holidays", "attendance", `${added} added`);
+  refresh();
+  return { ok: added ? `Added ${added} public holiday${added === 1 ? "" : "s"} for ${years.join(" and ")} from ${source}.` : `Holidays for ${years.join(" and ")} are already up to date (checked ${source}).` };
 }
 
 export async function attendanceSettingsAction(_previous: FormState, form: FormData): Promise<FormState> {
