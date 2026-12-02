@@ -58,7 +58,6 @@ export function HomeHero({
   return (
     <section className="dark relative mb-6 overflow-hidden rounded-xl bg-[#0b1020] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_100%_at_30%_0%,#000_20%,transparent_75%)]" />
         <span className="absolute -right-8 -bottom-16 opacity-[0.07]">
           <LogoMark className="size-72" />
         </span>
@@ -318,7 +317,7 @@ const HEAT: Record<string, string> = {
   WO: "bg-foreground/[0.05] text-muted-foreground",
   A: "bg-red-500/15 text-red-800 dark:text-red-300",
   MC: "bg-amber-500/25 text-amber-900 dark:text-amber-300",
-  "": "bg-foreground/[0.03] text-muted-foreground/60",
+  "": "bg-foreground/[0.03] text-muted-foreground",
 };
 
 /** This month's attendance as a calendar heatmap. */
@@ -340,7 +339,7 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
               title={`${cell.day}${cell.code ? ` · ${cell.code}` : ""}`}
               className={cn(
                 "flex aspect-square max-h-9 items-center justify-center rounded-lg text-[10px] font-semibold tabular-nums",
-                future ? "border border-dashed border-border text-muted-foreground/50" : HEAT[cell.code] ?? HEAT[""],
+                future ? "border border-dashed border-border text-muted-foreground" : HEAT[cell.code] ?? HEAT[""],
                 cell.day === today && "ring-2 ring-[#2f56d8] ring-offset-2 ring-offset-surface",
               )}
             >
@@ -351,11 +350,11 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       </ul>
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
-          ["Present", "bg-emerald-500/50"],
-          ["Half or short day", "bg-amber-500/55"],
-          ["Leave", "bg-violet-500/50"],
-          ["Holiday", "bg-slate-500/45"],
-          ["Absent", "bg-red-500/40"],
+          ["Present", "bg-emerald-600"],
+          ["Half or short day", "bg-amber-500"],
+          ["Leave", "bg-violet-500"],
+          ["Holiday", "bg-slate-500"],
+          ["Absent", "bg-red-500"],
         ].map(([label, tone]) => (
           <li key={label} className="flex items-center gap-1.5">
             <span className={cn("size-2 rounded-sm", tone)} aria-hidden /> {label}
