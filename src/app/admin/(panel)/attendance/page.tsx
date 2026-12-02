@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 export const instant = false;
 
 const REQUEST_STYLE: Record<string, string> = {
-  pending: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  pending: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   approved: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   rejected: "bg-red-500/12 text-red-700 dark:text-red-300",
   cancelled: "bg-foreground/[0.06] text-muted-foreground",

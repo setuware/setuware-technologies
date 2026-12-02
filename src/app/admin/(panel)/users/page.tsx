@@ -18,10 +18,10 @@ export const instant = false;
 function Pill({ tone, children }: { tone: "green" | "amber" | "red" | "slate" | "blue"; children: React.ReactNode }) {
   const tones = {
     green: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-    amber: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+    amber: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
     red: "bg-red-500/10 text-red-700 dark:text-red-400",
     slate: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
-    blue: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
+    blue: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
   };
   return <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tones[tone]}`}>{children}</span>;
 }
@@ -57,10 +57,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         }
       />
       {error === "last-owner" ? (
-        <p className="mb-5 rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-300">There must always be at least one active owner.</p>
+        <p className="mb-5 rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-800 dark:text-amber-300">There must always be at least one active owner.</p>
       ) : null}
       {error === "self" ? (
-        <p className="mb-5 rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-700 dark:text-amber-300">You cannot remove your own account.</p>
+        <p className="mb-5 rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-800 dark:text-amber-300">You cannot remove your own account.</p>
       ) : null}
       {removed ? (
         <p role="status" className="mb-5 rounded-xl bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">{removed} was removed from Setuware Core.</p>
@@ -81,7 +81,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </Card> : null}
 
       {!manage ? (
-        <p className="mb-6 flex items-start gap-2 rounded-xl bg-blue-500/8 px-4 py-3 text-sm text-blue-800 dark:text-blue-300">
+        <p className="mb-6 flex items-start gap-2 rounded-xl bg-[#2f56d8]/8 px-4 py-3 text-sm text-[#2448c0] dark:text-[#8fb0ff]">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           Your role ({me.roleName}) can view the team but not add, change or remove members. Ask an owner to give your role the Team “Invite / manage” permission under Roles.
         </p>

@@ -39,7 +39,7 @@ export function Card({ children, className, id }: { children: React.ReactNode; c
     <div
       id={id}
       className={cn(
-        "rounded-2xl border border-border/70 bg-surface/90 shadow-[inset_0_1px_0_rgb(255_255_255/0.75),0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-16px_rgb(15_23_42/0.16)] backdrop-blur-sm dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.6)]",
+        "rounded-xl border border-border bg-surface shadow-[0_1px_0_rgb(var(--shadow-color)/0.03)]",
         className,
       )}
     >
@@ -51,19 +51,21 @@ export function Card({ children, className, id }: { children: React.ReactNode; c
 const TONES: Record<string, string> = {
   published: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
   open: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-  hired: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-  won: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+  hired: "bg-emerald-700 text-white",
+  won: "bg-emerald-700 text-white",
+  paid: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
+  processing: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
   draft: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   closed: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
-  new: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
-  scheduled: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
-  reviewing: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
-  contacted: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
-  shortlisted: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
-  qualified: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
-  interview: "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
-  proposal: "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
-  offer: "bg-teal-500/12 text-teal-700 dark:text-teal-300",
+  new: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
+  scheduled: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
+  reviewing: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
+  contacted: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
+  shortlisted: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300",
+  qualified: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300",
+  interview: "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  proposal: "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  offer: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
   rejected: "bg-red-500/10 text-red-700 dark:text-red-400",
   lost: "bg-red-500/10 text-red-700 dark:text-red-400",
   spam: "bg-red-500/10 text-red-700 dark:text-red-400",
@@ -73,8 +75,8 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ring-1 ring-inset ring-current/10",
-        TONES[status] ?? "bg-slate-500/12 text-slate-600",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ring-1 ring-inset ring-current/15",
+        TONES[status.toLowerCase()] ?? "bg-slate-500/12 text-slate-600 dark:text-slate-300",
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
@@ -83,16 +85,14 @@ export function StatusBadge({ status }: { status: string }) {
   );
 }
 
-const AVATAR_GRADIENTS = [
-  "from-[#2f56d8] to-[#0a8ea6]",
-  "from-[#7c3aed] to-[#2f56d8]",
-  "from-[#0ea5e9] to-[#14b8a6]",
-  "from-[#f97316] to-[#e11d48]",
-  "from-[#059669] to-[#0ea5e9]",
-  "from-[#db2777] to-[#7c3aed]",
+const AVATAR_TONES = [
+  "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#9db4ff]",
+  "bg-[#0a8ea6]/14 text-[#0b6375] dark:text-[#5fd0ec]",
+  "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  "bg-slate-500/14 text-slate-700 dark:text-slate-300",
 ];
 
-/** Initials on a gradient chosen from the name, so a person keeps one colour. */
+/** Initials on a tint chosen from the name, so a person keeps one colour. */
 export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
   const initials =
     name
@@ -107,8 +107,8 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]",
-        AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length],
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 ring-inset ring-current/15",
+        AVATAR_TONES[hash % AVATAR_TONES.length],
         size === "sm" ? "size-7 text-[10px]" : size === "lg" ? "size-12 text-base" : "size-9 text-xs",
       )}
     >
@@ -131,10 +131,10 @@ export function timeAgo(iso: string, now = Date.now()): string {
 }
 
 const STAT_TONES = {
-  blue: { tile: "from-[#2f56d8] to-[#4f7cff]", glow: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
-  teal: { tile: "from-[#0a8ea6] to-[#22c3e6]", glow: "bg-[#0a8ea6]/10", text: "text-[#0a8ea6] dark:text-[#5fd0ec]" },
-  violet: { tile: "from-[#7c3aed] to-[#a78bfa]", glow: "bg-[#7c3aed]/10", text: "text-[#7c3aed] dark:text-[#c4b5fd]" },
-  amber: { tile: "from-[#f59e0b] to-[#fb923c]", glow: "bg-[#f59e0b]/10", text: "text-[#f59e0b] dark:text-[#fcd34d]" },
+  blue: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
+  teal: { tile: "bg-[#0a8ea6]/10", text: "text-[#0a8ea6] dark:text-[#5fd0ec]" },
+  violet: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
+  amber: { tile: "bg-[#f59e0b]/12", text: "text-[#b45309] dark:text-[#fcd34d]" },
 } as const;
 
 /** ▲/▼ percentage against the previous period. */
@@ -185,12 +185,11 @@ export function Stat({
 }) {
   const t = STAT_TONES[tone];
   const body = (
-    <Card className="group relative h-full overflow-hidden p-4 sm:p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_18px_40px_-20px_rgb(15_23_42/0.35)]">
-      <span aria-hidden className={cn("pointer-events-none absolute -right-8 -top-8 size-28 rounded-full blur-2xl", t.glow)} />
+    <Card className={cn("group relative h-full overflow-hidden p-4 sm:p-5", href && "transition-colors hover:border-setu/50")}>
       <div className="relative flex items-start justify-between gap-3">
-        <p className="text-[0.8rem] font-medium leading-snug text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-semibold uppercase leading-snug tracking-[0.1em] text-muted-foreground">{label}</p>
         {icon ? (
-          <span className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br sm:size-9 text-white shadow-[0_8px_16px_-8px_rgb(15_23_42/0.5)]", t.tile)}>
+          <span className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-lg sm:size-9", t.tile, t.text)}>
             {icon}
           </span>
         ) : null}
@@ -213,8 +212,8 @@ export function Stat({
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="px-6 py-14 text-center">
-      <span aria-hidden className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2f56d8]/12 to-[#0a8ea6]/12 text-xl">
-        ✦
+      <span aria-hidden className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl border border-dashed border-border text-lg text-muted-foreground">
+        –
       </span>
       <p className="font-medium text-foreground">{title}</p>
       {children ? <div className="mt-2 text-sm text-muted-foreground">{children}</div> : null}
@@ -224,15 +223,15 @@ export function Empty({ title, children }: { title: string; children?: React.Rea
 
 export const buttonClass = {
   primary:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[linear-gradient(100deg,#2f56d8,#1477c0_55%,#0a8ea6)] px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110 disabled:opacity-60",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#2f56d8] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2448c0] disabled:opacity-60",
   secondary:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/30 disabled:opacity-60",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:border-foreground/30 disabled:opacity-60",
   danger:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-red-500/30 px-5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/8 dark:text-red-400",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-500/30 px-4 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/8 dark:text-red-400",
 } as const;
 
 export const inputClass =
-  "w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-setu focus:ring-2 focus:ring-setu/20";
+  "w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-setu focus:ring-2 focus:ring-setu/20";
 
 export function formatWhen(iso: string): string {
   return new Intl.DateTimeFormat("en-IN", {

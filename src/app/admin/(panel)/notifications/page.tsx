@@ -42,7 +42,7 @@ export default async function NotificationsPage() {
                     <span
                       className={cn(
                         "mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full",
-                        item.kind === "celebration" ? "bg-pink-500/12 text-pink-600" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]",
+                        item.kind === "celebration" ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]",
                       )}
                     >
                       <Bell className="size-4" aria-hidden />

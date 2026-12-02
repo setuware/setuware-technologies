@@ -146,7 +146,7 @@ export function EmailComposer({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[linear-gradient(100deg,#2f56d8,#1477c0_55%,#0a8ea6)] px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#2f56d8] px-5 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
       >
         <Mail className="size-4" aria-hidden /> Write email
       </button>

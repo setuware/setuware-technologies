@@ -39,8 +39,8 @@ export const instant = false;
 const PIPELINE_COLOURS: Record<string, string> = {
   new: "#2f56d8",
   contacted: "#f59e0b",
-  qualified: "#06b6d4",
-  proposal: "#7c3aed",
+  qualified: "#0a8ea6",
+  proposal: "#5b7fe6",
   won: "#10b981",
   lost: "#ef4444",
   spam: "#94a3b8",
@@ -178,7 +178,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       />
 
       {denied ? (
-        <p className="mb-6 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mb-6 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           Your role does not include that section. Ask the owner if you need access.
         </p>
       ) : null}
@@ -236,7 +236,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-foreground">My workload</h2>
             {taskStats.toReview ? (
-              <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+              <Link href="/admin/tasks?who=review" className="rounded-full bg-[#2f56d8]/12 px-2 py-0.5 text-xs font-semibold text-[#2448c0] hover:underline dark:text-[#8fb0ff]">
                 {taskStats.toReview} to review
               </Link>
             ) : null}
@@ -259,13 +259,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#7c3aed]/10 text-[#7c3aed] dark:text-[#c4b5fd]">
+                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]">
                   <homeIcons.ClipboardList className="size-4" aria-hidden />
                 </span>
                 My tasks
                 <span className="font-normal text-muted-foreground">· {taskStats.open} open</span>
                 {taskStats.toReview ? (
-                  <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+                  <Link href="/admin/tasks?who=review" className="rounded-full bg-[#2f56d8]/12 px-2 py-0.5 text-xs font-semibold text-[#2448c0] hover:underline dark:text-[#8fb0ff]">
                     {taskStats.toReview} to review
                   </Link>
                 ) : null}
@@ -280,14 +280,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={task.id}>
                     <Link href={`/admin/tasks/${task.id}`} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-foreground/[0.03]">
                       <span
-                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${task.priority === "urgent" ? "bg-red-500/12 text-red-700 dark:text-red-300" : task.priority === "high" ? "bg-amber-500/12 text-amber-700 dark:text-amber-300" : task.priority === "low" ? "bg-slate-500/12 text-slate-600 dark:text-slate-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]"}`}
+                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${task.priority === "urgent" ? "bg-red-500/12 text-red-700 dark:text-red-300" : task.priority === "high" ? "bg-amber-500/12 text-amber-800 dark:text-amber-300" : task.priority === "low" ? "bg-slate-500/12 text-slate-600 dark:text-slate-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]"}`}
                       >
                         {task.priority}
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium text-foreground">{task.title}</span>
                       {task.due_date ? (
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${task.due_date < today ? "bg-red-500/10 text-red-600 dark:text-red-400" : task.due_date === today ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-foreground/[0.05] text-muted-foreground"}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${task.due_date < today ? "bg-red-500/10 text-red-600 dark:text-red-400" : task.due_date === today ? "bg-amber-500/10 text-amber-800 dark:text-amber-400" : "bg-foreground/[0.05] text-muted-foreground"}`}
                         >
                           <CalendarClock className="size-3" aria-hidden />
                           {task.due_date < today ? "Overdue" : task.due_date === today ? "Today" : formatDay(task.due_date)}
@@ -339,7 +339,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </SideCard>
           <SideCard title="Latest payslip" href="/admin/payslips" link="All" icon={<homeIcons.Wallet className="size-4" aria-hidden />}>
             {latestSlip ? (
-              <Link href={`/admin/payslips/${latestSlip.id}`} className="block rounded-xl bg-[linear-gradient(120deg,rgba(47,86,216,0.08),rgba(10,142,166,0.08))] p-4 hover:brightness-105">
+              <Link href={`/admin/payslips/${latestSlip.id}`} className="block rounded-xl border border-[#2f56d8]/20 bg-[#2f56d8]/[0.05] p-4 hover:border-[#2f56d8]/40">
                 <span className="block text-xs text-muted-foreground">
                   {new Date(`${latestSlip.month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })} · net pay
                 </span>
@@ -366,7 +366,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <li key={item.label} className="bg-surface">
                 <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-foreground/[0.03]">
                   <span
-                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums ${item.urgent ? "bg-red-500/12 text-red-700 dark:text-red-300" : "bg-amber-500/12 text-amber-700 dark:text-amber-300"}`}
+                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums ${item.urgent ? "bg-red-500/12 text-red-700 dark:text-red-300" : "bg-amber-500/12 text-amber-800 dark:text-amber-300"}`}
                   >
                     {item.n}
                   </span>
@@ -493,7 +493,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <TrendChart
               labels={metrics.labels}
               series={[
-                ...(showAnalytics ? [{ label: "Visits", values: metrics.visits.series, colour: "#7c3aed" }] : []),
+                ...(showAnalytics ? [{ label: "Visits", values: metrics.visits.series, colour: "#0a8ea6" }] : []),
                 ...(teamEnquiries ? [{ label: "Enquiries", values: metrics.enquiries.series, colour: "#2f56d8" }] : []),
                 ...(teamApplications ? [{ label: "Applications", values: metrics.applications.series, colour: "#f59e0b" }] : []),
               ]}
@@ -522,7 +522,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
                 {[
                   { label: "In", n: boardCount("in", "break"), tone: "text-emerald-600 dark:text-emerald-400" },
-                  { label: "Late", n: lateToday.length, tone: "text-amber-600 dark:text-amber-400" },
+                  { label: "Late", n: lateToday.length, tone: "text-amber-800 dark:text-amber-400" },
                   { label: "On leave", n: boardCount("leave"), tone: "text-violet-600 dark:text-violet-300" },
                   { label: "Not in", n: boardCount("not-in"), tone: "text-red-600 dark:text-red-400" },
                 ].map((item) => (
@@ -537,7 +537,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={row.userId} className="flex items-center gap-3 py-2 text-sm">
                     <Avatar name={row.name} size="sm" />
                     <span className="min-w-0 flex-1 truncate text-foreground">{row.name}</span>
-                    {row.late ? <span className="rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Late</span> : null}
+                    {row.late ? <span className="rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">Late</span> : null}
                     <span className="text-xs text-muted-foreground">
                       {BOARD_LABELS[row.state]}
                       {row.record ? ` · ${localTime(row.record.check_in_at)}` : row.leave ? ` · ${row.leave}` : ""}
@@ -709,7 +709,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <ol className="relative ml-1.5 border-l border-border">
               {activity.map((entry, index) => (
                 <li key={index} className="relative mb-4 pl-6 last:mb-0">
-                  <span aria-hidden className="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-surface bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)]" />
+                  <span aria-hidden className="absolute -left-[5px] top-1.5 size-2.5 rounded-full border-2 border-surface bg-[#2f56d8]" />
                   <p className="text-sm text-foreground">
                     <strong className="font-semibold">{entry.actor}</strong> {entry.action}
                     <span className="text-muted-foreground"> · {entry.summary}</span>

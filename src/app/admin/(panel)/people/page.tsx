@@ -13,7 +13,7 @@ export const instant = false;
 const STATE: Record<string, { label: string; dot: string }> = {
   in: { label: "Working", dot: "bg-emerald-500" },
   break: { label: "On break", dot: "bg-amber-500" },
-  done: { label: "Done for the day", dot: "bg-sky-500" },
+  done: { label: "Done for the day", dot: "bg-cyan-500" },
   leave: { label: "On leave", dot: "bg-violet-500" },
   off: { label: "Day off", dot: "bg-slate-400" },
   "not-in": { label: "Not in yet", dot: "bg-slate-300" },
@@ -54,7 +54,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 truncate font-semibold text-foreground hover:underline">
                           {member.name}
-                          {birthday ? <Cake className="size-4 text-pink-500" aria-label="Birthday today" /> : null}
+                          {birthday ? <Cake className="size-4 text-amber-500" aria-label="Birthday today" /> : null}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">{member.designation || member.roleName}</span>
                         <span className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">

@@ -146,7 +146,7 @@ export function AdminShell({
         <Link
           href={`/admin/tasks/${presence.timer.taskId}`}
           title={`Timer running: ${presence.timer.title}`}
-          className="hidden max-w-60 items-center gap-1.5 rounded-full bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-500/15 sm:inline-flex dark:text-violet-300"
+          className="hidden max-w-60 items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-800 hover:bg-cyan-500/15 sm:inline-flex dark:text-cyan-300"
         >
           <Timer className="size-3.5 shrink-0 animate-pulse" aria-hidden />
           <span className="truncate">{presence.timer.title}</span>
@@ -158,7 +158,7 @@ export function AdminShell({
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
           presence.state === "in" && "bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300",
-          presence.state === "break" && "bg-amber-500/12 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300",
+          presence.state === "break" && "bg-amber-500/12 text-amber-800 hover:bg-amber-500/20 dark:text-amber-300",
           presence.state === "out" && "bg-[#2f56d8] text-white hover:brightness-110",
           presence.state === "done" && "bg-foreground/[0.06] text-muted-foreground hover:text-foreground",
         )}
@@ -200,7 +200,7 @@ export function AdminShell({
         {unread ? <span className="absolute right-0 top-0 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-4 text-white">{unread > 99 ? "99+" : unread}</span> : null}
       </Link>
       {presence.timer ? (
-        <Link href={`/admin/tasks/${presence.timer.taskId}`} aria-label={`Timer running: ${presence.timer.title}`} title={`Timer running: ${presence.timer.title}`} className="inline-flex size-9 items-center justify-center rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300">
+        <Link href={`/admin/tasks/${presence.timer.taskId}`} aria-label={`Timer running: ${presence.timer.title}`} title={`Timer running: ${presence.timer.title}`} className="inline-flex size-9 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-800 dark:text-cyan-300">
           <Timer className="size-4 animate-pulse" aria-hidden />
         </Link>
       ) : null}
@@ -211,7 +211,7 @@ export function AdminShell({
         className={cn(
           "inline-flex size-9 items-center justify-center rounded-full",
           presence.state === "in" && "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-          presence.state === "break" && "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+          presence.state === "break" && "bg-amber-500/12 text-amber-800 dark:text-amber-300",
           presence.state === "out" && "bg-[#2f56d8] text-white",
           presence.state === "done" && "bg-foreground/[0.06] text-muted-foreground",
         )}
@@ -230,7 +230,7 @@ export function AdminShell({
     <nav aria-label="Core sections" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-2 [scrollbar-color:rgba(255,255,255,0.38)_transparent] [scrollbar-gutter:stable] [scrollbar-width:thin]">
       {groups.map((group) => (
         <div key={group}>
-          <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">{group}</p>
+          <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">{group}</p>
           <div className="flex flex-col gap-0.5">
             {items
               .filter((item) => item.group === group)
@@ -245,17 +245,17 @@ export function AdminShell({
                     className={cn(
                       "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                       active
-                        ? "bg-[linear-gradient(90deg,rgba(47,86,216,0.28),rgba(10,142,166,0.10))] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                        ? "bg-white/[0.08] text-white"
                         : "text-white/65 hover:bg-white/[0.05] hover:text-white",
                     )}
                   >
                     {active ? (
-                      <span aria-hidden className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[linear-gradient(180deg,#4f7cff,#22c3e6)] shadow-[0_0_12px_rgba(79,124,255,0.8)]" />
+                      <span aria-hidden className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[#5fd0ec]" />
                     ) : null}
                     <Icon className={cn("size-[18px]", active ? "text-[#8fb0ff]" : "text-white/45 group-hover:text-white/80")} aria-hidden />
                     <span className="flex-1">{label}</span>
                     {count ? (
-                      <span className="min-w-5 rounded-full bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
+                      <span className="min-w-5 rounded-full bg-[#2f56d8] px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
                         {count}
                       </span>
                     ) : null}
@@ -270,8 +270,6 @@ export function AdminShell({
 
   const sidebar = (
     <div className="dark relative flex h-full flex-col overflow-hidden bg-[#0b1020] py-5 text-white">
-      <span aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-[#2f56d8]/25 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 size-64 rounded-full bg-[#0a8ea6]/15 blur-3xl" />
       <Link href="/admin" className="relative mb-7 flex items-center gap-3 px-5">
         <LogoMark className="size-10" />
         <span className="leading-none">
@@ -284,7 +282,7 @@ export function AdminShell({
       <div className="relative flex min-h-0 flex-1 flex-col">{nav}</div>
       <div className="relative mx-3 mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
         <Link href={`/admin/people/${user.id}`} title="My profile" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-1 hover:bg-white/[0.04]">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-xs font-bold">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2f56d8] text-xs font-bold">
             {initials}
           </span>
           <span className="min-w-0 flex-1">
@@ -308,8 +306,8 @@ export function AdminShell({
   );
 
   return (
-    <div className="relative isolate flex min-h-dvh bg-background">
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,rgb(47_86_216/0.10),transparent_60%),radial-gradient(40rem_24rem_at_20%_0%,rgb(34_211_238/0.08),transparent_60%),radial-gradient(50rem_30rem_at_60%_110%,rgb(139_92_246/0.07),transparent_60%)]" />
+    <div data-core className="relative isolate flex min-h-dvh bg-background">
+      <div aria-hidden className="core-grid pointer-events-none fixed inset-0 -z-10" />
       <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 lg:block print:hidden">{sidebar}</aside>
 
       {open ? (
@@ -344,8 +342,8 @@ export function AdminShell({
             </button>
           </form>
         </header>
-        <div className="relative flex-1 bg-[radial-gradient(60rem_30rem_at_100%_-10%,rgba(47,86,216,0.07),transparent),radial-gradient(40rem_24rem_at_0%_0%,rgba(10,142,166,0.05),transparent)]">
-          <div className="hidden items-center justify-between border-b border-border/60 bg-surface/55 px-10 py-3 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset] backdrop-blur-xl backdrop-saturate-150 lg:flex print:hidden">
+        <div className="relative flex-1">
+          <div className="hidden items-center justify-between border-b border-border bg-surface px-10 py-3 lg:flex print:hidden">
             <form action="/admin/search" className="relative w-80">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <input
@@ -363,7 +361,7 @@ export function AdminShell({
               <button
                 type="button"
                 onClick={promptInstall}
-                className="mr-2 inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] px-3 py-1 text-xs font-semibold text-white hover:brightness-110"
+                className="mr-2 inline-flex items-center gap-1.5 rounded-full bg-[#2f56d8] px-3 py-1 text-xs font-semibold text-white hover:brightness-110"
               >
                 <Download className="size-3.5" aria-hidden /> Install app
               </button>

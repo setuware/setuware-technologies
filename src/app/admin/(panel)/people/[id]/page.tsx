@@ -20,7 +20,7 @@ export const instant = false;
 const PRESENCE: Record<string, { label: string; dot: string }> = {
   in: { label: "Working now", dot: "bg-emerald-400" },
   break: { label: "On a break", dot: "bg-amber-400" },
-  done: { label: "Done for the day", dot: "bg-sky-400" },
+  done: { label: "Done for the day", dot: "bg-cyan-400" },
   leave: { label: "On leave", dot: "bg-violet-400" },
   off: { label: "Day off", dot: "bg-slate-400" },
   "not-in": { label: "Not in yet", dot: "bg-slate-400" },
@@ -29,22 +29,22 @@ const PRESENCE: Record<string, { label: string; dot: string }> = {
 const ACTIVITY: Record<ActivityKind, { Icon: typeof Clock3; tone: string }> = {
   update: { Icon: MessageSquareText, tone: "bg-[#2f56d8]/12 text-[#2f56d8] dark:text-[#8fb0ff]" },
   attendance: { Icon: Clock3, tone: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400" },
-  task: { Icon: CheckCircle2, tone: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300" },
-  time: { Icon: Timer, tone: "bg-amber-500/12 text-amber-700 dark:text-amber-300" },
+  task: { Icon: CheckCircle2, tone: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300" },
+  time: { Icon: Timer, tone: "bg-amber-500/12 text-amber-800 dark:text-amber-300" },
   leave: { Icon: Plane, tone: "bg-violet-500/12 text-violet-700 dark:text-violet-300" },
 };
 
 const CODE_TONE: Record<string, string> = {
   P: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
-  WFH: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  HD: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  S: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  WFH: "bg-cyan-500/15 text-cyan-800 dark:text-cyan-300",
+  HD: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  S: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   L: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
   HL: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  H: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
+  H: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
   WO: "bg-slate-500/8 text-muted-foreground",
   A: "bg-red-500/12 text-red-700 dark:text-red-400",
-  MC: "bg-red-500/12 text-red-700 dark:text-red-400",
+  MC: "bg-amber-500/20 text-amber-800 dark:text-amber-300",
   IN: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
 };
 
@@ -110,8 +110,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       <PageHeader title={self ? "My profile" : person.name} back={{ href: "/admin/people", label: "Team directory" }} />
 
       <Card className="overflow-hidden">
-        <div className="relative h-28 bg-[linear-gradient(120deg,#0b1020,#1b2f7a_55%,#2f56d8)] sm:h-32">
-          <span aria-hidden className="absolute -right-10 -top-16 size-56 rounded-full bg-white/10 blur-3xl" />
+        <div className="core-grid core-grid-dark relative h-28 bg-[#0b1020] sm:h-32">
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:gap-5 sm:px-7">
           <span className="relative z-10 -mt-10 inline-flex size-20 shrink-0 items-center justify-center rounded-2xl bg-surface p-1 shadow-lg sm:-mt-12 sm:size-24 [&>span]:size-full [&>span]:rounded-xl [&>span]:text-2xl">

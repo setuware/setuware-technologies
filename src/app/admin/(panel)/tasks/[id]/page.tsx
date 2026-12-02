@@ -87,9 +87,9 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           </Card>
 
           {task.status === "review" ? (
-            <Card className="border-violet-500/40 p-6">
+            <Card className="border-[#2f56d8]/40 p-6">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="size-2 rounded-full bg-violet-500" aria-hidden /> Waiting for review
+                <span className="size-2 rounded-full bg-[#2f56d8]" aria-hidden /> Waiting for review
               </h2>
               {isReviewer ? (
                 <ReviewBox id={task.id} assignee={task.assignee_name} />
@@ -113,7 +113,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             {items.length ? (
               <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]">
                 <span
-                  className="block h-full rounded-full bg-[linear-gradient(90deg,#2f56d8,#0a8ea6)]"
+                  className="block h-full rounded-full bg-[#2f56d8]"
                   style={{ width: `${(items.filter((item) => item.done).length / items.length) * 100}%` }}
                 />
               </div>
@@ -151,7 +151,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               <input type="hidden" name="task_id" value={task.id} />
               <input type="hidden" name="op" value="add" />
               <input name="body" required maxLength={300} placeholder="Add a step…" aria-label="New checklist step" className={inputClass} />
-              <button className={buttonClass.secondary}>Add</button>
+              <button className={`${buttonClass.secondary} shrink-0`}>Add</button>
             </form>
           </Card>
 
@@ -201,7 +201,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               <button
                 className={cn(
                   "flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-110",
-                  timingThis ? "bg-red-500" : "bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)]",
+                  timingThis ? "bg-red-500" : "bg-[#2f56d8]",
                 )}
               >
                 {timingThis && timer ? (

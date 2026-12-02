@@ -22,7 +22,7 @@ export default async function TemplatesPage() {
               <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
                 <span
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    template.audience === "enquiry" ? "bg-blue-500/12 text-blue-700 dark:text-blue-300" : "bg-violet-500/12 text-violet-700 dark:text-violet-300"
+                    template.audience === "enquiry" ? "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]" : "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300"
                   }`}
                 >
                   {template.audience === "enquiry" ? "Enquiries" : "Applicants"}

@@ -56,12 +56,9 @@ export function HomeHero({
     { href: "/admin/payslips", label: "Payslips", Icon: Wallet },
   ];
   return (
-    <section className="dark relative mb-6 overflow-hidden rounded-[1.75rem] bg-[#0b1020] text-white shadow-[0_30px_70px_-34px_rgba(11,16,32,0.9)]">
+    <section className="dark relative mb-6 overflow-hidden rounded-xl bg-[#0b1020] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_80%_100%_at_30%_0%,#000_20%,transparent_75%)]" />
-        <span className="absolute -right-20 -top-28 size-96 rounded-full bg-[#2f56d8]/40 blur-3xl" />
-        <span className="absolute -bottom-32 left-1/4 size-80 rounded-full bg-[#0a8ea6]/25 blur-3xl" />
-        <span className="absolute right-1/3 top-1/2 size-56 rounded-full bg-[#7c5cff]/15 blur-3xl" />
         <span className="absolute -right-8 -bottom-16 opacity-[0.07]">
           <LogoMark className="size-72" />
         </span>
@@ -70,7 +67,7 @@ export function HomeHero({
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5fd0ec]">{today}</p>
           <h1 className="mt-2 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[2.4rem]">
-            {greeting}, <span className="bg-[linear-gradient(100deg,#ffffff,#9cc0ff_60%,#5fd0ec)] bg-clip-text text-transparent">{firstName}</span>
+            {greeting}, <span className="text-[#9cc0ff]">{firstName}</span>
           </h1>
           <p className="mt-2 max-w-xl text-sm text-white/65">{summary}</p>
           <nav aria-label="Quick actions" className="mt-6 flex flex-wrap gap-2">
@@ -100,7 +97,7 @@ export function HomeHero({
           <span
             className={cn(
               "mt-4 flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-[filter]",
-              state === "out" ? "bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] text-white group-hover:brightness-110" : "bg-white/10 text-white group-hover:bg-white/15",
+              state === "out" ? "bg-[#2f56d8] text-white group-hover:brightness-110" : "bg-white/10 text-white group-hover:bg-white/15",
             )}
           >
             <Clock3 className="size-4" aria-hidden /> {status.cta}
@@ -114,8 +111,8 @@ export function HomeHero({
 const KPI_TONES = {
   blue: "text-[#2f56d8] dark:text-[#8fb0ff]",
   teal: "text-[#0a8ea6] dark:text-[#5fd0ec]",
-  violet: "text-[#7c3aed] dark:text-[#c4b5fd]",
-  amber: "text-[#f59e0b] dark:text-[#fcd34d]",
+  violet: "text-[#2f56d8] dark:text-[#8fb0ff]",
+  amber: "text-[#b45309] dark:text-[#fcd34d]",
 } as const;
 
 export function KpiTile({
@@ -138,7 +135,6 @@ export function KpiTile({
   return (
     <Link href={href} className="group">
       <Card className="relative flex h-full flex-col items-start gap-3 overflow-hidden p-4 sm:flex-row sm:items-center sm:gap-4 transition-[transform,box-shadow,border-color] duration-300 group-hover:-translate-y-0.5 group-hover:border-foreground/15 group-hover:shadow-[0_18px_40px_-20px_rgb(15_23_42/0.35)] sm:p-5">
-        <span aria-hidden className={cn("pointer-events-none absolute -right-10 -top-10 size-28 rounded-full bg-current opacity-[0.07] blur-2xl", KPI_TONES[tone])} />
         {ring !== undefined ? (
           <Ring value={ring} className={KPI_TONES[tone]}>
             <span className="text-[11px] font-bold tabular-nums text-foreground">{Math.round(ring)}%</span>
@@ -175,7 +171,7 @@ export function SideCard({ title, href, link, icon, children }: { title: string;
   );
 }
 
-const LEAVE_TONES = ["text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#0a8ea6] dark:text-[#5fd0ec]", "text-[#7c3aed] dark:text-[#c4b5fd]", "text-[#f59e0b] dark:text-[#fcd34d]"];
+const LEAVE_TONES = ["text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#0a8ea6] dark:text-[#5fd0ec]", "text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#b45309] dark:text-[#fcd34d]"];
 
 export function LeaveRings({ items }: { items: { type: string; quota: number; left: number }[] }) {
   if (!items.length) return <p className="text-sm text-muted-foreground">No leave allowance is set for this year.</p>;
@@ -203,7 +199,7 @@ export function HolidayTiles({ items }: { items: { day: string; name: string }[]
         return (
           <li key={holiday.day} className="flex items-center gap-3">
             <span className="flex w-11 shrink-0 flex-col overflow-hidden rounded-xl border border-border text-center">
-              <span className="bg-[linear-gradient(100deg,#2f56d8,#0a8ea6)] py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+              <span className="bg-[#2f56d8] py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
                 {date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}
               </span>
               <span className="py-1 font-display text-base font-semibold tabular-nums text-foreground">{date.getUTCDate()}</span>
@@ -223,7 +219,7 @@ export const homeIcons = { CalendarDays, CheckCircle2, ClipboardList, Laptop, Pa
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/** Hours per day this week as gradient bars, with the daily target as a dashed line. */
+/** Hours per day this week as bars, with the daily target as a dashed line. */
 export function WeekBars({ minutes, targetMinutes, todayIndex }: { minutes: number[]; targetMinutes: number; todayIndex: number }) {
   const max = Math.max(targetMinutes * 1.25, ...minutes, 60);
   const targetPct = (targetMinutes / max) * 100;
@@ -242,7 +238,7 @@ export function WeekBars({ minutes, targetMinutes, todayIndex }: { minutes: numb
                 <span
                   className={cn(
                     "relative w-full max-w-11 rounded-xl transition-[height] duration-700",
-                    isToday ? "bg-[linear-gradient(180deg,#22d3ee,#2f56d8)] shadow-[0_10px_24px_-10px_rgba(47,86,216,0.9)]" : "bg-[linear-gradient(180deg,#a5bfff,#4f7cff)]",
+                    isToday ? "bg-[#2f56d8]" : "bg-[#2f56d8]/35",
                   )}
                   style={{ height: value ? `${Math.max(6, (value / max) * 100)}%` : "4px", opacity: value ? 1 : 0.35 }}
                 />
@@ -311,17 +307,17 @@ export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueTod
 }
 
 const HEAT: Record<string, string> = {
-  P: "bg-emerald-500 text-white",
-  IN: "bg-emerald-400 text-white",
-  WFH: "bg-teal-500 text-white",
-  HD: "bg-emerald-300 text-emerald-950",
-  S: "bg-emerald-300 text-emerald-950",
-  L: "bg-violet-500 text-white",
+  P: "bg-emerald-700 text-white",
+  IN: "bg-emerald-800 text-white",
+  WFH: "bg-cyan-700 text-white",
+  HD: "bg-amber-400 text-amber-950",
+  S: "bg-amber-400 text-amber-950",
+  L: "bg-violet-600 text-white",
   HL: "bg-violet-300 text-violet-950",
-  H: "bg-amber-400 text-amber-950",
+  H: "bg-slate-500 text-white",
   WO: "bg-foreground/[0.06] text-muted-foreground",
   A: "bg-red-500/15 text-red-700 dark:text-red-300",
-  MC: "bg-orange-400 text-white",
+  MC: "bg-amber-700 text-white",
   "": "bg-foreground/[0.03] text-muted-foreground/60",
 };
 
@@ -355,9 +351,10 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       </ul>
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
-          ["Present", "bg-emerald-500"],
-          ["Leave", "bg-violet-500"],
-          ["Holiday", "bg-amber-400"],
+          ["Present", "bg-emerald-700"],
+          ["Half or short day", "bg-amber-400"],
+          ["Leave", "bg-violet-600"],
+          ["Holiday", "bg-slate-500"],
           ["Absent", "bg-red-500/40"],
         ].map(([label, tone]) => (
           <li key={label} className="flex items-center gap-1.5">
@@ -377,7 +374,7 @@ export function PeopleStack({ names, extra }: { names: string[]; extra: number }
         <span
           key={`${name}-${index}`}
           title={name}
-          className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-[10px] font-bold text-white first:ml-0"
+          className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface bg-[#2f56d8] text-[10px] font-bold text-white first:ml-0"
         >
           {name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
         </span>

@@ -30,8 +30,8 @@ export interface BoardTask {
 
 export const COLUMNS = [
   { key: "todo", label: "To do", tone: "bg-slate-400" },
-  { key: "in_progress", label: "In progress", tone: "bg-[#2f56d8]" },
-  { key: "review", label: "In review", tone: "bg-violet-500" },
+  { key: "in_progress", label: "In progress", tone: "bg-cyan-600" },
+  { key: "review", label: "In review", tone: "bg-[#2f56d8]" },
   { key: "done", label: "Done", tone: "bg-emerald-500" },
 ] as const;
 
@@ -42,7 +42,7 @@ function DueBadge({ due, today }: { due: string; today: string }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 text-[11px] font-semibold",
-        overdue ? "text-red-600 dark:text-red-400" : due === today ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+        overdue ? "text-red-600 dark:text-red-400" : due === today ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground",
       )}
     >
       <CalendarClock className="size-3" aria-hidden />
@@ -78,7 +78,7 @@ export function TaskCard({ task, today, dragging, onDragStart, onMove }: {
         onDragStart && "cursor-grab active:cursor-grabbing",
         dragging && "opacity-40",
         overdue && "border-l-[3px] border-l-red-500 bg-red-500/[0.03]",
-        urgent && !overdue && "border-l-[3px] border-l-orange-500",
+        urgent && !overdue && "border-l-[3px] border-l-amber-500",
       )}
     >
       <div className="mb-1.5 flex items-center gap-1.5">
@@ -100,7 +100,7 @@ export function TaskCard({ task, today, dragging, onDragStart, onMove }: {
           </span>
         ) : null}
         {task.reviewer_name && task.status !== "done" ? (
-          <span className={cn("text-[11px] font-medium", task.status === "review" ? "text-violet-600 dark:text-violet-300" : "text-muted-foreground")}>
+          <span className={cn("text-[11px] font-medium", task.status === "review" ? "text-[#2448c0] dark:text-[#8fb0ff]" : "text-muted-foreground")}>
             Review: {task.reviewer_name.split(" ")[0]}
           </span>
         ) : null}
@@ -114,7 +114,7 @@ export function TaskCard({ task, today, dragging, onDragStart, onMove }: {
           title={task.assignee_name ?? "Unassigned"}
           className={cn(
             "ml-auto inline-flex size-6 items-center justify-center rounded-full text-[10px] font-bold",
-            task.assignee_name ? "bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] text-white" : "border border-dashed border-border text-muted-foreground",
+            task.assignee_name ? "bg-[#2f56d8] text-white" : "border border-dashed border-border text-muted-foreground",
           )}
         >
           {initials || "?"}
@@ -221,7 +221,7 @@ export function TaskBoard({ tasks: initial, today }: { tasks: BoardTask[]; today
   return (
     <>
       {error ? <p className="mb-3 rounded-xl bg-red-500/10 px-4 py-2 text-sm text-red-700 dark:text-red-300">{error}</p> : null}
-      {notice ? <p className="mb-3 rounded-xl bg-violet-500/10 px-4 py-2 text-sm text-violet-800 dark:text-violet-200">{notice}</p> : null}
+      {notice ? <p className="mb-3 rounded-xl bg-[#2f56d8]/10 px-4 py-2 text-sm text-[#2448c0] dark:text-[#8fb0ff]">{notice}</p> : null}
       <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 xl:grid xl:grid-cols-4 xl:overflow-visible">
         {COLUMNS.map((column) => {
           const items = tasks.filter((task) => task.status === column.key);

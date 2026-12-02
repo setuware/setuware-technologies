@@ -120,7 +120,7 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
   return <form action={action} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <input type="hidden" name="user_id" value={userId} />
     <div className="grid gap-6">
-      <section className="rounded-2xl border border-[#2f56d8]/20 bg-[linear-gradient(135deg,rgb(47_86_216/0.08),rgb(34_211_238/0.06))] p-4 sm:p-5">
+      <section className="rounded-xl border border-[#2f56d8]/20 bg-[#2f56d8]/[0.05] p-4 sm:p-5">
         <h2 className="text-sm font-semibold text-foreground">Auto-fill from CTC</h2>
         <p className="mt-1 text-xs text-muted-foreground">Basic is 50% of gross, HRA is 40% of basic (50% in metros), and the rest is special allowance. TDS is an estimate under the new tax regime. Haryana has no professional tax.</p>
         <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -154,7 +154,7 @@ export function SalaryForm({ userId, initial }: { userId: number; initial: Salar
           <div className="flex justify-between gap-3 border-t border-border pt-2 font-semibold"><dt>Gross</dt><dd className="tabular-nums">{inr(preview.grossPaise)}</dd></div>
           {preview.deductions.map((line) => <div key={line.label} className="flex justify-between gap-3 text-red-700 dark:text-red-300"><dt>{line.label}</dt><dd className="tabular-nums">−{inr(line.paise)}</dd></div>)}
         </dl>
-        <div className="mt-4 rounded-xl bg-[linear-gradient(135deg,#2f56d8,#0a8ea6)] p-4 text-white">
+        <div className="mt-4 rounded-xl bg-[#2f56d8] p-4 text-white">
           <p className="text-xs opacity-80">Take-home pay</p>
           <p className="font-display text-2xl font-semibold tabular-nums">{inr(preview.netPaise)}</p>
           <p className="mt-1 text-xs opacity-80">{inr(preview.grossPaise * 12)} gross a year</p>
