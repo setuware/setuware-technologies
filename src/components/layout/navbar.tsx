@@ -9,7 +9,7 @@ import {
   useScroll,
 } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ChevronDown, Command, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Command, Menu, Phone, Sparkles, X } from "lucide-react";
 
 import { useScrollLock, useScrolled } from "@/lib/hooks";
 import { site } from "@/lib/site";
@@ -462,14 +462,17 @@ function AnnouncementBar({
       aria-hidden={spacer || undefined}
       inert={spacer || undefined}
       data-announcement
-      className={cn("relative bg-[#1d3fae] text-white print:hidden", spacer && "invisible")}
+      className={cn("announcement-bg relative text-white print:hidden", spacer && "invisible")}
     >
       <div className="mx-auto flex min-h-10 max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-2 pl-4 pr-11 text-[0.8125rem] leading-snug sm:px-12">
-        <p className="min-w-0 text-balance text-center font-medium text-white/95 [overflow-wrap:anywhere]">{text}</p>
+        <p className="min-w-0 text-balance text-center font-medium text-white [overflow-wrap:anywhere]">
+          <Sparkles className="mr-1.5 inline size-3.5 -translate-y-px text-[#9be7f5]" aria-hidden />
+          {text}
+        </p>
         {link ? (
           <a
             href={link}
-            className="inline-flex max-w-full items-center gap-1 rounded-2xl bg-white px-3 py-1 text-center text-xs font-semibold text-[#1d3fae] transition-colors [overflow-wrap:anywhere] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex max-w-full items-center gap-1 rounded-2xl bg-white px-3 py-1 text-center text-xs font-semibold text-[#16308f] shadow-[0_1px_2px_rgb(4_12_40/0.35)] transition-colors [overflow-wrap:anywhere] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {linkLabel || "Learn more"}
             <ArrowRight className="size-3.5 shrink-0" aria-hidden />

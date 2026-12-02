@@ -52,9 +52,9 @@ export function AnnouncementForm({ initial }: { initial: { enabled: boolean; tex
       className="flex flex-col gap-4"
     >
       <div className="overflow-hidden rounded-xl border border-border">
-        <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 bg-[#1d3fae] px-4 py-2 text-center text-[0.8125rem] font-medium text-white ${enabled ? "" : "opacity-40"}`}>
+        <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 announcement-bg px-4 py-2 text-center text-[0.8125rem] font-medium text-white ${enabled ? "" : "opacity-40"}`}>
           <span>{text || "Your announcement appears here"}</span>
-          {link.trim() ? <span className="rounded-2xl bg-white px-3 py-1 text-xs font-semibold text-[#1d3fae]">{linkLabel || "Learn more"} →</span> : null}
+          {link.trim() ? <span className="rounded-2xl bg-white px-3 py-1 text-xs font-semibold text-[#16308f]">{linkLabel || "Learn more"} →</span> : null}
         </div>
         <div className="bg-[#0b1020] px-4 py-3 text-xs text-white/50">Navbar · preview</div>
       </div>
