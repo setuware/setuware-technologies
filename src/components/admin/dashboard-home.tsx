@@ -351,7 +351,7 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
           ["Present", "bg-emerald-600"],
-          ["Half or short day", "bg-amber-500"],
+          ["Half or short day", "bg-amber-600 dark:bg-amber-400"],
           ["Leave", "bg-violet-500"],
           ["Holiday", "bg-slate-500"],
           ["Absent", "bg-red-500"],
