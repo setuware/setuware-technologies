@@ -418,13 +418,19 @@ function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string
   }, [key]);
   if (hidden) return null;
   return (
-    <div className="relative bg-[linear-gradient(100deg,#1d3fae,#1468ad_55%,#3b6cf6)] px-10 py-2 text-center text-[0.8rem] font-medium text-white">
-      <span>{text}</span>
-      {link ? (
-        <a href={link} className="ml-2 font-semibold underline decoration-white/50 underline-offset-4 hover:decoration-white">
-          {linkLabel || "Learn more"} →
-        </a>
-      ) : null}
+    <div className="relative bg-[#1d3fae] text-white">
+      <div className="mx-auto flex min-h-10 max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-2 pl-4 pr-11 text-[0.8125rem] leading-snug sm:px-12">
+        <p className="min-w-0 text-balance text-center font-medium text-white/95">{text}</p>
+        {link ? (
+          <a
+            href={link}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1d3fae] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {linkLabel || "Learn more"}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </a>
+        ) : null}
+      </div>
       <button
         type="button"
         aria-label="Dismiss announcement"
@@ -436,9 +442,9 @@ function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string
             // ignore
           }
         }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/70 hover:bg-white/15 hover:text-white"
+        className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
       >
-        ×
+        <X className="size-4" aria-hidden />
       </button>
     </div>
   );
