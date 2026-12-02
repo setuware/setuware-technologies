@@ -114,6 +114,42 @@
   --grid-line: rgb(255 255 255 / 0.05);
 }
 
+/*
+ * Portal backdrop: soft brand light from the top corners, with the ledger grid
+ * fading out down the page so it never competes with the panels.
+ */
+.core-backdrop {
+  --glow-blue: rgb(47 86 216 / 0.14);
+  --glow-teal: rgb(10 142 166 / 0.12);
+  --glow-low: rgb(47 86 216 / 0.07);
+  background-image:
+    radial-gradient(62rem 34rem at 10% -10%, var(--glow-blue), transparent 62%),
+    radial-gradient(50rem 30rem at 98% -6%, var(--glow-teal), transparent 60%),
+    radial-gradient(44rem 28rem at 72% 110%, var(--glow-low), transparent 62%);
+}
+
+.core-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --grid-line: rgb(16 24 40 / 0.07);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(130% 95% at 50% 0%, #000 30%, transparent 92%);
+}
+
+:is(.dark .core-backdrop, .core-backdrop-dark) {
+  --glow-blue: rgb(59 108 246 / 0.22);
+  --glow-teal: rgb(20 170 196 / 0.14);
+  --glow-low: rgb(59 108 246 / 0.1);
+}
+
+:is(.dark .core-backdrop, .core-backdrop-dark)::before {
+  --grid-line: rgb(255 255 255 / 0.055);
+}
+
 /* Dark mode lifts --color-setu for readable text; solid fills keep the deeper
    brand blue so white labels on them stay legible. */
 .dark :is(.bg-setu, .hover\:bg-setu:hover, .group:hover .group-hover\:bg-setu, .peer:checked ~ .peer-checked\:bg-setu) {

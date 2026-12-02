@@ -6,7 +6,7 @@ import { InstallButton } from "./install-button";
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <div className="dark relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#0b1020] px-4 py-16 text-foreground">
-      <div aria-hidden className="core-grid pointer-events-none absolute inset-0" />
+      <div aria-hidden className="core-backdrop core-backdrop-dark pointer-events-none absolute inset-0" />
       <div className="relative w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <LogoMark className="size-14" />
