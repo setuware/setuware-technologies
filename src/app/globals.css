@@ -82,7 +82,7 @@
   --surface: #ffffff;
   --surface-2: #eef2f7;
   --foreground: #101828;
-  --muted-foreground: #556072;
+  --muted-foreground: #4a5567;
   --border: #dbe2ec;
   font-variant-numeric: tabular-nums;
 }
@@ -112,6 +112,22 @@
 
 :is(.dark .core-grid, .dark.core-grid, .core-grid-dark) {
   --grid-line: rgb(255 255 255 / 0.05);
+}
+
+/* Portal backdrop: a plain surface with one soft brand light from the top. */
+.core-backdrop {
+  --glow: rgb(47 86 216 / 0.1);
+  background-image: radial-gradient(80rem 36rem at 50% -14%, var(--glow), transparent 68%);
+}
+
+:is(.dark .core-backdrop, .core-backdrop-dark) {
+  --glow: rgb(59 108 246 / 0.16);
+}
+
+@media print {
+  .core-backdrop {
+    display: none;
+  }
 }
 
 /* Dark mode lifts --color-setu for readable text; solid fills keep the deeper

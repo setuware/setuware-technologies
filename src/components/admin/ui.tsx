@@ -87,9 +87,8 @@ export function StatusBadge({ status }: { status: string }) {
 
 const AVATAR_TONES = [
   "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#9db4ff]",
-  "bg-[#0a8ea6]/14 text-[#0b6375] dark:text-[#5fd0ec]",
-  "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
-  "bg-slate-500/14 text-slate-700 dark:text-slate-300",
+  "bg-slate-500/14 text-slate-700 dark:text-slate-200",
+  "bg-[#0a8ea6]/12 text-[#0b6375] dark:text-[#7fd6ea]",
 ];
 
 /** Initials on a tint chosen from the name, so a person keeps one colour. */
@@ -131,10 +130,10 @@ export function timeAgo(iso: string, now = Date.now()): string {
 }
 
 const STAT_TONES = {
-  blue: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
-  teal: { tile: "bg-[#0a8ea6]/10", text: "text-[#0a8ea6] dark:text-[#5fd0ec]" },
-  violet: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
-  amber: { tile: "bg-[#f59e0b]/12", text: "text-[#b45309] dark:text-[#fcd34d]" },
+  blue: { tile: "bg-surface-2", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
+  teal: { tile: "bg-surface-2", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
+  violet: { tile: "bg-surface-2", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
+  amber: { tile: "bg-surface-2", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
 } as const;
 
 /** ▲/▼ percentage against the previous period. */

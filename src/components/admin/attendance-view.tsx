@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export const CODES: Record<Exclude<DayCode, "">, { label: string; style: string }> = {
   P: { label: "Present", style: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
-  IN: { label: "At work now", style: "bg-emerald-700 text-white" },
+  IN: { label: "At work now", style: "bg-emerald-500/25 text-emerald-900 dark:text-emerald-200" },
   HD: { label: "Half day", style: "bg-amber-500/15 text-amber-800 dark:text-amber-300" },
   S: { label: "Short day", style: "bg-amber-500/15 text-amber-800 dark:text-amber-300" },
   MC: { label: "Missed check-out", style: "bg-amber-500/20 text-amber-800 dark:text-amber-300" },

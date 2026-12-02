@@ -307,7 +307,7 @@ export function AdminShell({
 
   return (
     <div data-core className="relative isolate flex min-h-dvh bg-background">
-      <div aria-hidden className="core-grid pointer-events-none fixed inset-0 -z-10" />
+      <div aria-hidden className="core-backdrop pointer-events-none fixed inset-0 -z-10" />
       <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 lg:block print:hidden">{sidebar}</aside>
 
       {open ? (
