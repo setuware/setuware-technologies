@@ -85,7 +85,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <TrendChart
             labels={metrics.labels}
             series={[
-              { label: "Visits", values: metrics.visits.series, colour: "#7c3aed" },
+              { label: "Visits", values: metrics.visits.series, colour: "#0a8ea6" },
               { label: "Enquiries", values: metrics.enquiries.series, colour: "#2f56d8" },
               { label: "Applications", values: metrics.applications.series, colour: "#f59e0b" },
             ]}
@@ -109,7 +109,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 font-semibold text-foreground">Most-read articles</h2>
-          <Bars rows={posts} colour="#7c3aed" />
+          <Bars rows={posts} colour="#2f56d8" />
         </Card>
         <Card className="p-6">
           <h2 className="mb-4 font-semibold text-foreground">Most-visited pages</h2>
@@ -121,7 +121,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           {jobs.length ? (
             <>
               <h3 className="mb-3 mt-6 text-sm font-semibold text-foreground">Job page views</h3>
-              <Bars rows={jobs} colour="#f97316" />
+              <Bars rows={jobs} colour="#0a8ea6" />
             </>
           ) : null}
         </Card>

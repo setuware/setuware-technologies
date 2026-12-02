@@ -107,7 +107,7 @@ export function TrendChart({ labels, series, height = 200 }: { labels: string[];
   );
 }
 
-const FUNNEL_COLOURS = ["#7c3aed", "#2f56d8", "#06b6d4", "#0a8ea6", "#10b981"];
+const FUNNEL_COLOURS = ["#1b2a6b", "#2f56d8", "#5b7fe6", "#0a8ea6", "#10b981"];
 
 /** Visits draw full width; the enquiry steps are scaled to enquiries, so small numbers stay readable. */
 export function Funnel({ steps }: { steps: FunnelStep[] }) {

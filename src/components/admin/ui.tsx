@@ -57,15 +57,15 @@ const TONES: Record<string, string> = {
   processing: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
   draft: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   closed: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
-  new: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
-  scheduled: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
+  new: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
+  scheduled: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
   reviewing: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
   contacted: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
   shortlisted: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
   qualified: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
-  interview: "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
-  proposal: "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
-  offer: "bg-teal-500/12 text-teal-700 dark:text-teal-300",
+  interview: "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  proposal: "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  offer: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
   rejected: "bg-red-500/10 text-red-700 dark:text-red-400",
   lost: "bg-red-500/10 text-red-700 dark:text-red-400",
   spam: "bg-red-500/10 text-red-700 dark:text-red-400",
@@ -88,10 +88,8 @@ export function StatusBadge({ status }: { status: string }) {
 const AVATAR_TONES = [
   "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#9db4ff]",
   "bg-[#0a8ea6]/14 text-[#0a7388] dark:text-[#5fd0ec]",
-  "bg-violet-500/12 text-violet-700 dark:text-violet-300",
-  "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  "bg-rose-500/12 text-rose-700 dark:text-rose-300",
+  "bg-[#1b2a6b]/10 text-[#1b2a6b] dark:bg-white/10 dark:text-[#c5d3ff]",
+  "bg-slate-500/14 text-slate-700 dark:text-slate-300",
 ];
 
 /** Initials on a tint chosen from the name, so a person keeps one colour. */
@@ -135,7 +133,7 @@ export function timeAgo(iso: string, now = Date.now()): string {
 const STAT_TONES = {
   blue: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
   teal: { tile: "bg-[#0a8ea6]/10", text: "text-[#0a8ea6] dark:text-[#5fd0ec]" },
-  violet: { tile: "bg-[#7c3aed]/10", text: "text-[#7c3aed] dark:text-[#c4b5fd]" },
+  violet: { tile: "bg-[#2f56d8]/10", text: "text-[#2f56d8] dark:text-[#8fb0ff]" },
   amber: { tile: "bg-[#f59e0b]/12", text: "text-[#b45309] dark:text-[#fcd34d]" },
 } as const;
 

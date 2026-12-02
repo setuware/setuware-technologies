@@ -87,9 +87,9 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           </Card>
 
           {task.status === "review" ? (
-            <Card className="border-violet-500/40 p-6">
+            <Card className="border-[#2f56d8]/40 p-6">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="size-2 rounded-full bg-violet-500" aria-hidden /> Waiting for review
+                <span className="size-2 rounded-full bg-[#2f56d8]" aria-hidden /> Waiting for review
               </h2>
               {isReviewer ? (
                 <ReviewBox id={task.id} assignee={task.assignee_name} />

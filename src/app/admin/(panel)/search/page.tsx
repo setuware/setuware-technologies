@@ -10,9 +10,9 @@ import { Card, Empty, inputClass, PageHeader } from "@/components/admin/ui";
 export const instant = false;
 
 const TONE: Record<string, string> = {
-  Enquiry: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
-  Application: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
-  Post: "bg-teal-500/12 text-teal-700 dark:text-teal-300",
+  Enquiry: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
+  Application: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
+  Post: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
   Job: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
 };
 

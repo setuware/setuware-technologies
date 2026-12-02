@@ -111,8 +111,8 @@ export function HomeHero({
 const KPI_TONES = {
   blue: "text-[#2f56d8] dark:text-[#8fb0ff]",
   teal: "text-[#0a8ea6] dark:text-[#5fd0ec]",
-  violet: "text-[#7c3aed] dark:text-[#c4b5fd]",
-  amber: "text-[#f59e0b] dark:text-[#fcd34d]",
+  violet: "text-[#2f56d8] dark:text-[#8fb0ff]",
+  amber: "text-[#b45309] dark:text-[#fcd34d]",
 } as const;
 
 export function KpiTile({
@@ -171,7 +171,7 @@ export function SideCard({ title, href, link, icon, children }: { title: string;
   );
 }
 
-const LEAVE_TONES = ["text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#0a8ea6] dark:text-[#5fd0ec]", "text-[#7c3aed] dark:text-[#c4b5fd]", "text-[#f59e0b] dark:text-[#fcd34d]"];
+const LEAVE_TONES = ["text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#0a8ea6] dark:text-[#5fd0ec]", "text-[#2f56d8] dark:text-[#8fb0ff]", "text-[#b45309] dark:text-[#fcd34d]"];
 
 export function LeaveRings({ items }: { items: { type: string; quota: number; left: number }[] }) {
   if (!items.length) return <p className="text-sm text-muted-foreground">No leave allowance is set for this year.</p>;
@@ -307,17 +307,17 @@ export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueTod
 }
 
 const HEAT: Record<string, string> = {
-  P: "bg-emerald-500 text-white",
-  IN: "bg-emerald-400 text-white",
-  WFH: "bg-teal-500 text-white",
-  HD: "bg-emerald-300 text-emerald-950",
-  S: "bg-emerald-300 text-emerald-950",
+  P: "bg-emerald-600 text-white",
+  IN: "bg-emerald-700 text-white",
+  WFH: "bg-cyan-600 text-white",
+  HD: "bg-amber-400 text-amber-950",
+  S: "bg-amber-400 text-amber-950",
   L: "bg-violet-500 text-white",
   HL: "bg-violet-300 text-violet-950",
-  H: "bg-amber-400 text-amber-950",
+  H: "bg-slate-400 text-white dark:bg-slate-500",
   WO: "bg-foreground/[0.06] text-muted-foreground",
   A: "bg-red-500/15 text-red-700 dark:text-red-300",
-  MC: "bg-orange-400 text-white",
+  MC: "bg-amber-600 text-white",
   "": "bg-foreground/[0.03] text-muted-foreground/60",
 };
 

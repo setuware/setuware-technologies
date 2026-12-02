@@ -20,7 +20,7 @@ export const instant = false;
 const PRESENCE: Record<string, { label: string; dot: string }> = {
   in: { label: "Working now", dot: "bg-emerald-400" },
   break: { label: "On a break", dot: "bg-amber-400" },
-  done: { label: "Done for the day", dot: "bg-sky-400" },
+  done: { label: "Done for the day", dot: "bg-cyan-400" },
   leave: { label: "On leave", dot: "bg-violet-400" },
   off: { label: "Day off", dot: "bg-slate-400" },
   "not-in": { label: "Not in yet", dot: "bg-slate-400" },
@@ -36,12 +36,12 @@ const ACTIVITY: Record<ActivityKind, { Icon: typeof Clock3; tone: string }> = {
 
 const CODE_TONE: Record<string, string> = {
   P: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
-  WFH: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  WFH: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
   HD: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   S: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   L: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
   HL: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  H: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
+  H: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
   WO: "bg-slate-500/8 text-muted-foreground",
   A: "bg-red-500/12 text-red-700 dark:text-red-400",
   MC: "bg-red-500/12 text-red-700 dark:text-red-400",

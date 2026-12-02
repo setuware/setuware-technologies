@@ -39,8 +39,8 @@ export const instant = false;
 const PIPELINE_COLOURS: Record<string, string> = {
   new: "#2f56d8",
   contacted: "#f59e0b",
-  qualified: "#06b6d4",
-  proposal: "#7c3aed",
+  qualified: "#0a8ea6",
+  proposal: "#1b2a6b",
   won: "#10b981",
   lost: "#ef4444",
   spam: "#94a3b8",
@@ -236,7 +236,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-foreground">My workload</h2>
             {taskStats.toReview ? (
-              <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+              <Link href="/admin/tasks?who=review" className="rounded-full bg-[#2f56d8]/12 px-2 py-0.5 text-xs font-semibold text-[#2448c0] hover:underline dark:text-[#8fb0ff]">
                 {taskStats.toReview} to review
               </Link>
             ) : null}
@@ -259,13 +259,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#7c3aed]/10 text-[#7c3aed] dark:text-[#c4b5fd]">
+                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]">
                   <homeIcons.ClipboardList className="size-4" aria-hidden />
                 </span>
                 My tasks
                 <span className="font-normal text-muted-foreground">· {taskStats.open} open</span>
                 {taskStats.toReview ? (
-                  <Link href="/admin/tasks?who=review" className="rounded-full bg-violet-500/12 px-2 py-0.5 text-xs font-semibold text-violet-700 hover:underline dark:text-violet-300">
+                  <Link href="/admin/tasks?who=review" className="rounded-full bg-[#2f56d8]/12 px-2 py-0.5 text-xs font-semibold text-[#2448c0] hover:underline dark:text-[#8fb0ff]">
                     {taskStats.toReview} to review
                   </Link>
                 ) : null}
@@ -493,7 +493,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <TrendChart
               labels={metrics.labels}
               series={[
-                ...(showAnalytics ? [{ label: "Visits", values: metrics.visits.series, colour: "#7c3aed" }] : []),
+                ...(showAnalytics ? [{ label: "Visits", values: metrics.visits.series, colour: "#0a8ea6" }] : []),
                 ...(teamEnquiries ? [{ label: "Enquiries", values: metrics.enquiries.series, colour: "#2f56d8" }] : []),
                 ...(teamApplications ? [{ label: "Applications", values: metrics.applications.series, colour: "#f59e0b" }] : []),
               ]}

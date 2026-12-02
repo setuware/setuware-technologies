@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 export const CODES: Record<Exclude<DayCode, "">, { label: string; style: string }> = {
   P: { label: "Present", style: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
   IN: { label: "At work now", style: "bg-emerald-700 text-white" },
-  HD: { label: "Half day", style: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
-  S: { label: "Short day", style: "bg-orange-500/15 text-orange-700 dark:text-orange-300" },
+  HD: { label: "Half day", style: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+  S: { label: "Short day", style: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
   MC: { label: "Missed check-out", style: "bg-amber-500/20 text-amber-800 dark:text-amber-300" },
   L: { label: "Leave", style: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
   HL: { label: "Half-day leave", style: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
   WFH: { label: "Work from home", style: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" },
-  H: { label: "Holiday", style: "bg-pink-500/12 text-pink-700 dark:text-pink-300" },
+  H: { label: "Holiday", style: "bg-slate-500/15 text-slate-600 dark:text-slate-300" },
   WO: { label: "Weekly off", style: "bg-foreground/[0.05] text-muted-foreground" },
   A: { label: "Absent", style: "bg-red-500/15 text-red-700 dark:text-red-300" },
 };

@@ -8,7 +8,7 @@ import { formatWhen, timeAgo } from "./ui";
 const KINDS: Record<Note["kind"], { Icon: typeof Mail; tone: string; label: string }> = {
   note: { Icon: MessageSquare, tone: "bg-[#2f56d8]", label: "Note" },
   email: { Icon: Mail, tone: "bg-[#0a8ea6]", label: "Email" },
-  status: { Icon: ArrowRightLeft, tone: "bg-[#7c3aed]", label: "Status" },
+  status: { Icon: ArrowRightLeft, tone: "bg-[#2f56d8]", label: "Status" },
   assign: { Icon: UserRoundCheck, tone: "bg-[#d97706]", label: "Owner" },
   system: { Icon: Settings2, tone: "bg-slate-500", label: "Update" },
 };

@@ -90,7 +90,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                     </div>
                     {budget !== null ? (
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]">
-                        <span className={cn("block h-full rounded-full", budget >= 90 ? "bg-red-500" : "bg-violet-500")} style={{ width: `${budget}%` }} />
+                        <span className={cn("block h-full rounded-full", budget >= 90 ? "bg-red-500" : "bg-[#2f56d8]")} style={{ width: `${budget}%` }} />
                       </div>
                     ) : null}
                   </div>

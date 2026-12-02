@@ -46,7 +46,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
                     </span>
                   ) : null}
                   {item.interview_at ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#2f56d8]/10 px-2.5 py-1 text-[11px] font-semibold text-[#2448c0] dark:text-[#8fb0ff]">
                       <CalendarClock className="size-3" aria-hidden /> Interview {formatWhen(item.interview_at)}
                     </span>
                   ) : null}
