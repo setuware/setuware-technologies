@@ -416,18 +416,33 @@ function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string
       // Storage blocked: keep showing it.
     }
   }, [key]);
+  // The header is fixed, so the page is pushed down by the bar's real height.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const root = document.documentElement;
+    const sync = () => root.style.setProperty("--announcement-h", `${node.offsetHeight}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--announcement-h");
+    };
+  }, [hidden]);
   if (hidden) return null;
   return (
-    <div className="relative bg-[#1d3fae] text-white">
+    <div ref={ref} data-announcement-bar className="relative bg-[#1d3fae] text-white">
       <div className="mx-auto flex min-h-10 max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-2 pl-4 pr-11 text-[0.8125rem] leading-snug sm:px-12">
         <p className="min-w-0 text-balance text-center font-medium text-white/95">{text}</p>
         {link ? (
           <a
             href={link}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1d3fae] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex max-w-full items-center gap-1 rounded-2xl bg-white px-3 py-1 text-center text-xs font-semibold text-[#1d3fae] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {linkLabel || "Learn more"}
-            <ArrowRight className="size-3.5" aria-hidden />
+            <ArrowRight className="size-3.5 shrink-0" aria-hidden />
           </a>
         ) : null}
       </div>

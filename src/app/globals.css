@@ -545,3 +545,8 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
     print-color-adjust: exact;
   }
 }
+
+/* The announcement bar sits in the fixed header: reserve its height. */
+body:has([data-announcement-bar]) {
+  padding-top: var(--announcement-h, 40px);
+}
