@@ -87,6 +87,8 @@ export function Navbar({ links, announcement }: NavbarProps) {
   const hidden = useAutoHide(
     mobileOpen || openMenu !== null || focusWithin || Boolean(reduceMotion),
   );
+  const [announcementHidden, dismissAnnouncement] = useAnnouncementDismissed(announcement?.text);
+  const showAnnouncement = announcement && !announcementHidden;
   const megaOpen = links.some(
     (entry) => entry.kind === "menu" && entry.id === openMenu && entry.layout === "mega",
   );
@@ -125,6 +127,8 @@ export function Navbar({ links, announcement }: NavbarProps) {
         Skip to content
       </a>
 
+      {showAnnouncement ? <AnnouncementBar {...announcement} spacer /> : null}
+
       {/*
         Figma 24:2619 — a 72px white bar; the 40px content row sits 14px from
         the top. Every page opens below it (the home hero starts at y 72), so
@@ -153,7 +157,7 @@ export function Navbar({ links, announcement }: NavbarProps) {
           }
         }}
       >
-        {announcement ? <AnnouncementBar {...announcement} /> : null}
+        {showAnnouncement ? <AnnouncementBar {...announcement} onDismiss={dismissAnnouncement} /> : null}
         <nav
           className="container-figma flex h-16 items-center justify-between gap-4 md:h-18 lg:h-auto lg:justify-start lg:gap-0 lg:pb-[calc(var(--s)*18)] lg:pt-[calc(var(--s)*14)]"
           aria-label="Main"
@@ -405,9 +409,9 @@ export function Navbar({ links, announcement }: NavbarProps) {
   );
 }
 
-/** Thin brand bar above the navigation; dismissed per browser session. */
-function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string; linkLabel: string }) {
-  const key = `stw-announcement:${text}`;
+/** Whether this browser session dismissed the announcement, and how to dismiss it. */
+function useAnnouncementDismissed(text: string | undefined): [boolean, () => void] {
+  const key = `stw-announcement:${text ?? ""}`;
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     try {
@@ -416,30 +420,47 @@ function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string
       // Storage blocked: keep showing it.
     }
   }, [key]);
-  // The header is fixed, so the page is pushed down by the bar's real height.
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const root = document.documentElement;
-    const sync = () => root.style.setProperty("--announcement-h", `${node.offsetHeight}px`);
-    sync();
-    const observer = new ResizeObserver(sync);
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--announcement-h");
-    };
-  }, [hidden]);
-  if (hidden) return null;
+  const dismiss = () => {
+    setHidden(true);
+    try {
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // ignore
+    }
+  };
+  return [hidden, dismiss];
+}
+
+/**
+ * Thin brand bar above the navigation. `spacer` renders an invisible copy in
+ * the page flow, so content starts below the fixed header whatever the bar's
+ * height is, without measuring it in the browser.
+ */
+function AnnouncementBar({
+  text,
+  link,
+  linkLabel,
+  onDismiss,
+  spacer = false,
+}: {
+  text: string;
+  link: string;
+  linkLabel: string;
+  onDismiss?: () => void;
+  spacer?: boolean;
+}) {
   return (
-    <div ref={ref} data-announcement-bar className="relative bg-[#1d3fae] text-white">
+    <div
+      aria-hidden={spacer || undefined}
+      inert={spacer || undefined}
+      className={cn("relative bg-[#1d3fae] text-white print:hidden", spacer && "invisible")}
+    >
       <div className="mx-auto flex min-h-10 max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-2 pl-4 pr-11 text-[0.8125rem] leading-snug sm:px-12">
-        <p className="min-w-0 text-balance text-center font-medium text-white/95">{text}</p>
+        <p className="min-w-0 text-balance text-center font-medium text-white/95 [overflow-wrap:anywhere]">{text}</p>
         {link ? (
           <a
             href={link}
-            className="inline-flex max-w-full items-center gap-1 rounded-2xl bg-white px-3 py-1 text-center text-xs font-semibold text-[#1d3fae] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex max-w-full items-center gap-1 rounded-2xl bg-white px-3 py-1 text-center text-xs font-semibold text-[#1d3fae] transition-colors [overflow-wrap:anywhere] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {linkLabel || "Learn more"}
             <ArrowRight className="size-3.5 shrink-0" aria-hidden />
@@ -449,14 +470,7 @@ function AnnouncementBar({ text, link, linkLabel }: { text: string; link: string
       <button
         type="button"
         aria-label="Dismiss announcement"
-        onClick={() => {
-          setHidden(true);
-          try {
-            sessionStorage.setItem(key, "1");
-          } catch {
-            // ignore
-          }
-        }}
+        onClick={onDismiss}
         className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
       >
         <X className="size-4" aria-hidden />

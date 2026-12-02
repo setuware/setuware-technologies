@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 
 import { saveAnnouncementAction, saveSecuritySettingsAction, saveTemplateAction, type FormState } from "@/app/admin/actions";
 
@@ -36,16 +36,25 @@ export function TemplateForm({
 }
 
 export function AnnouncementForm({ initial }: { initial: { enabled: boolean; text: string; link: string; linkLabel: string } }) {
-  const [state, action] = useActionState<FormState, FormData>(saveAnnouncementAction, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(saveAnnouncementAction, {});
   const [text, setText] = useState(initial.text);
+  const [link, setLink] = useState(initial.link);
   const [linkLabel, setLinkLabel] = useState(initial.linkLabel);
   const [enabled, setEnabled] = useState(initial.enabled);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      // Submitted through a transition: a form action would reset the fields.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="flex flex-col gap-4"
+    >
       <div className="overflow-hidden rounded-xl border border-border">
         <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 bg-[#1d3fae] px-4 py-2 text-center text-[0.8125rem] font-medium text-white ${enabled ? "" : "opacity-40"}`}>
           <span>{text || "Your announcement appears here"}</span>
-          {linkLabel ? <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#1d3fae]">{linkLabel} →</span> : null}
+          {link.trim() ? <span className="rounded-2xl bg-white px-3 py-1 text-xs font-semibold text-[#1d3fae]">{linkLabel || "Learn more"} →</span> : null}
         </div>
         <div className="bg-[#0b1020] px-4 py-3 text-xs text-white/50">Navbar · preview</div>
       </div>
@@ -63,7 +72,7 @@ export function AnnouncementForm({ initial }: { initial: { enabled: boolean; tex
         className={inputClass}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <input name="link" defaultValue={initial.link} placeholder="Link, e.g. /contact or https://…" aria-label="Link" className={inputClass} />
+        <input name="link" value={link} onChange={(event) => setLink(event.target.value)} placeholder="Link, e.g. /contact or https://…" aria-label="Link" className={inputClass} />
         <input
           name="linkLabel"
           value={linkLabel}
@@ -75,7 +84,7 @@ export function AnnouncementForm({ initial }: { initial: { enabled: boolean; tex
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton className="self-start">Save</SubmitButton>
+      <SubmitButton pending={pending} className="self-start">Save</SubmitButton>
     </form>
   );
 }
