@@ -114,46 +114,20 @@
   --grid-line: rgb(255 255 255 / 0.05);
 }
 
-/*
- * Portal backdrop: soft brand light from the top corners, with the ledger grid
- * fading out down the page so it never competes with the panels.
- */
+/* Portal backdrop: a plain surface with one soft brand light from the top. */
 .core-backdrop {
-  --glow-blue: rgb(47 86 216 / 0.24);
-  --glow-teal: rgb(10 142 166 / 0.2);
-  --glow-low: rgb(47 86 216 / 0.14);
-  background-image:
-    radial-gradient(62rem 34rem at 10% -10%, var(--glow-blue), transparent 62%),
-    radial-gradient(50rem 30rem at 98% -6%, var(--glow-teal), transparent 60%),
-    radial-gradient(44rem 28rem at 72% 110%, var(--glow-low), transparent 62%);
+  --glow: rgb(47 86 216 / 0.1);
+  background-image: radial-gradient(80rem 36rem at 50% -14%, var(--glow), transparent 68%);
 }
 
-.core-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  --grid-line: rgb(29 63 174 / 0.07);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(130% 95% at 50% 0%, #000 30%, transparent 92%);
+:is(.dark .core-backdrop, .core-backdrop-dark) {
+  --glow: rgb(59 108 246 / 0.16);
 }
 
 @media print {
   .core-backdrop {
     display: none;
   }
-}
-
-:is(.dark .core-backdrop, .core-backdrop-dark) {
-  --glow-blue: rgb(59 108 246 / 0.22);
-  --glow-teal: rgb(20 170 196 / 0.14);
-  --glow-low: rgb(59 108 246 / 0.1);
-}
-
-:is(.dark .core-backdrop, .core-backdrop-dark)::before {
-  --grid-line: rgb(255 255 255 / 0.055);
 }
 
 /* Dark mode lifts --color-setu for readable text; solid fills keep the deeper

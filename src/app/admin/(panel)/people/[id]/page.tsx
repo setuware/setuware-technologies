@@ -110,7 +110,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
       <PageHeader title={self ? "My profile" : person.name} back={{ href: "/admin/people", label: "Team directory" }} />
 
       <Card className="overflow-hidden">
-        <div className="core-grid core-grid-dark relative h-28 bg-[#0b1020] sm:h-32">
+        <div className="relative h-28 bg-[#0b1020] sm:h-32">
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:gap-5 sm:px-7">
           <span className="relative z-10 -mt-10 inline-flex size-20 shrink-0 items-center justify-center rounded-2xl bg-surface p-1 shadow-lg sm:-mt-12 sm:size-24 [&>span]:size-full [&>span]:rounded-xl [&>span]:text-2xl">

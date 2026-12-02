@@ -110,9 +110,9 @@ export function HomeHero({
 
 const KPI_TONES = {
   blue: "text-[#2f56d8] dark:text-[#8fb0ff]",
-  teal: "text-[#0a8ea6] dark:text-[#5fd0ec]",
+  teal: "text-[#2f56d8] dark:text-[#8fb0ff]",
   violet: "text-[#2f56d8] dark:text-[#8fb0ff]",
-  amber: "text-[#b45309] dark:text-[#fcd34d]",
+  amber: "text-[#2f56d8] dark:text-[#8fb0ff]",
 } as const;
 
 export function KpiTile({
@@ -307,17 +307,17 @@ export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueTod
 }
 
 const HEAT: Record<string, string> = {
-  P: "bg-emerald-700 text-white",
-  IN: "bg-emerald-800 text-white",
-  WFH: "bg-cyan-700 text-white",
-  HD: "bg-amber-400 text-amber-950",
-  S: "bg-amber-400 text-amber-950",
-  L: "bg-violet-600 text-white",
-  HL: "bg-violet-300 text-violet-950",
-  H: "bg-slate-500 text-white",
-  WO: "bg-foreground/[0.06] text-muted-foreground",
-  A: "bg-red-500/15 text-red-700 dark:text-red-300",
-  MC: "bg-amber-700 text-white",
+  P: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  IN: "bg-emerald-500/25 text-emerald-900 dark:text-emerald-200",
+  WFH: "bg-cyan-500/15 text-cyan-900 dark:text-cyan-300",
+  HD: "bg-amber-500/18 text-amber-900 dark:text-amber-300",
+  S: "bg-amber-500/18 text-amber-900 dark:text-amber-300",
+  L: "bg-violet-500/15 text-violet-800 dark:text-violet-300",
+  HL: "bg-violet-500/10 text-violet-800 dark:text-violet-300",
+  H: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
+  WO: "bg-foreground/[0.05] text-muted-foreground",
+  A: "bg-red-500/15 text-red-800 dark:text-red-300",
+  MC: "bg-amber-500/25 text-amber-900 dark:text-amber-300",
   "": "bg-foreground/[0.03] text-muted-foreground/60",
 };
 
@@ -351,10 +351,10 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       </ul>
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
-          ["Present", "bg-emerald-700"],
-          ["Half or short day", "bg-amber-400"],
-          ["Leave", "bg-violet-600"],
-          ["Holiday", "bg-slate-500"],
+          ["Present", "bg-emerald-500/50"],
+          ["Half or short day", "bg-amber-500/55"],
+          ["Leave", "bg-violet-500/50"],
+          ["Holiday", "bg-slate-500/45"],
           ["Absent", "bg-red-500/40"],
         ].map(([label, tone]) => (
           <li key={label} className="flex items-center gap-1.5">
