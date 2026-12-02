@@ -351,9 +351,10 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       </ul>
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
-          ["Present", "bg-emerald-500"],
+          ["Present", "bg-emerald-600"],
+          ["Half or short day", "bg-amber-400"],
           ["Leave", "bg-violet-500"],
-          ["Holiday", "bg-amber-400"],
+          ["Holiday", "bg-slate-400 dark:bg-slate-500"],
           ["Absent", "bg-red-500/40"],
         ].map(([label, tone]) => (
           <li key={label} className="flex items-center gap-1.5">
