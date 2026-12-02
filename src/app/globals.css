@@ -545,3 +545,8 @@ html.has-custom-cursor [contenteditable]:not([contenteditable="false"]) * {
     print-color-adjust: exact;
   }
 }
+
+/* Set by an inline script when this session already dismissed the announcement. */
+html[data-announcement-dismissed] [data-announcement] {
+  display: none;
+}

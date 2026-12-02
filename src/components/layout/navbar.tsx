@@ -127,6 +127,14 @@ export function Navbar({ links, announcement }: NavbarProps) {
         Skip to content
       </a>
 
+      {announcement ? (
+        // Runs before first paint, so a dismissed bar never flashes on reload.
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem(${JSON.stringify(`stw-announcement:${announcement.text}`).replace(/</g, "\\u003c")}))document.documentElement.setAttribute("data-announcement-dismissed","")}catch(e){}`,
+          }}
+        />
+      ) : null}
       {showAnnouncement ? <AnnouncementBar {...announcement} spacer /> : null}
 
       {/*
@@ -453,6 +461,7 @@ function AnnouncementBar({
     <div
       aria-hidden={spacer || undefined}
       inert={spacer || undefined}
+      data-announcement
       className={cn("relative bg-[#1d3fae] text-white print:hidden", spacer && "invisible")}
     >
       <div className="mx-auto flex min-h-10 max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 py-2 pl-4 pr-11 text-[0.8125rem] leading-snug sm:px-12">
