@@ -146,7 +146,7 @@ export function AdminShell({
         <Link
           href={`/admin/tasks/${presence.timer.taskId}`}
           title={`Timer running: ${presence.timer.title}`}
-          className="hidden max-w-60 items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-700 hover:bg-cyan-500/15 sm:inline-flex dark:text-cyan-300"
+          className="hidden max-w-60 items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-800 hover:bg-cyan-500/15 sm:inline-flex dark:text-cyan-300"
         >
           <Timer className="size-3.5 shrink-0 animate-pulse" aria-hidden />
           <span className="truncate">{presence.timer.title}</span>
@@ -158,7 +158,7 @@ export function AdminShell({
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
           presence.state === "in" && "bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300",
-          presence.state === "break" && "bg-amber-500/12 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300",
+          presence.state === "break" && "bg-amber-500/12 text-amber-800 hover:bg-amber-500/20 dark:text-amber-300",
           presence.state === "out" && "bg-[#2f56d8] text-white hover:brightness-110",
           presence.state === "done" && "bg-foreground/[0.06] text-muted-foreground hover:text-foreground",
         )}
@@ -200,7 +200,7 @@ export function AdminShell({
         {unread ? <span className="absolute right-0 top-0 min-w-4 rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-4 text-white">{unread > 99 ? "99+" : unread}</span> : null}
       </Link>
       {presence.timer ? (
-        <Link href={`/admin/tasks/${presence.timer.taskId}`} aria-label={`Timer running: ${presence.timer.title}`} title={`Timer running: ${presence.timer.title}`} className="inline-flex size-9 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+        <Link href={`/admin/tasks/${presence.timer.taskId}`} aria-label={`Timer running: ${presence.timer.title}`} title={`Timer running: ${presence.timer.title}`} className="inline-flex size-9 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-800 dark:text-cyan-300">
           <Timer className="size-4 animate-pulse" aria-hidden />
         </Link>
       ) : null}
@@ -211,7 +211,7 @@ export function AdminShell({
         className={cn(
           "inline-flex size-9 items-center justify-center rounded-full",
           presence.state === "in" && "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-          presence.state === "break" && "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+          presence.state === "break" && "bg-amber-500/12 text-amber-800 dark:text-amber-300",
           presence.state === "out" && "bg-[#2f56d8] text-white",
           presence.state === "done" && "bg-foreground/[0.06] text-muted-foreground",
         )}

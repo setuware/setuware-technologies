@@ -29,22 +29,22 @@ const PRESENCE: Record<string, { label: string; dot: string }> = {
 const ACTIVITY: Record<ActivityKind, { Icon: typeof Clock3; tone: string }> = {
   update: { Icon: MessageSquareText, tone: "bg-[#2f56d8]/12 text-[#2f56d8] dark:text-[#8fb0ff]" },
   attendance: { Icon: Clock3, tone: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400" },
-  task: { Icon: CheckCircle2, tone: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300" },
-  time: { Icon: Timer, tone: "bg-amber-500/12 text-amber-700 dark:text-amber-300" },
+  task: { Icon: CheckCircle2, tone: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300" },
+  time: { Icon: Timer, tone: "bg-amber-500/12 text-amber-800 dark:text-amber-300" },
   leave: { Icon: Plane, tone: "bg-violet-500/12 text-violet-700 dark:text-violet-300" },
 };
 
 const CODE_TONE: Record<string, string> = {
   P: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
-  WFH: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
-  HD: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  S: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  WFH: "bg-cyan-500/15 text-cyan-800 dark:text-cyan-300",
+  HD: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  S: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   L: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
   HL: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
   H: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
   WO: "bg-slate-500/8 text-muted-foreground",
   A: "bg-red-500/12 text-red-700 dark:text-red-400",
-  MC: "bg-red-500/12 text-red-700 dark:text-red-400",
+  MC: "bg-amber-500/20 text-amber-800 dark:text-amber-300",
   IN: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
 };
 

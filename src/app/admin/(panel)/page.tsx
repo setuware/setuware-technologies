@@ -40,7 +40,7 @@ const PIPELINE_COLOURS: Record<string, string> = {
   new: "#2f56d8",
   contacted: "#f59e0b",
   qualified: "#0a8ea6",
-  proposal: "#1b2a6b",
+  proposal: "#5b7fe6",
   won: "#10b981",
   lost: "#ef4444",
   spam: "#94a3b8",
@@ -178,7 +178,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       />
 
       {denied ? (
-        <p className="mb-6 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mb-6 rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           Your role does not include that section. Ask the owner if you need access.
         </p>
       ) : null}
@@ -280,14 +280,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={task.id}>
                     <Link href={`/admin/tasks/${task.id}`} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-foreground/[0.03]">
                       <span
-                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${task.priority === "urgent" ? "bg-red-500/12 text-red-700 dark:text-red-300" : task.priority === "high" ? "bg-amber-500/12 text-amber-700 dark:text-amber-300" : task.priority === "low" ? "bg-slate-500/12 text-slate-600 dark:text-slate-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]"}`}
+                        className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${task.priority === "urgent" ? "bg-red-500/12 text-red-700 dark:text-red-300" : task.priority === "high" ? "bg-amber-500/12 text-amber-800 dark:text-amber-300" : task.priority === "low" ? "bg-slate-500/12 text-slate-600 dark:text-slate-300" : "bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#8fb0ff]"}`}
                       >
                         {task.priority}
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium text-foreground">{task.title}</span>
                       {task.due_date ? (
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${task.due_date < today ? "bg-red-500/10 text-red-600 dark:text-red-400" : task.due_date === today ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-foreground/[0.05] text-muted-foreground"}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${task.due_date < today ? "bg-red-500/10 text-red-600 dark:text-red-400" : task.due_date === today ? "bg-amber-500/10 text-amber-800 dark:text-amber-400" : "bg-foreground/[0.05] text-muted-foreground"}`}
                         >
                           <CalendarClock className="size-3" aria-hidden />
                           {task.due_date < today ? "Overdue" : task.due_date === today ? "Today" : formatDay(task.due_date)}
@@ -366,7 +366,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <li key={item.label} className="bg-surface">
                 <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-foreground/[0.03]">
                   <span
-                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums ${item.urgent ? "bg-red-500/12 text-red-700 dark:text-red-300" : "bg-amber-500/12 text-amber-700 dark:text-amber-300"}`}
+                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums ${item.urgent ? "bg-red-500/12 text-red-700 dark:text-red-300" : "bg-amber-500/12 text-amber-800 dark:text-amber-300"}`}
                   >
                     {item.n}
                   </span>
@@ -522,7 +522,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
                 {[
                   { label: "In", n: boardCount("in", "break"), tone: "text-emerald-600 dark:text-emerald-400" },
-                  { label: "Late", n: lateToday.length, tone: "text-amber-600 dark:text-amber-400" },
+                  { label: "Late", n: lateToday.length, tone: "text-amber-800 dark:text-amber-400" },
                   { label: "On leave", n: boardCount("leave"), tone: "text-violet-600 dark:text-violet-300" },
                   { label: "Not in", n: boardCount("not-in"), tone: "text-red-600 dark:text-red-400" },
                 ].map((item) => (
@@ -537,7 +537,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                   <li key={row.userId} className="flex items-center gap-3 py-2 text-sm">
                     <Avatar name={row.name} size="sm" />
                     <span className="min-w-0 flex-1 truncate text-foreground">{row.name}</span>
-                    {row.late ? <span className="rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Late</span> : null}
+                    {row.late ? <span className="rounded-full bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">Late</span> : null}
                     <span className="text-xs text-muted-foreground">
                       {BOARD_LABELS[row.state]}
                       {row.record ? ` · ${localTime(row.record.check_in_at)}` : row.leave ? ` · ${row.leave}` : ""}

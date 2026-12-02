@@ -18,8 +18,8 @@ export const instant = false;
 
 const STATE: Record<BoardRow["state"], { label: string; style: string }> = {
   in: { label: "Working", style: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
-  break: { label: "On break", style: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
-  done: { label: "Checked out", style: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300" },
+  break: { label: "On break", style: "bg-amber-500/15 text-amber-800 dark:text-amber-300" },
+  done: { label: "Checked out", style: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300" },
   leave: { label: "On leave", style: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
   off: { label: "Day off", style: "bg-foreground/[0.06] text-muted-foreground" },
   "not-in": { label: "Not in yet", style: "bg-red-500/10 text-red-700 dark:text-red-300" },
@@ -40,7 +40,7 @@ function Spot({ label, lat, lng, distance, accuracy, radius }: { label: string; 
       target="_blank"
       rel="noreferrer"
       title={accuracy ? `Accurate to about ${accuracy} m` : undefined}
-      className={cn("inline-flex items-center gap-1 hover:underline", far ? "font-semibold text-amber-700 dark:text-amber-400" : "text-[#2f56d8] dark:text-[#8fb0ff]")}
+      className={cn("inline-flex items-center gap-1 hover:underline", far ? "font-semibold text-amber-800 dark:text-amber-400" : "text-[#2f56d8] dark:text-[#8fb0ff]")}
     >
       <MapPin className="size-3" aria-hidden /> {label}: {where}
     </a>
@@ -184,7 +184,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
                   </td>
                   <td className="px-5 py-3 tabular-nums text-foreground">
                     {row.record ? localTime(row.record.check_in_at) : "—"}
-                    {row.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">late</span> : null}
+                    {row.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-400">late</span> : null}
                   </td>
                   <td className="px-5 py-3 tabular-nums text-muted-foreground">{row.record?.check_out_at ? localTime(row.record.check_out_at) : "—"}</td>
                   <td className="px-5 py-3 tabular-nums text-foreground">{row.record ? formatMinutes(row.minutes) : "—"}</td>
@@ -198,7 +198,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
           <span className="flex min-w-0 items-center gap-2.5 font-semibold text-foreground"><Avatar name={row.name} size="sm" /><span className="truncate">{row.name}</span></span>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div><dt className="text-muted-foreground">Status</dt><dd className="mt-0.5"><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", STATE[row.state].style)}>{row.state === "leave" && row.leave ? row.leave : STATE[row.state].label}</span></dd></div>
-            <div><dt className="text-muted-foreground">In</dt><dd className="mt-0.5 tabular-nums">{row.record ? localTime(row.record.check_in_at) : "—"}{row.late ? <span className="ml-1 text-amber-600">late</span> : null}</dd></div>
+            <div><dt className="text-muted-foreground">In</dt><dd className="mt-0.5 tabular-nums">{row.record ? localTime(row.record.check_in_at) : "—"}{row.late ? <span className="ml-1 text-amber-800 dark:text-amber-400">late</span> : null}</dd></div>
             <div><dt className="text-muted-foreground">Out</dt><dd className="mt-0.5 tabular-nums">{row.record?.check_out_at ? localTime(row.record.check_out_at) : "—"}</dd></div>
             <div><dt className="text-muted-foreground">Worked</dt><dd className="mt-0.5 tabular-nums">{row.record ? formatMinutes(row.minutes) : "—"}</dd></div>
             <div><dt className="text-muted-foreground">Where</dt><dd className="mt-0.5">{row.record ? <Where record={row.record} radius={settings.office?.radius ?? null} /> : "—"}</dd></div>
@@ -271,7 +271,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
                       <td className="whitespace-nowrap px-5 py-2.5 text-foreground">{formatDay(cell.day)}</td>
                       <td className="whitespace-nowrap px-5 py-2.5 tabular-nums">
                         {cell.record ? `${localTime(cell.record.check_in_at)} – ${cell.record.check_out_at ? localTime(cell.record.check_out_at) : "?"}` : cell.leave}
-                        {cell.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">late</span> : null}
+                        {cell.late ? <span className="ml-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-400">late</span> : null}
                       </td>
                       <td className="px-5 py-2.5 tabular-nums text-muted-foreground">{cell.record?.break_minutes ? `${cell.record.break_minutes}m` : "—"}</td>
                       <td className="px-5 py-2.5 tabular-nums text-foreground">{cell.minutes ? formatMinutes(cell.minutes) : "—"}</td>
@@ -288,7 +288,7 @@ export default async function TeamAttendancePage({ searchParams }: { searchParam
           <ul className="divide-y divide-border sm:hidden">{person.cells.filter((cell) => cell.record || cell.leave).map((cell) => <li key={cell.day} className="p-4">
             <h3 className="font-semibold text-foreground">{formatDay(cell.day)}</h3>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-              <div><dt className="text-muted-foreground">In – out</dt><dd className="mt-0.5 tabular-nums">{cell.record ? `${localTime(cell.record.check_in_at)} – ${cell.record.check_out_at ? localTime(cell.record.check_out_at) : "?"}` : cell.leave}{cell.late ? <span className="ml-1 text-amber-600">late</span> : null}</dd></div>
+              <div><dt className="text-muted-foreground">In – out</dt><dd className="mt-0.5 tabular-nums">{cell.record ? `${localTime(cell.record.check_in_at)} – ${cell.record.check_out_at ? localTime(cell.record.check_out_at) : "?"}` : cell.leave}{cell.late ? <span className="ml-1 text-amber-800 dark:text-amber-400">late</span> : null}</dd></div>
               <div><dt className="text-muted-foreground">Break</dt><dd className="mt-0.5 tabular-nums">{cell.record?.break_minutes ? `${cell.record.break_minutes}m` : "—"}</dd></div>
               <div><dt className="text-muted-foreground">Worked</dt><dd className="mt-0.5 tabular-nums">{cell.minutes ? formatMinutes(cell.minutes) : "—"}</dd></div>
               <div><dt className="text-muted-foreground">Where</dt><dd className="mt-0.5">{cell.record ? <Where record={cell.record} radius={settings.office?.radius ?? null} /> : "—"}</dd></div>

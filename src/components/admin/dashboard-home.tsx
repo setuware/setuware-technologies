@@ -307,17 +307,17 @@ export function TaskDonut({ overdue, dueToday, open }: { overdue: number; dueTod
 }
 
 const HEAT: Record<string, string> = {
-  P: "bg-emerald-600 text-white",
-  IN: "bg-emerald-700 text-white",
-  WFH: "bg-cyan-600 text-white",
+  P: "bg-emerald-700 text-white",
+  IN: "bg-emerald-800 text-white",
+  WFH: "bg-cyan-700 text-white",
   HD: "bg-amber-400 text-amber-950",
   S: "bg-amber-400 text-amber-950",
-  L: "bg-violet-500 text-white",
+  L: "bg-violet-600 text-white",
   HL: "bg-violet-300 text-violet-950",
-  H: "bg-slate-400 text-white dark:bg-slate-500",
+  H: "bg-slate-500 text-white",
   WO: "bg-foreground/[0.06] text-muted-foreground",
   A: "bg-red-500/15 text-red-700 dark:text-red-300",
-  MC: "bg-amber-600 text-white",
+  MC: "bg-amber-700 text-white",
   "": "bg-foreground/[0.03] text-muted-foreground/60",
 };
 
@@ -351,10 +351,10 @@ export function MonthHeatmap({ cells, today }: { cells: { day: string; code: str
       </ul>
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {[
-          ["Present", "bg-emerald-600"],
+          ["Present", "bg-emerald-700"],
           ["Half or short day", "bg-amber-400"],
-          ["Leave", "bg-violet-500"],
-          ["Holiday", "bg-slate-400 dark:bg-slate-500"],
+          ["Leave", "bg-violet-600"],
+          ["Holiday", "bg-slate-500"],
           ["Absent", "bg-red-500/40"],
         ].map(([label, tone]) => (
           <li key={label} className="flex items-center gap-1.5">

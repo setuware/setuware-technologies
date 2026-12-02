@@ -11,9 +11,9 @@ export const instant = false;
 
 const TONE: Record<string, string> = {
   Enquiry: "bg-[#2f56d8]/12 text-[#2448c0] dark:text-[#8fb0ff]",
-  Application: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
+  Application: "bg-cyan-500/12 text-cyan-800 dark:text-cyan-300",
   Post: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
-  Job: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+  Job: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
 };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {

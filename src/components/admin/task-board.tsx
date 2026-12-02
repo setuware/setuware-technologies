@@ -42,7 +42,7 @@ function DueBadge({ due, today }: { due: string; today: string }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 text-[11px] font-semibold",
-        overdue ? "text-red-600 dark:text-red-400" : due === today ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+        overdue ? "text-red-600 dark:text-red-400" : due === today ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground",
       )}
     >
       <CalendarClock className="size-3" aria-hidden />

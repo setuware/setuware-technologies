@@ -147,7 +147,7 @@ export function TimesheetGrid({
               {atWork.map((minutes, i) => (
                 <td
                   key={days[i]}
-                  className={cn("px-1 pb-3 text-center tabular-nums", minutes && dayTotals[i] > minutes + 15 && "font-semibold text-amber-600 dark:text-amber-400")}
+                  className={cn("px-1 pb-3 text-center tabular-nums", minutes && dayTotals[i] > minutes + 15 && "font-semibold text-amber-800 dark:text-amber-400")}
                   title={minutes && dayTotals[i] > minutes + 15 ? "More time logged than time at work" : undefined}
                 >
                   {fmt(minutes) || "·"}
