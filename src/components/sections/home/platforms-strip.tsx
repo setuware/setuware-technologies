@@ -2,29 +2,67 @@ import type { CSSProperties } from "react";
 import {
   siFigma,
   siFlutter,
+  siGoogleanalytics,
   siGooglecloud,
   siLaravel,
   siNextdotjs,
   siNodedotjs,
+  siPostgresql,
+  siRazorpay,
   siReact,
   siShopify,
+  siTailwindcss,
+  siWoocommerce,
   siWordpress,
   type SimpleIcon,
 } from "simple-icons";
 
+import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
-import { Marquee } from "@/components/ui/marquee";
+import { Eyebrow } from "./shared";
 
-const PLATFORMS: readonly { name: string; use: string; icon: SimpleIcon }[] = [
-  { name: "Next.js", use: "Web apps", icon: siNextdotjs },
-  { name: "React", use: "Interfaces", icon: siReact },
-  { name: "Shopify", use: "Commerce", icon: siShopify },
-  { name: "WordPress", use: "Websites & CMS", icon: siWordpress },
-  { name: "Flutter", use: "Mobile apps", icon: siFlutter },
-  { name: "Node.js", use: "APIs & backends", icon: siNodedotjs },
-  { name: "Laravel", use: "Web platforms", icon: siLaravel },
-  { name: "Google Cloud", use: "Hosting & cloud", icon: siGooglecloud },
-  { name: "Figma", use: "Product design", icon: siFigma },
+type Platform = { name: string; icon: SimpleIcon };
+
+const GROUPS: readonly { title: string; use: string; platforms: readonly Platform[] }[] = [
+  {
+    title: "Websites & web apps",
+    use: "Fast, search-friendly front ends",
+    platforms: [
+      { name: "Next.js", icon: siNextdotjs },
+      { name: "React", icon: siReact },
+      { name: "WordPress", icon: siWordpress },
+      { name: "Tailwind CSS", icon: siTailwindcss },
+    ],
+  },
+  {
+    title: "Online stores",
+    use: "Catalogue, checkout and payments",
+    platforms: [
+      { name: "Shopify", icon: siShopify },
+      { name: "WooCommerce", icon: siWoocommerce },
+      { name: "Razorpay", icon: siRazorpay },
+    ],
+  },
+  {
+    title: "Mobile & design",
+    use: "iOS and Android from one codebase",
+    platforms: [
+      { name: "Flutter", icon: siFlutter },
+      { name: "React Native", icon: siReact },
+      { name: "Figma", icon: siFigma },
+    ],
+  },
+  {
+    title: "Backend & cloud",
+    use: "APIs, data, hosting and tracking",
+    platforms: [
+      { name: "Node.js", icon: siNodedotjs },
+      { name: "Laravel", icon: siLaravel },
+      { name: "PostgreSQL", icon: siPostgresql },
+      { name: "Google Cloud", icon: siGooglecloud },
+      { name: "Google Analytics", icon: siGoogleanalytics },
+    ],
+  },
 ];
 
 /** Brand colours too dark for the dark theme (Next.js black) use the foreground there. */
@@ -33,76 +71,78 @@ function isDarkHex(hex: string): boolean {
   return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) < 60;
 }
 
-function PlatformChip({ name, use, icon }: (typeof PLATFORMS)[number]) {
-  const dark = isDarkHex(icon.hex);
+/** WooCommerce's mark is about 4:1, so it is cropped to the artwork and drawn wider. */
+const WIDE_VIEWBOX: Record<string, string> = { woocommerce: "0 9.08 24 5.84" };
+
+function PlatformPill({ name, icon }: Platform) {
+  const wide = WIDE_VIEWBOX[icon.slug];
   return (
-    <span
+    <li
       style={{ "--brand": `#${icon.hex}` } as CSSProperties}
-      className={cn(
-        "group/chip mx-1.5 flex h-[3.75rem] shrink-0 items-center gap-3 rounded-2xl border border-[#e3e8f5] bg-white/85 py-2 backdrop-blur-sm pr-5 pl-2 whitespace-nowrap md:mx-2",
-        "shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-16px_rgba(31,37,68,0.28)]",
-        "transition-[translate,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-        "hover:border-[color-mix(in_oklab,var(--brand)_35%,#e3e8f5)] hover:shadow-[0_2px_4px_rgba(15,23,42,0.05),0_18px_36px_-18px_rgba(31,37,68,0.35)] motion-safe:hover:-translate-y-0.5",
-        "dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none dark:hover:border-white/20",
-      )}
+      className="flex h-9 items-center gap-2 rounded-full border border-[#e6eaf4] bg-[#f8f9fd] pr-3.5 pl-2.5 text-[0.84rem] font-medium text-[#1f2544] dark:border-white/10 dark:bg-white/[0.05] dark:text-white/85"
     >
-      <span
+      <svg
+        viewBox={wide ?? "0 0 24 24"}
         aria-hidden
-        className={cn(
-          "flex size-10 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--brand)_10%,transparent)] text-[var(--brand)]",
-          dark && "text-[#1f2544] dark:bg-white/10 dark:text-white",
-        )}
+        focusable="false"
+        className={cn("shrink-0 text-[var(--brand)]", wide ? "h-2 w-8" : "size-4", isDarkHex(icon.hex) && "dark:text-white")}
       >
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden focusable="false">
-          <path d={icon.path} fill="currentColor" />
-        </svg>
-      </span>
-      <span className="flex flex-col leading-tight">
-        <span className="text-[0.95rem] font-semibold tracking-[-0.01em] text-[#1f2544] dark:text-white/90">{name}</span>
-        <span className="mt-0.5 text-xs text-[#5a6180] dark:text-white/55">{use}</span>
-      </span>
-    </span>
+        <path d={icon.path} fill="currentColor" />
+      </svg>
+      {name}
+    </li>
   );
 }
 
-/** "Platforms we build on" strip under the hero, in place of a client-logo row. */
+/** "Tech stack" section under the hero: the platforms we build on, grouped by what they are for. */
 export function PlatformsStrip() {
   return (
     <section
       aria-labelledby="platforms-heading"
-      className="relative overflow-hidden border-b border-[#e3e8f5] bg-[linear-gradient(180deg,#f3f6ff,#fbfcff_55%,#f2fbfd)] dark:border-white/10 dark:bg-none dark:bg-[#0b1020]"
+      className="relative overflow-hidden border-b border-[#e3e8f5] bg-white py-14 dark:border-white/10 dark:bg-[#0b1020] lg:py-20"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(47,86,216,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(47,86,216,0.09)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_70%_90%_at_50%_50%,#000_30%,transparent_80%)] dark:bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)]" />
-        <div className="absolute -left-24 top-1/2 h-64 w-[28rem] -translate-y-1/2 rounded-full bg-[#2f56d8]/[0.22] blur-3xl motion-safe:animate-float dark:bg-[#2f56d8]/30" />
-        <div className="absolute -right-20 top-1/2 h-56 w-[26rem] -translate-y-1/2 rounded-full bg-[#22d3ee]/[0.26] blur-3xl motion-safe:animate-float motion-safe:[animation-delay:-3.5s] dark:bg-[#0a8ea6]/25" />
-        <div className="absolute left-1/2 top-0 h-40 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c5cff]/[0.14] blur-3xl dark:bg-[#7c5cff]/20" />
-        <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(47,86,216,0.45),rgba(34,211,238,0.45),transparent)]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(124,92,255,0.3),rgba(47,86,216,0.3),transparent)]" />
-      </div>
-      <div className="container-figma relative flex flex-col gap-4 py-7 md:flex-row md:items-center md:gap-10 md:py-9">
-        <div className="shrink-0 md:w-60 lg:w-64">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_26rem_at_85%_0%,rgba(47,86,216,0.07),transparent_70%)] dark:bg-[radial-gradient(60rem_26rem_at_85%_0%,rgba(47,86,216,0.2),transparent_70%)]"
+      />
+      <div className="container-figma relative grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:items-center lg:gap-16">
+        <FadeUp>
+          <Eyebrow>Tech stack</Eyebrow>
           <h2
             id="platforms-heading"
-            className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#2f56d8] dark:text-[#8fb0ff]"
+            className="mt-3 text-[1.7rem] font-bold leading-[1.18] tracking-[-0.02em] text-[#0f1330] dark:text-white sm:text-[2rem] lg:text-[2.25rem]"
           >
-            <span aria-hidden className="relative flex size-2">
-              <span className="absolute inset-0 rounded-full bg-[#22d3ee] motion-safe:animate-ping motion-safe:[animation-duration:2.4s] opacity-60" />
-              <span className="relative size-2 rounded-full bg-[#22d3ee]" />
-            </span>
-            Platforms we build on
+            Built on technology <span className="text-[#2f56d8] dark:text-[#7c9bff]">you can rely on</span>
           </h2>
-          <p className="mt-1.5 text-sm text-[#5a6180] dark:text-white/60">
-            Proven technology for web, commerce, mobile and cloud.
+          <p className="mt-4 max-w-md text-[0.95rem] leading-[1.75] text-[#5a6180] dark:text-white/65">
+            Proven, well-supported platforms, chosen for speed, security and easy upkeep, so any
+            developer can maintain what we build.
           </p>
-        </div>
-        <div className="-mx-5 min-w-0 flex-1 md:mx-0 md:border-l md:border-[#e3e8f5] md:pl-4 md:dark:border-white/10">
-          <Marquee durationSeconds={40} className="py-1.5 motion-reduce:overflow-x-auto">
-            {PLATFORMS.map((platform) => (
-              <PlatformChip key={platform.name} {...platform} />
-            ))}
-          </Marquee>
-        </div>
+        </FadeUp>
+
+        <Stagger className="grid gap-4 sm:grid-cols-2">
+          {GROUPS.map((group, index) => (
+            <StaggerItem
+              key={group.title}
+              className="rounded-2xl border border-[#e3e8f5] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_30px_-22px_rgba(31,37,68,0.3)] dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none sm:p-6"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-[1.02rem] font-semibold tracking-[-0.01em] text-[#0f1330] dark:text-white">
+                  {group.title}
+                </h3>
+                <span aria-hidden className="text-xs font-semibold tabular-nums text-[#2f56d8]/70 dark:text-[#7c9bff]/80">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <p className="mt-1 text-[0.84rem] text-[#5a6180] dark:text-white/60">{group.use}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {group.platforms.map((platform) => (
+                  <PlatformPill key={platform.name} {...platform} />
+                ))}
+              </ul>
+            </StaggerItem>
+          ))}
+        </Stagger>
       </div>
     </section>
   );
