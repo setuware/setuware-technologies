@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createUser } from "@/lib/cms/auth";
 import { resetDb } from "@/lib/cms/db";
@@ -14,7 +14,10 @@ beforeEach(async () => {
   asha = (await createUser({ email: "asha@example.com", name: "Asha", role: "sales_exec", password: "AshaPass12345" })).id;
   ravi = (await createUser({ email: "ravi@example.com", name: "Ravi", role: "hr", password: "RaviPass12345" })).id;
 });
-afterEach(() => resetDb());
+afterEach(() => {
+  vi.useRealTimers();
+  resetDb();
+});
 
 describe("due filters", () => {
   beforeEach(() => {
@@ -69,6 +72,8 @@ describe("repeating tasks", () => {
   });
 
   it("creates the next copy once, with a fresh checklist", () => {
+    // The next due date is never before the real "today", so pin the clock.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${today}T06:00:00Z`) });
     const id = createTask({ title: "Weekly report", assigneeId: asha, dueDate: today, repeat: "weekly", priority: "high", estimateMinutes: 30 }, ravi);
     addTaskItem(id, "Collect numbers");
     toggleTaskItem(id, taskItems(id)[0].id);
