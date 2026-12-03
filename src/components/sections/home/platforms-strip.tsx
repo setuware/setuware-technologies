@@ -135,7 +135,7 @@ export function PlatformsStrip() {
                 </span>
               </div>
               <p className="mt-1 text-[0.84rem] text-[#5a6180] dark:text-white/60">{group.use}</p>
-              <ul className="mt-4 flex flex-wrap gap-2">
+              <ul role="list" className="mt-4 flex flex-wrap gap-2">
                 {group.platforms.map((platform) => (
                   <PlatformPill key={platform.name} {...platform} />
                 ))}
