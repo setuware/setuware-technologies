@@ -80,12 +80,16 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "relative overflow-hidden border-b border-border pb-12 pt-28 md:pt-36",
+        "relative overflow-hidden border-b border-border pb-14 pt-28 md:pb-16 md:pt-36",
         className,
       )}
     >
       <HeroBackdrop sources={heroBackdropSources()} poster={heroBackdropPoster()} />
-      <div className="pointer-events-none absolute inset-0 bg-mesh opacity-50" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-mesh opacity-60" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 bg-dots [mask-image:radial-gradient(ellipse_60%_70%_at_50%_0%,#000_30%,transparent_80%)]"
+        aria-hidden
+      />
 
       <div className="container-page relative">
         <FadeUp immediate>{above}</FadeUp>

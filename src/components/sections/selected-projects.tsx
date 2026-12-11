@@ -14,7 +14,7 @@ export function SelectedProjects() {
     <section
       id="work"
       aria-labelledby="projects-heading"
-      className="relative overflow-hidden bg-[#f5f7fc] py-20 md:py-24 dark:bg-[#080c1c]"
+      className="relative overflow-hidden border-y border-border bg-surface py-24 lg:py-32"
     >
       <div className="container-figma">
         <FadeUp className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -26,21 +26,21 @@ export function SelectedProjects() {
           </div>
           <Link
             href="/work"
-            className="group inline-flex items-center gap-2 self-start text-sm font-semibold text-[#2f56d8] hover:text-[#1e3a8a] md:self-auto dark:text-[#7c9bff]"
+            className="group inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-full border border-border bg-surface px-6 text-sm font-semibold text-foreground shadow-soft transition-[border-color,transform] hover:-translate-y-0.5 hover:border-foreground/25 md:self-auto"
           >
             View all projects
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </FadeUp>
 
-        <Stagger className="mt-12 grid gap-6 md:grid-cols-2">
+        <Stagger className="mt-14 grid gap-5 md:grid-cols-2">
           {projects.map((study, i) => {
             const photo = caseStudyPhoto(study.slug);
             return (
               <StaggerItem key={study.slug}>
-                <article className="group relative h-full overflow-hidden rounded-2xl border border-[#e3e8f5] bg-white shadow-[0_1px_2px_rgba(15,19,48,0.04),0_18px_40px_-28px_rgba(15,19,48,0.35)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(29,78,216,0.45)] dark:border-white/10 dark:bg-[#0d1226]">
+                <article className="group relative h-full overflow-hidden rounded-3xl border border-border bg-background p-2.5 shadow-soft transition-[transform,box-shadow,border-color] duration-500 hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-lift">
                   {photo ? (
-                    <ImageReveal delay={i * 0.08} className="relative aspect-[16/9] overflow-hidden bg-[#eef2fb] dark:bg-white/5">
+                    <ImageReveal delay={i * 0.08} className="relative aspect-[16/9] overflow-hidden rounded-[1.25rem] bg-surface-2">
                       <Image
                         src={photo.src}
                         alt={photo.alt}
@@ -48,33 +48,33 @@ export function SelectedProjects() {
                         sizes="(min-width: 768px) 40rem, 92vw"
                         className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
-                      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(11,15,42,0.55))] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[#2f56d8] backdrop-blur dark:bg-[#0d1226]/85 dark:text-[#9db4ff]">
+                      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(6,9,22,0.55))] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      <span className="absolute left-4 top-4 rounded-full border border-white/40 bg-white/85 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[#0a0e1a] backdrop-blur-md dark:border-white/10 dark:bg-[#0a0e1a]/80 dark:text-white">
                         {study.sector}
                       </span>
                     </ImageReveal>
                   ) : null}
-                  <div className="p-6">
-                    <p className="text-sm font-semibold text-[#5a6180] dark:text-white/60">
+                  <div className="px-4 pb-4 pt-5 sm:px-5">
+                    <p className="text-sm font-medium text-muted-foreground">
                       {study.client} · {study.year}
                     </p>
-                    <h3 className="mt-1.5 text-[1.2rem] font-bold leading-snug text-[#0f1330] dark:text-white">
+                    <h3 className="mt-1.5 text-[1.3rem] font-semibold leading-snug tracking-[-0.025em] text-foreground">
                       <Link href={`/work/${study.slug}`} className="after:absolute after:inset-0">
                         {study.title}
                       </Link>
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-[#5a6180] dark:text-white/65">
+                    <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">
                       {study.summary}
                     </p>
                     <div className="mt-5 flex items-center justify-between gap-4">
                       <ul className="flex flex-wrap gap-1.5">
                         {study.stack.slice(0, 3).map((tech) => (
-                          <li key={tech} className="rounded-md bg-[#f1f4fb] px-2 py-1 text-xs font-medium text-[#3b4366] dark:bg-white/5 dark:text-white/70">
+                          <li key={tech} className="rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground/70">
                             {tech}
                           </li>
                         ))}
                       </ul>
-                      <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-[#2f56d8] transition-[background-color,color,transform] duration-300 group-hover:rotate-45 group-hover:bg-[#2f56d8] group-hover:text-white dark:bg-white/10 dark:text-white">
+                      <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-[background-color,color,transform,border-color] duration-300 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-primary group-hover:text-primary-foreground">
                         <ArrowUpRight className="size-5" />
                       </span>
                     </div>

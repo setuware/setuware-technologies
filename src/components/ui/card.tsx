@@ -22,9 +22,9 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "relative rounded-card border border-border bg-surface shadow-ambient",
+        "relative rounded-card border border-border bg-surface shadow-soft",
         interactive &&
-          "group transition-[transform,border-color,box-shadow] duration-300 ease-out hover:border-primary/40 hover:shadow-glow motion-safe:hover:-translate-y-1",
+          "group transition-[transform,border-color,box-shadow] duration-300 ease-out hover:border-primary/35 hover:shadow-lift motion-safe:hover:-translate-y-1",
         className,
       )}
       {...props}

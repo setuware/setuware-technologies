@@ -88,22 +88,23 @@ function PlanCard({ plan }: { plan: Plan }) {
     <SpotlightCard
       as="article"
       tilt={0}
-      glow={plan.highlight ? "rgba(255,255,255,0.45)" : "rgba(47,86,216,0.16)"}
+      glow={plan.highlight ? "rgba(91,120,255,0.35)" : "rgba(47,86,216,0.12)"}
       className={cn(
-        "flex flex-col rounded-[20px] border border-[rgba(47,86,216,0.15)] px-6 pb-5 pt-7 text-black transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_24px_48px_-24px_rgba(47,86,216,0.45)] motion-safe:hover:-translate-y-1 dark:text-white",
-        "lg:rounded-[calc(var(--s)*20)] lg:px-[calc(var(--s)*40)] lg:pb-[calc(var(--s)*20)] lg:pt-[calc(var(--s)*32)]",
+        "flex flex-col rounded-3xl border px-6 pb-5 pt-7 text-foreground transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-lift motion-safe:hover:-translate-y-1",
+        "lg:px-[calc(var(--s)*40)] lg:pb-[calc(var(--s)*20)] lg:pt-[calc(var(--s)*32)]",
         plan.highlight
-          ? "bg-[linear-gradient(125deg,#d6def1_0%,#d4e7f4_48%,#d3dbf0_100%)] dark:bg-[linear-gradient(125deg,#1b2c4a_0%,#16384a_48%,#1a2744_100%)]"
-          : "bg-[rgba(235,239,248,0.54)] dark:bg-white/5",
+          ? // `dark` switches the tokens inside, so the featured plan is a dark card in either theme.
+            "dark border-transparent bg-[#0a0e1a] bg-[radial-gradient(30rem_18rem_at_100%_0%,rgba(91,120,255,0.38),transparent_60%)] text-white shadow-lift"
+          : "border-border bg-surface shadow-soft",
       )}
     >
       {plan.highlight ? <BorderSweep /> : null}
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[22px] font-extrabold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
+        <h3 className="text-[22px] font-semibold leading-[normal] tracking-[-0.03em] lg:text-[max(1.35rem,calc(var(--s)*24))]">
           {copy.name ?? plan.name}
         </h3>
         {plan.highlight ? (
-          <span className="rounded-full bg-[#2448c0] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-white">
             Recommended
           </span>
         ) : null}
@@ -115,7 +116,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       {quoted ? null : (
         <p className="mt-5 flex items-baseline gap-2 lg:mt-[calc(var(--s)*22)]">
           <span className="text-[13px] opacity-70 lg:text-[calc(var(--s)*14)]">Starting from</span>
-          <span className="text-[30px] font-extrabold leading-none tracking-[-0.03em] tabular-nums lg:text-[calc(var(--s)*34)]">
+          <span className="font-display text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums lg:text-[max(2rem,calc(var(--s)*38))]">
             {formatINR(plan.setupFrom ?? 0)}
           </span>
         </p>
@@ -126,8 +127,8 @@ function PlanCard({ plan }: { plan: Plan }) {
         className={cn(
           "mt-5 inline-flex h-10 w-full items-center justify-center rounded-[50px] border-[1.5px] border-setu text-[15px] font-semibold leading-[normal] transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu lg:mt-[calc(var(--s)*22)] lg:h-[calc(var(--s)*40)] lg:text-[calc(var(--s)*15)]",
           plan.highlight
-            ? "bg-setu text-white hover:border-setu-dark hover:bg-setu-dark"
-            : "text-black hover:bg-setu hover:text-white dark:text-white",
+            ? "border-white bg-white text-[#0a0e1a] hover:border-[#eef1ff] hover:bg-[#eef1ff]"
+            : "text-foreground hover:bg-setu hover:text-white",
         )}
       >
         {quoted ? "Talk to us" : "Get started"}
@@ -135,9 +136,9 @@ function PlanCard({ plan }: { plan: Plan }) {
 
       <InclusionsDisclosure
         items={features}
-        className="mt-4 border-t border-black/10 pt-1.5 dark:border-white/10"
-        buttonClassName="text-black dark:text-white"
-        itemClassName="text-black/80 dark:text-white/80"
+        className="mt-4 border-t border-border pt-1.5"
+        buttonClassName="text-foreground"
+        itemClassName="text-foreground/80"
       />
     </SpotlightCard>
   );
@@ -180,7 +181,7 @@ function QuotedPlanStrip({ plan }: { plan: Plan }) {
   const features = copy.features ?? plan.features;
 
   return (
-    <article className="flex flex-col gap-4 rounded-[20px] border border-[rgba(47,86,216,0.15)] bg-[rgba(235,239,248,0.54)] px-6 py-6 text-black md:flex-row md:items-start md:justify-between md:gap-10 lg:rounded-[calc(var(--s)*20)] lg:px-[calc(var(--s)*40)] lg:py-[calc(var(--s)*26)] dark:bg-white/5 dark:text-white">
+    <article className="flex flex-col gap-4 rounded-3xl border border-border bg-surface px-6 py-6 text-foreground shadow-soft md:flex-row md:items-start md:justify-between md:gap-10 lg:px-[calc(var(--s)*40)] lg:py-[calc(var(--s)*26)]">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 className="text-[22px] font-extrabold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
@@ -193,8 +194,8 @@ function QuotedPlanStrip({ plan }: { plan: Plan }) {
         <InclusionsDisclosure
           items={features}
           className="max-w-xl"
-          buttonClassName="text-black dark:text-white"
-          itemClassName="text-black/80 dark:text-white/80"
+          buttonClassName="text-foreground"
+          itemClassName="text-foreground/80"
         />
       </div>
 
@@ -204,7 +205,7 @@ function QuotedPlanStrip({ plan }: { plan: Plan }) {
         </p>
         <Link
           href="/book"
-          className="inline-flex h-10 w-full items-center justify-center rounded-[50px] border-[1.5px] border-setu px-8 text-[15px] font-semibold leading-[normal] text-black transition-[background-color,border-color,color] duration-200 hover:bg-setu hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu md:w-auto lg:h-[calc(var(--s)*40)] lg:px-[calc(var(--s)*34)] lg:text-[calc(var(--s)*15)] dark:text-white"
+          className="inline-flex h-10 w-full items-center justify-center rounded-[50px] border-[1.5px] border-setu px-8 text-[15px] font-semibold leading-[normal] text-foreground transition-[background-color,border-color,color] duration-200 hover:bg-setu hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu md:w-auto lg:h-[calc(var(--s)*40)] lg:px-[calc(var(--s)*34)] lg:text-[calc(var(--s)*15)]"
         >
           Talk to us
         </Link>
@@ -218,19 +219,19 @@ export function FlexiblePlans() {
     <section
       id="pricing"
       aria-labelledby="flexible-plans-title"
-      className="border-t border-border bg-[linear-gradient(180deg,#f6f9fc,var(--background)_85%)] pt-20 md:pt-28 lg:pt-[calc(var(--s)*139)] dark:bg-[linear-gradient(180deg,var(--background-subtle),var(--background)_85%)]"
+      className="bg-background pt-24 md:pt-28 lg:pt-32"
     >
       <div className="container-figma">
         <div className="mx-auto flex max-w-[807px] flex-col items-center gap-3.5 text-center lg:max-w-[calc(var(--s)*807)] lg:gap-[calc(var(--s)*14)]">
           <TextReveal
             as="h2"
             id="flexible-plans-title"
-            className="text-[40px] font-bold leading-[1.2] tracking-[-0.02em] text-black sm:text-[48px] lg:text-[calc(var(--s)*56)] lg:leading-[calc(var(--s)*72)] dark:text-white"
+            className="text-[40px] font-semibold leading-[1.1] tracking-[-0.04em] text-foreground sm:text-[48px] lg:text-[max(3rem,calc(var(--s)*60))]"
           >
             Flexible plans
           </TextReveal>
           <FadeUp delay={0.25} y={18}>
-            <p className="text-[15px] font-normal leading-[29px] tracking-[0.02em] text-black opacity-70 lg:text-[calc(var(--s)*15)] lg:leading-[calc(var(--s)*29)] dark:text-white">
+            <p className="text-[1.05rem] leading-relaxed text-muted-foreground">
               Three fixed prices, quoted in writing before we start. All
               prices exclude GST.
             </p>

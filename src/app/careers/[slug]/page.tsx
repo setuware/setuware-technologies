@@ -113,7 +113,7 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="#apply"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
               >
                 Apply for this role
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -178,7 +178,7 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
                 <ol className="mt-6 grid gap-5 sm:grid-cols-4">
                   {HIRING_STEPS.map((step, index) => (
                     <li key={step.title} className="relative">
-                      <span className="inline-flex size-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-sm font-bold text-white">
+                      <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
                         {index + 1}
                       </span>
                       <p className="mt-3 font-semibold text-[#0f1330] dark:text-white">{step.title}</p>
@@ -299,7 +299,7 @@ function RoleList({
               <span
                 className={
                   marker === "number"
-                    ? "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-xs font-bold text-white"
+                    ? "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white"
                     : "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#9db4ff]"
                 }
                 aria-hidden

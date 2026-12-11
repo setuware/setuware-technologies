@@ -1,43 +1,52 @@
 import Image from "next/image";
 
-import { FadeUp, LineGrow, PopIn, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { processSteps } from "@/lib/content";
-import { Eyebrow, SectionTitle } from "./shared";
+import { Accent, Eyebrow, SectionTitle } from "./shared";
 import { PROCESS_PHOTOS } from "./copy";
 
-/** Six-step delivery process with circular photography, reference-style. */
+/** Six-step delivery process as a grid of numbered cards with photography. */
 export function ProcessSteps() {
   return (
-    <section id="process" className="relative overflow-hidden bg-white py-20 dark:bg-surface lg:py-28">
+    <section id="process" className="relative overflow-hidden bg-background py-24 lg:py-32">
       <div className="container-figma">
-        <FadeUp className="mx-auto max-w-[44rem] text-center">
+        <FadeUp className="mx-auto max-w-[46rem] text-center">
           <Eyebrow className="justify-center">A refined process</Eyebrow>
           <SectionTitle>
-            How we take your project from idea to <span className="text-[#2f56d8] dark:text-[#7c9bff]">launch</span>
+            How we take your project from idea to <Accent>launch</Accent>
           </SectionTitle>
-          <p className="mt-4 text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+          <p className="mx-auto mt-5 max-w-[38rem] text-[1.05rem] leading-relaxed text-muted-foreground">
             A clear, six-step delivery process with a defined output at every stage, so you always
             know what is happening and what comes next.
           </p>
         </FadeUp>
 
-        <Stagger className="relative mt-16 grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 lg:grid-cols-6">
-          <LineGrow delay={0.3} className="absolute left-[8%] right-[8%] top-[4.5rem] hidden border-t-2 border-dashed border-[#c9d4f5] lg:block dark:border-white/15" />
+        <Stagger as="ol" className="relative mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {processSteps.map((step, i) => (
-            <StaggerItem key={step.step} className="relative text-center">
-              <div className="relative mx-auto size-28 sm:size-36">
-                <div className="relative size-full overflow-hidden rounded-full border-[6px] border-white shadow-[0_20px_40px_-20px_rgba(15,19,48,0.55)] ring-2 ring-[#2f56d8]/25 dark:border-surface">
-                  <Image src={PROCESS_PHOTOS[i % PROCESS_PHOTOS.length]} alt="" fill sizes="9rem" className="object-cover" />
-                </div>
-                <PopIn delay={0.4 + i * 0.12} className="absolute -right-1 top-2">
-                <span aria-hidden className="inline-flex size-9 items-center sm:size-11 justify-center rounded-full bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-sm font-bold text-white shadow-[0_10px_20px_-8px_rgba(29,78,216,0.9)]">
+            <StaggerItem as="li" key={step.step} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface p-3 shadow-soft transition-[transform,box-shadow,border-color] duration-300 hover:border-primary/30 hover:shadow-lift motion-safe:hover:-translate-y-1">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-[1.1rem]">
+                <Image
+                  src={PROCESS_PHOTOS[i % PROCESS_PHOTOS.length]}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 26rem, (min-width: 640px) 46vw, 92vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+                <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(6,9,22,0.55),transparent_55%)]" />
+                <span aria-hidden className="absolute bottom-3 left-3 inline-flex size-10 items-center justify-center rounded-full bg-white/90 font-display text-sm font-semibold text-[#0a0e1a] backdrop-blur-md">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                </PopIn>
+                <span className="absolute bottom-3 right-3 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                  {step.duration}
+                </span>
               </div>
-              <h3 className="mt-6 text-[1.1rem] font-bold text-[#0f1330] dark:text-white"><span className="sr-only">Step {i + 1}: </span>{step.title}</h3>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#2f56d8] dark:text-[#7c9bff]">{step.duration}</p>
-              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-[#5a6180] dark:text-white/65">{step.description}</p>
+              <div className="px-4 pb-4 pt-5">
+                <h3 className="text-[1.15rem] font-semibold tracking-[-0.02em] text-foreground">
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+              </div>
             </StaggerItem>
           ))}
         </Stagger>

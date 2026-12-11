@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Manrope, Sora } from "next/font/google";
+import { Geist, Manrope, Sora } from "next/font/google";
 
 import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -25,7 +25,7 @@ const NOSCRIPT_CSS =
  * `display: swap` plus a preconnect-free self-hosted subset: text is readable
  * on the first paint instead of waiting on a font download.
  */
-/** Manrope is the only typeface in the Figma design (weights 400–800). */
+/** Body copy: Manrope (weights 400–800). */
 const inter = Manrope({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -42,11 +42,12 @@ const brand = Sora({
   weight: ["600", "700"],
 });
 
-const display = Manrope({
+/** Headings: Geist's tighter, more technical forms set against Manrope body copy. */
+const display = Geist({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
+  preload: true,
   weight: ["500", "600", "700", "800"],
 });
 
@@ -104,8 +105,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0b1020" },
-    { media: "(prefers-color-scheme: dark)", color: "#070910" },
+    { media: "(prefers-color-scheme: light)", color: "#0a0e1a" },
+    { media: "(prefers-color-scheme: dark)", color: "#06070c" },
   ],
 };
 

@@ -52,7 +52,7 @@ export function RoleBoard({
                 className={cn(
                   "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.86rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f56d8]",
                   active
-                    ? "border-transparent bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] text-white shadow-[0_10px_24px_-12px_rgba(29,78,216,0.9)]"
+                    ? "border-transparent bg-brand text-white shadow-[0_10px_24px_-12px_rgba(29,78,216,0.9)]"
                     : "border-[#dfe5f5] bg-white text-[#3b4262] hover:border-[#2f56d8]/40 hover:text-[#2f56d8] dark:border-white/10 dark:bg-surface dark:text-white/75",
                 )}
               >
