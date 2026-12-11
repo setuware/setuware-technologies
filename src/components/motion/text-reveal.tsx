@@ -43,6 +43,40 @@ export function TextReveal({
   const lines = children.split("\n");
   let index = 0;
 
+  if (immediate) {
+    // Above the fold: each word rises with a CSS animation, which starts on
+    // the first paint rather than after the JavaScript has hydrated.
+    const Tag = as as React.ElementType;
+    return (
+      <Tag id={id} className={className} aria-label={children.replace(/\n/g, " ")}>
+        {lines.map((line, li) => (
+          <React.Fragment key={li}>
+            {line.split(" ").filter(Boolean).map((word, wi) => {
+              const i = index++;
+              return (
+                <span
+                  key={`${li}-${wi}`}
+                  aria-hidden
+                  className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top"
+                >
+                  <span
+                    data-reveal=""
+                    className="word-rise inline-block"
+                    style={{ "--enter-delay": `${delay + i * stagger}s` } as React.CSSProperties}
+                  >
+                    {word}
+                  </span>
+                  {" "}
+                </span>
+              );
+            })}
+            {li < lines.length - 1 && <br />}
+          </React.Fragment>
+        ))}
+      </Tag>
+    );
+  }
+
   const Component = motion[as] as React.ElementType;
 
   return (

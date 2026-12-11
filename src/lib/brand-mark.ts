@@ -1,9 +1,8 @@
 /**
  * The SW brand mark — the V3 ribbon (Nov 2026), drawn on a 100 x 100 grid.
  * The flat vector form of the mark, for contexts that need an SVG. The
- * favicon and app icons use the glossy ribbon raster instead
- * (`public/images/favicon-v4-512.png`, src/app/icon.png, src/app/favicon.ico): the flat SW read as a cheap
- * redraw at icon sizes.
+ * favicon, app icons and chat assistant use the newer stroke monogram in
+ * src/lib/brand-icon.ts instead.
  *
  * The old ringed monogram (ring + circuit nodes around the SW) is gone: it
  * read as the "old logo" even after the V3 gradient landed, because the

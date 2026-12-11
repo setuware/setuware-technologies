@@ -20,14 +20,15 @@ import { cn } from "@/lib/utils";
 import { ServiceIcon } from "@/components/ui/service-icon";
 import { IndustryIcon } from "@/components/ui/industry-icon";
 import { EASE_OUT } from "@/components/motion/ease";
-import {
-  menuItems,
-  type NavEntry,
-  type NavIcon,
-  type NavItem,
-  type NavMenu,
-  type PageIconName,
-} from "@/components/layout/nav-menu-data";
+// Types only: nav-menu-data imports the full services and industries copy,
+// and a value import here would ship all of it to every visitor's browser.
+// The menus arrive as props from the root layout instead.
+import type { NavEntry, NavIcon, NavItem, NavMenu, PageIconName } from "@/components/layout/nav-menu-data";
+
+/** Every item a menu lists, flattened (same as `menuItems` in nav-menu-data). */
+function menuItems(menu: NavMenu): NavItem[] {
+  return menu.columns.flatMap((column) => column.groups.flatMap((group) => group.items));
+}
 
 /**
  * Desktop menus for the header bar.

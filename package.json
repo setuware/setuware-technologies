@@ -20,6 +20,7 @@
     "media:fetch": "node scripts/fetch-media.mjs",
     "media:mockups": "node scripts/render-mockups.mjs",
     "media:render": "node scripts/render-backdrops.mjs",
+    "icons:render": "node --no-warnings scripts/render-icons.mjs",
     "mail:test": "node scripts/mail-test.mjs",
     "slack:test": "node scripts/slack.mjs test",
     "slack:setup": "node scripts/slack.mjs setup",

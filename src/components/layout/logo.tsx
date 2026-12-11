@@ -67,16 +67,27 @@ export function Logo({
  * because the shape never changed — the ribbon is unmistakably the new mark
  * on both light and dark backgrounds. The V3 gradient colours in
  * `MARK_COLORS` remain the brand palette; the favicon and app icons use
- * the glossy ribbon raster (`public/images/favicon-v3-glossy-512.png`).
+ * the stroke monogram in src/lib/brand-icon.ts.
  * Decorative — the link carries the name.
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({
+  className,
+  sizes = "96px",
+}: {
+  className?: string;
+  /**
+   * Rendered width, so the browser fetches a small file instead of the
+   * 1412 px original (the header mark is under 90 px wide).
+   */
+  sizes?: string;
+}) {
   return (
     <Image
       src="/images/logo-v3-transparent.png"
       alt=""
       width={1412}
       height={816}
+      sizes={sizes}
       className={cn("w-auto shrink-0", className)}
       priority
     />
