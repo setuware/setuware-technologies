@@ -33,9 +33,9 @@ export function Section({
         decorated && "isolate overflow-hidden",
         surface === "subtle" && "bg-background-subtle",
         (surface === "tint" || surface === "dots") &&
-          "bg-[linear-gradient(180deg,#f6f9fc_0%,#ffffff_100%)] dark:bg-[linear-gradient(180deg,#0b0e18_0%,#070910_100%)]",
+          "bg-[linear-gradient(180deg,var(--background-subtle)_0%,var(--surface)_100%)] dark:bg-[linear-gradient(180deg,var(--background-subtle)_0%,var(--background)_100%)]",
         surface === "grid" && "bg-background",
-        surface === "ink" && "dark bg-[#05070d] text-foreground",
+        surface === "ink" && "dark bg-[#05060b] text-foreground",
         className,
       )}
       {...props}
@@ -107,7 +107,13 @@ export function SectionHeading({
       )}
     >
       {eyebrow ? (
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <span
+          className={cn(
+            "inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1 text-[0.75rem] font-semibold tracking-[0.02em] text-foreground/80 backdrop-blur-sm",
+            align === "center" && "self-center",
+          )}
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-[linear-gradient(135deg,#5b78ff,#0ea5c6)]" />
           {eyebrow}
         </span>
       ) : null}
@@ -115,8 +121,8 @@ export function SectionHeading({
         className={cn(
           "font-semibold text-foreground",
           Tag === "h1"
-            ? "text-4xl leading-[1.08] sm:text-5xl lg:text-6xl"
-            : "text-3xl leading-[1.15] sm:text-4xl",
+            ? "text-[2.5rem] leading-[1.04] tracking-[-0.045em] sm:text-[3.25rem] lg:text-[4rem]"
+            : "text-[2rem] leading-[1.1] sm:text-[2.6rem]",
         )}
       >
         {title}

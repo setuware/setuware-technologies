@@ -149,10 +149,10 @@ export function Navbar({ links, announcement }: NavbarProps) {
           // tokens to the header so links, menus and the drawer follow.
           "dark fixed inset-x-0 top-0 z-50 text-foreground transition-[background-color,border-color,box-shadow] duration-300",
           scrolled
-            ? "border-b border-white/10 bg-[#0b1020]/90 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-            : "border-b border-white/10 bg-[#0b1020]",
+            ? "border-b border-white/[0.08] bg-[#060916]/85 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl backdrop-saturate-150"
+            : "border-b border-white/[0.08] bg-[#060916]",
           // Brand hairline along the top edge, in the logo's blue-to-teal.
-          "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-[linear-gradient(90deg,#1d3fae,#1468ad_50%,#3b6cf6)]",
+          "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-[linear-gradient(90deg,transparent,#5b78ff_30%,#0ea5c6_70%,transparent)]",
         )}
         initial={false}
         animate={{ y: hidden ? "-100%" : "0%" }}
@@ -215,7 +215,7 @@ export function Navbar({ links, announcement }: NavbarProps) {
                 href="/contact"
                 size="sm"
                 variant="ghost"
-                className="hidden rounded-full bg-[linear-gradient(100deg,#2f56d8,#1477c0_55%,#3b6cf6)] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(47,86,216,0.9)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_10px_24px_-10px_rgba(29,63,174,0.9)] sm:inline-flex lg:h-[calc(var(--s)*40)] lg:w-[calc(var(--s)*202)] lg:justify-start lg:gap-[calc(var(--s)*10)] lg:pl-[calc(var(--s)*39)] lg:pr-0 lg:text-[calc(var(--s)*15)] lg:leading-[normal]"
+                className="hidden rounded-full bg-white font-semibold text-[#0a0e1a] shadow-[0_8px_24px_-12px_rgba(91,120,255,0.8)] transition-[background-color,box-shadow] hover:bg-[#eef1ff] hover:text-[#0a0e1a] sm:inline-flex lg:h-[calc(var(--s)*40)] lg:w-[calc(var(--s)*202)] lg:justify-start lg:gap-[calc(var(--s)*10)] lg:pl-[calc(var(--s)*39)] lg:pr-0 lg:text-[calc(var(--s)*15)] lg:leading-[normal]"
               >
                 Start A Project
                 <ArrowRight

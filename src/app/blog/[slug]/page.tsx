@@ -91,7 +91,7 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
               <div className="mt-7 flex items-center gap-3 border-t border-border pt-6">
                 <span
                   aria-hidden
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2f56d8,#3b82f6)] text-xs font-semibold text-white"
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white"
                 >
                   {post.author.initials}
                 </span>
@@ -131,7 +131,7 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2f56d8,#3b82f6)] text-sm font-semibold text-white"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white"
                   >
                     {post.author.initials}
                   </span>

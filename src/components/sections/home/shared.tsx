@@ -1,10 +1,10 @@
-import { LineGrow, MaskRise } from "@/components/motion/primitives";
+import { MaskRise } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
-/** Brand blue used across the corporate homepage. */
-export const BLUE_GRADIENT = "bg-[linear-gradient(110deg,#2f56d8,#1d4ed8_55%,#1e3a8a)]";
+/** Brand gradient used across the corporate homepage (defined in globals.css). */
+export const BLUE_GRADIENT = "bg-brand";
 
-/** Small pill + label above section headings. */
+/** Small pill label above section headings. */
 export function Eyebrow({
   children,
   light = false,
@@ -17,20 +17,25 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-[0.08em]",
-        light ? "text-white" : "text-[#2f56d8] dark:text-[#7c9bff]",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[0.75rem] font-semibold tracking-[0.02em]",
+        light
+          ? "border-white/15 bg-white/[0.06] text-white/90 backdrop-blur-sm"
+          : "border-border bg-surface text-foreground/80 shadow-[0_1px_2px_rgb(15_23_42/0.04)] dark:bg-white/[0.04]",
         className,
       )}
     >
-      <LineGrow
-        className={cn(
-          "inline-block h-[2px] w-7 rounded-full",
-          light ? "bg-[linear-gradient(90deg,#7dd3fc,#ffffff)]" : "bg-[linear-gradient(90deg,#38bdf8,#2f56d8)]",
-        )}
-      />
+      <span aria-hidden className="relative inline-flex size-1.5">
+        <span className="absolute inset-0 rounded-full bg-[#4f6bff] opacity-60 motion-safe:animate-ping" />
+        <span className="relative inline-flex size-1.5 rounded-full bg-[linear-gradient(135deg,#5b78ff,#0ea5c6)]" />
+      </span>
       {children}
     </p>
   );
+}
+
+/** Highlighted words inside a heading: the brand blue-to-cyan gradient. */
+export function Accent({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("text-accent", className)}>{children}</span>;
 }
 
 export function SectionTitle({
@@ -45,8 +50,8 @@ export function SectionTitle({
   return (
     <h2
       className={cn(
-        "mt-3 text-[1.9rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[2.4rem] lg:text-[2.75rem]",
-        light ? "text-white" : "text-[#0f1330] dark:text-white",
+        "mt-4 text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[2.6rem] lg:text-[3.1rem]",
+        light ? "text-white" : "text-foreground",
         className,
       )}
     >

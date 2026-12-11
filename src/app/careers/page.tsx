@@ -121,7 +121,7 @@ export default async function CareersPage() {
             href="#open-roles"
             size="lg"
             variant="ghost"
-            className="rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] font-semibold text-white hover:brightness-110"
+            className="rounded-full bg-brand font-semibold text-white hover:brightness-110"
           >
             View {roles.length} open {roles.length === 1 ? "role" : "roles"}
             <ArrowRight className="size-4" aria-hidden />
@@ -157,7 +157,7 @@ export default async function CareersPage() {
                 <Image src="/images/team/team-laptop.jpg" alt="A developer working on a client build" fill sizes="(min-width: 1024px) 18rem, 46vw" className="object-cover" />
               </div>
             </div>
-            <div className="absolute bottom-6 left-6 rounded-2xl bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] px-6 py-5 text-white shadow-[0_20px_40px_-18px_rgba(29,78,216,0.9)]">
+            <div className="absolute bottom-6 left-6 rounded-2xl bg-brand px-6 py-5 text-white shadow-[0_20px_40px_-18px_rgba(29,78,216,0.9)]">
               <p className="text-3xl font-extrabold leading-none">{roles.length}</p>
               <p className="mt-1.5 text-xs font-medium text-white/85">Open {roles.length === 1 ? "role" : "roles"} right now</p>
             </div>
@@ -167,7 +167,7 @@ export default async function CareersPage() {
             <Eyebrow>Life at Setuware</Eyebrow>
             <SectionTitle>
               <span id="life-heading">
-                Real client work, <span className="text-[#2f56d8] dark:text-[#7c9bff]">from brief to launch</span>
+                Real client work, <span className="text-accent">from brief to launch</span>
               </span>
             </SectionTitle>
             <p className="mt-5 max-w-[34rem] text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
@@ -186,7 +186,7 @@ export default async function CareersPage() {
             </ul>
             <Link
               href="#open-roles"
-              className="group mt-9 inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+              className="group mt-9 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
             >
               See current openings
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -272,7 +272,7 @@ export default async function CareersPage() {
             <Eyebrow className="justify-center">Hiring process</Eyebrow>
             <SectionTitle>
               <span id="process-heading">
-                Five steps, <span className="text-[#2f56d8] dark:text-[#7c9bff]">no surprises</span>
+                Five steps, <span className="text-accent">no surprises</span>
               </span>
             </SectionTitle>
             <p className="mt-4 text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
@@ -285,7 +285,7 @@ export default async function CareersPage() {
             <div aria-hidden className="absolute left-[10%] right-[10%] top-8 hidden border-t-2 border-dashed border-[#c9d4f5] dark:border-white/15 lg:block" />
             {PROCESS.map(({ Icon, title, body }, i) => (
               <StaggerItem as="li" key={title} className="relative text-center">
-                <div className="relative mx-auto inline-flex size-16 items-center justify-center rounded-full border-[5px] border-white bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-white shadow-[0_14px_30px_-12px_rgba(29,78,216,0.8)] dark:border-surface">
+                <div className="relative mx-auto inline-flex size-16 items-center justify-center rounded-full border-[5px] border-white bg-brand text-white shadow-[0_14px_30px_-12px_rgba(29,78,216,0.8)] dark:border-surface">
                   <Icon className="size-6" aria-hidden />
                   <span className="absolute -right-2 -top-1 inline-flex size-7 items-center justify-center rounded-full bg-white text-xs font-bold text-[#2f56d8] shadow ring-1 ring-[#2f56d8]/20 dark:bg-surface dark:text-[#9db4ff]">
                     {i + 1}
