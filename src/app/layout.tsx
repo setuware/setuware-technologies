@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Manrope, Sora } from "next/font/google";
+import localFont from "next/font/local";
 
 import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -22,33 +22,49 @@ const NOSCRIPT_CSS =
   "[data-reveal],[data-in-view]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}";
 
 /**
- * `display: swap` plus a preconnect-free self-hosted subset: text is readable
- * on the first paint instead of waiting on a font download.
+ * The three faces ship with the site (src/app/fonts), so a build never
+ * reaches out to Google Fonts and a slow fetch can't fail a deploy.
+ *
+ * Each file is one variable font, trimmed to the weights the site uses and to
+ * Latin plus the rupee sign, arrows and the few symbols in the copy. All three
+ * are SIL Open Font License; the licence text sits next to each file.
+ * `display: swap` keeps text readable on the first paint, and the metric-
+ * matched fallback stops the layout jumping when the real face arrives.
  */
 /** Body copy: Manrope (weights 400–800). */
-const inter = Manrope({
+const inter = localFont({
+  src: "./fonts/Manrope-Variable.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
+  weight: "400 800",
+  style: "normal",
   display: "swap",
   preload: true,
-  weight: ["400", "500", "600", "700", "800"],
+  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-/** Brand wordmark only (logo). */
-const brand = Sora({
+/** Brand wordmark only (logo). Small and not on the critical path, so not preloaded. */
+const brand = localFont({
+  src: "./fonts/Sora-Variable.woff2",
   variable: "--font-brand",
-  subsets: ["latin"],
+  weight: "600 700",
+  style: "normal",
   display: "swap",
-  weight: ["600", "700"],
+  preload: false,
+  fallback: ["system-ui", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
 /** Headings: Geist's tighter, more technical forms set against Manrope body copy. */
-const display = Geist({
+const display = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-display",
-  subsets: ["latin"],
+  weight: "500 800",
+  style: "normal",
   display: "swap",
   preload: true,
-  weight: ["500", "600", "700", "800"],
+  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();

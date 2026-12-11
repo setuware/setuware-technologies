@@ -406,6 +406,41 @@
     0 28px 60px -28px rgb(var(--shadow-color) / 0.34);
 }
 
+/* Above-the-fold entrances (FadeUp / TextReveal with `immediate`). Plain CSS,
+   so hero copy animates in from the first paint instead of staying hidden
+   until the JavaScript has loaded. Same easing and timings as the motion
+   tokens in src/components/motion/ease.ts. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--enter-y, 36px), 0);
+    filter: blur(var(--enter-blur, 0px));
+  }
+}
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0) rotate(4deg);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter-rise {
+  animation: enter-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) backwards;
+}
+.word-rise {
+  animation: word-rise 1.3s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise,
+  .word-rise {
+    animation: enter-fade 0.4s ease-out var(--enter-delay, 0s) backwards;
+  }
+}
+
 @keyframes marquee {
   from {
     transform: translateX(0);

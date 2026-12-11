@@ -59,7 +59,7 @@ export function HomeHero({
     <section className="dark relative mb-6 overflow-hidden rounded-xl bg-[#0b1020] text-white">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <span className="absolute -right-8 -bottom-16 opacity-[0.07]">
-          <LogoMark className="size-72" />
+          <LogoMark className="size-72" sizes="288px" />
         </span>
       </div>
       <div className="relative grid gap-6 p-6 sm:p-8 xl:grid-cols-[1fr_19rem] xl:items-center">
