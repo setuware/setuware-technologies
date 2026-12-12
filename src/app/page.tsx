@@ -1,21 +1,21 @@
 import dynamic from "next/dynamic";
 
-import { faqs } from "@/lib/content";
+import { faqs, testimonials } from "@/lib/content";
 import { getPublishedPosts } from "@/lib/cms/public";
 import { faqJsonLd, HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/sections/hero";
 import { PlatformsStrip } from "@/components/sections/home/platforms-strip";
 import { ServicesGrid } from "@/components/sections/home/services-grid";
-import { AboutCorporate } from "@/components/sections/home/about-corporate";
 import { DeferredSection } from "@/components/ui/deferred-section";
 
 /**
  * Home page.
  *
- * Section order: video hero → platforms strip → services → about → why
- * Setuware → process → projects → plans → skills band → contact →
- * articles → FAQ. The footer carries the closing call to action.
+ * Section order: video hero → platforms strip → services → projects → why
+ * Setuware → process → plans → client reviews (hidden until real quotes
+ * exist) → contact → articles → FAQ. The footer carries the closing call to
+ * action.
  *
  * Load strategy:
  *  - Every section's markup is in the static HTML, so the full page is
@@ -45,14 +45,14 @@ const WhyChoose = dynamic(() =>
 const ProcessSteps = dynamic(() =>
   import("@/components/sections/home/process-steps").then((mod) => mod.ProcessSteps),
 );
-const SkillsGap = dynamic(() =>
-  import("@/components/sections/skills-gap").then((mod) => mod.SkillsGap),
-);
 const SelectedProjects = dynamic(() =>
   import("@/components/sections/selected-projects").then((mod) => mod.SelectedProjects),
 );
 const FlexiblePlans = dynamic(() =>
   import("@/components/sections/flexible-plans").then((mod) => mod.FlexiblePlans),
+);
+const Testimonials = dynamic(() =>
+  import("@/components/sections/home/testimonials").then((mod) => mod.Testimonials),
 );
 const ContactBand = dynamic(() =>
   import("@/components/sections/home/contact-band").then((mod) => mod.ContactBand),
@@ -69,7 +69,10 @@ export default async function HomePage() {
       <Hero />
       <PlatformsStrip />
       <ServicesGrid />
-      <AboutCorporate />
+
+      <DeferredSection minHeight={760}>
+        <SelectedProjects />
+      </DeferredSection>
 
       <DeferredSection minHeight={720}>
         <WhyChoose />
@@ -80,16 +83,14 @@ export default async function HomePage() {
       </DeferredSection>
 
       <DeferredSection minHeight={760}>
-        <SelectedProjects />
-      </DeferredSection>
-
-      <DeferredSection minHeight={760}>
         <FlexiblePlans />
       </DeferredSection>
 
-      <DeferredSection minHeight={520}>
-        <SkillsGap />
-      </DeferredSection>
+      {testimonials.length > 0 ? (
+        <DeferredSection minHeight={640}>
+          <Testimonials />
+        </DeferredSection>
+      ) : null}
 
       <DeferredSection minHeight={900}>
         <ContactBand />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Send } from "lucide-react";
+import { Check, ChevronDown, Loader2, Send } from "lucide-react";
 
 import { postJson } from "@/lib/client-api";
 import { usePersistentState } from "@/lib/hooks";
@@ -76,6 +76,13 @@ export function ContactForm() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
+  // Company, service and budget sit in a fold so the form opens with four
+  // fields. It opens by itself when any of them already has a value (a saved
+  // draft, a `?service=` link) or an error to show.
+  const [detailsToggled, setDetailsOpen] = useState(false);
+  const detailsOpen =
+    detailsToggled ||
+    Boolean(draft.company || draft.service || draft.budget || errors.company || errors.service || errors.budget);
   const mountedAt = useRef<number>(0);
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
@@ -183,7 +190,7 @@ export function ContactForm() {
           />
         </Field>
 
-        <Field label="Work email" htmlFor="contact-email" required error={errors.email}>
+        <Field label="Email" htmlFor="contact-email" required error={errors.email}>
           <Input
             id="contact-email"
             name="email"
@@ -198,18 +205,7 @@ export function ContactForm() {
           />
         </Field>
 
-        <Field label="Company" htmlFor="contact-company" error={errors.company}>
-          <Input
-            id="contact-company"
-            name="company"
-            autoComplete="organization"
-            placeholder="Acme Pvt Ltd"
-            value={draft.company}
-            onChange={(event) => set({ company: event.target.value })}
-          />
-        </Field>
-
-        <Field label="Phone" htmlFor="contact-phone" error={errors.phone}>
+        <Field label="Phone" htmlFor="contact-phone" error={errors.phone} className="sm:col-span-2">
           <Input
             id="contact-phone"
             name="phone"
@@ -221,52 +217,77 @@ export function ContactForm() {
             aria-invalid={Boolean(errors.phone)}
           />
         </Field>
-
-        <Field label="Service required" htmlFor="contact-service" error={errors.service}>
-          <Select
-            id="contact-service"
-            name="service"
-            value={draft.service}
-            onChange={(event) => set({ service: event.target.value })}
-          >
-            <option value="">Choose a service</option>
-            {SERVICE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-            <option value="not-sure">Not sure yet</option>
-          </Select>
-        </Field>
-
-        <Field label="Budget range" htmlFor="contact-budget" error={errors.budget}>
-          <Select
-            id="contact-budget"
-            name="budget"
-            value={draft.budget}
-            onChange={(event) => set({ budget: event.target.value })}
-          >
-            {BUDGETS.map((budget) => (
-              <option key={budget.value} value={budget.value}>
-                {budget.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
       </div>
+
+      <details
+        open={detailsOpen}
+        onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+        className="group rounded-2xl border border-border bg-surface-2/40 px-4 py-3 open:pb-4"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+          <span>
+            Add project details <span className="text-xs font-normal text-muted-foreground">optional</span>
+          </span>
+          <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Company" htmlFor="contact-company" error={errors.company}>
+            <Input
+              id="contact-company"
+              name="company"
+              autoComplete="organization"
+              placeholder="Acme Pvt Ltd"
+              value={draft.company}
+              onChange={(event) => set({ company: event.target.value })}
+            />
+          </Field>
+
+          <Field label="Service required" htmlFor="contact-service" error={errors.service}>
+            <Select
+              id="contact-service"
+              name="service"
+              value={draft.service}
+              onChange={(event) => set({ service: event.target.value })}
+            >
+              <option value="">Choose a service</option>
+              {SERVICE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+              <option value="not-sure">Not sure yet</option>
+            </Select>
+          </Field>
+
+          <Field label="Budget range" htmlFor="contact-budget" error={errors.budget}>
+            <Select
+              id="contact-budget"
+              name="budget"
+              value={draft.budget}
+              onChange={(event) => set({ budget: event.target.value })}
+            >
+              {BUDGETS.map((budget) => (
+                <option key={budget.value} value={budget.value}>
+                  {budget.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      </details>
 
       <Field
         label="About the project"
         htmlFor="contact-message"
         required
         error={errors.message}
-        hint="Briefly describe your business, what you need and your preferred timeline."
+        hint="A few lines on what you need is enough."
       >
         <Textarea
           id="contact-message"
           name="message"
           required
-          rows={6}
+          rows={4}
           placeholder="For example: we run a chain of clinics and need a new website with online appointment booking."
           value={draft.message}
           onChange={(event) => set({ message: event.target.value })}

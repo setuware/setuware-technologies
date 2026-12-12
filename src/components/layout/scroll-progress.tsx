@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import {
   AnimatePresence,
-  motion,
+  m as motion,
   useMotionValueEvent,
   useScroll,
   useSpring,

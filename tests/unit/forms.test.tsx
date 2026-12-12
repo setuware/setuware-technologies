@@ -118,7 +118,7 @@ describe("NewsletterForm", () => {
 describe("ContactForm", () => {
   const fill = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.type(screen.getByLabelText(/your name/i), "Priya Sharma");
-    await user.type(screen.getByLabelText(/work email/i), "priya@example.com");
+    await user.type(screen.getByLabelText(/^email/i), "priya@example.com");
     await user.type(
       screen.getByLabelText(/about the project/i),
       "We run 14 retail stores and need an ordering platform.",

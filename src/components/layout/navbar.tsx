@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
-  motion,
+  m as motion,
   useMotionValueEvent,
   useScroll,
 } from "framer-motion";
