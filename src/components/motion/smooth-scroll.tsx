@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 
 /**
  * Inertial smooth scrolling (Lenis) — the weighted, decelerating scroll that
  * premium sites have. Native scroll is kept for touch devices and for anyone
  * who asks the OS for reduced motion, and anchor links still work.
+ *
+ * Lenis is fetched only on devices that use it (a mouse or trackpad, no
+ * reduced-motion preference), so phones never download it.
  *
  * Every new page opens at the top. Back and forward keep the browser's
  * restored position, and links to an anchor (`/page#section`) are left alone.
@@ -60,27 +63,34 @@ export function SmoothScroll() {
     const previous = html.style.scrollBehavior;
     html.style.scrollBehavior = "auto";
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      // Panels with their own scroll (chat, menus, dialogs) scroll natively
-      // under the pointer instead of the page.
-      allowNestedScroll: true,
-      anchors: { offset: -96 },
-    });
-    lenisRef.current = lenis;
-
+    let lenis: Lenis | null = null;
     let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
+    let cancelled = false;
+
+    void import("lenis").then(({ default: LenisClass }) => {
+      if (cancelled) return;
+      lenis = new LenisClass({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        // Panels with their own scroll (chat, menus, dialogs) scroll natively
+        // under the pointer instead of the page.
+        allowNestedScroll: true,
+        anchors: { offset: -96 },
+      });
+      lenisRef.current = lenis;
+
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
       frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
+    });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(frame);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
       html.style.scrollBehavior = previous;
     };

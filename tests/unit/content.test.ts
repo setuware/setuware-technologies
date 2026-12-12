@@ -266,9 +266,8 @@ describe("plans", () => {
 });
 
 describe("supporting content", () => {
-  it("has enough FAQs, testimonials, steps and stats to fill their sections", () => {
+  it("has enough FAQs, steps and stats to fill their sections", () => {
     expect(faqs.length).toBeGreaterThanOrEqual(6);
-    expect(testimonials.length).toBeGreaterThanOrEqual(2);
     expect(processSteps.length).toBeGreaterThanOrEqual(5);
     expect(stats).toHaveLength(4);
   });
@@ -284,8 +283,13 @@ describe("supporting content", () => {
     }
   });
 
-  it("gives every testimonial measurable outcomes", () => {
+  it("gives every testimonial a named author and outcomes", () => {
+    // The list may be empty: the reviews section hides until real quotes
+    // are added. Any entry that is added must be complete.
     for (const testimonial of testimonials) {
+      expect(testimonial.quote.length).toBeGreaterThan(20);
+      expect(testimonial.author).not.toBe("");
+      expect(testimonial.company).not.toBe("");
       expect(testimonial.outcomes.length).toBeGreaterThanOrEqual(1);
     }
   });

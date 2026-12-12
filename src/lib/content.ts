@@ -1978,36 +1978,10 @@ export interface Testimonial {
   outcomes: readonly string[];
 }
 
-// TODO(owner): replace with a real, approved client quote
-export const testimonials: readonly Testimonial[] = [
-  {
-    quote:
-      "Setuware Technologies changed how our field operations run. Dispatch time is down 75%, and our technicians actually like using the mobile app. Automated invoicing alone saves us $80K a year in admin costs.",
-    author: "Michael Chen",
-    role: "COO",
-    company: "ProClean Services",
-    initials: "MC",
-    outcomes: ["75% faster dispatch", "$80K annual savings"],
-  },
-  {
-    quote:
-      "We evaluated Chargebee, Stripe and Zuora before choosing Setuware Technologies. The difference was getting subscription billing and operations management in one platform. Churn dropped 35%, and we cut $40K a year in integration costs.",
-    author: "Sarah Thompson",
-    role: "CTO",
-    company: "Wellness Bev",
-    initials: "ST",
-    outcomes: ["35% lower churn", "$40K integration saved"],
-  },
-  {
-    quote:
-      "Automated invoicing paid for the build on its own. Our events team went from three spreadsheets and a shared inbox to one system everyone uses, and nobody has asked to go back.",
-    author: "David Rodriguez",
-    role: "Founder & CEO",
-    company: "TechHub Events",
-    initials: "DR",
-    outcomes: ["3 tools replaced", "100% team adoption"],
-  },
-];
+// TODO(owner): add real, approved client quotes here. The home page's
+// "Client reviews" section stays hidden while this list is empty, so never
+// put a sample or made-up quote in it. Each entry needs the client's OK.
+export const testimonials: readonly Testimonial[] = [];
 
 export interface ProcessStep {
   step: string;

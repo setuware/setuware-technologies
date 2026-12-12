@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  motion,
+  m as motion,
   useScroll,
   useTransform,
 } from "framer-motion";
