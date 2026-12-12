@@ -54,20 +54,21 @@ export function TextReveal({
             {line.split(" ").filter(Boolean).map((word, wi) => {
               const i = index++;
               return (
-                <span
-                  key={`${li}-${wi}`}
-                  aria-hidden
-                  className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top"
-                >
-                  <span
-                    data-reveal=""
-                    className="word-rise inline-block"
-                    style={{ "--enter-delay": `${delay + i * stagger}s` } as React.CSSProperties}
-                  >
-                    {word}
+                <React.Fragment key={`${li}-${wi}`}>
+                  {/* The space sits between the word boxes, not inside one:
+                      a trailing space inside an inline-block is dropped, which
+                      ran the words together. */}
+                  {wi > 0 ? " " : null}
+                  <span aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+                    <span
+                      data-reveal=""
+                      className="word-rise inline-block"
+                      style={{ "--enter-delay": `${delay + i * stagger}s` } as React.CSSProperties}
+                    >
+                      {word}
+                    </span>
                   </span>
-                  {" "}
-                </span>
+                </React.Fragment>
               );
             })}
             {li < lines.length - 1 && <br />}
@@ -86,22 +87,21 @@ export function TextReveal({
           {line.split(" ").filter(Boolean).map((word, wi) => {
             const i = index++;
             return (
-              <span
-                key={`${li}-${wi}`}
-                aria-hidden
-                className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top"
-              >
-                <motion.span
-                  data-reveal=""
-                  className="inline-block will-change-transform"
-                  initial={{ y: "110%", rotate: 4, opacity: 0 }}
-                  animate={show ? { y: "0%", rotate: 0, opacity: 1 } : undefined}
-                  transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: delay + i * stagger }}
-                >
-                  {word}
-                </motion.span>
-                {" "}
-              </span>
+              <React.Fragment key={`${li}-${wi}`}>
+                {/* Space between the word boxes, not inside one (see above). */}
+                {wi > 0 ? " " : null}
+                <span aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+                  <motion.span
+                    data-reveal=""
+                    className="inline-block will-change-transform"
+                    initial={{ y: "110%", rotate: 4, opacity: 0 }}
+                    animate={show ? { y: "0%", rotate: 0, opacity: 1 } : undefined}
+                    transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: delay + i * stagger }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              </React.Fragment>
             );
           })}
           {li < lines.length - 1 && <br />}
