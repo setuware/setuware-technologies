@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,7 +18,8 @@ import {
 import type { IconName } from "@/lib/content";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
-import { Accent, CircuitLines, Eyebrow, SectionTitle } from "./shared";
+import { servicePhotos } from "@/lib/service-photos";
+import { Accent, Eyebrow, SectionTitle } from "./shared";
 import { SERVICE_CARDS } from "./copy";
 
 const ICONS: Partial<Record<IconName, LucideIcon>> = {
@@ -33,9 +35,10 @@ const ICONS: Partial<Record<IconName, LucideIcon>> = {
 };
 
 /**
- * Bento grid of services: one large dark feature card for the first service,
- * quiet bordered cards for the rest. Brand colour is kept for icons, accents
- * and hover states so the grid reads calm rather than loud.
+ * Bento grid of services, each with its photograph: one large feature card
+ * for the first service with the photo full-bleed under a dark scrim, and
+ * photo-topped cards for the rest. Photos are lazy-loaded below the fold and
+ * served as AVIF/WebP by the image pipeline.
  */
 export function ServicesGrid() {
   return (
@@ -62,78 +65,76 @@ export function ServicesGrid() {
           {SERVICE_CARDS.map((card, i) => {
             const featured = i === 0;
             const Icon = ICONS[card.icon] ?? Code2;
+            const photo = servicePhotos[card.slug];
             return (
               <StaggerItem
                 key={card.slug}
                 className={cn(featured && "sm:col-span-2 lg:row-span-2")}
               >
-                <Link
-                  href={`/services/${card.slug}`}
-                  className={cn(
-                    "group relative flex h-full flex-col overflow-hidden rounded-3xl border transition-[transform,border-color,box-shadow] duration-300 motion-safe:hover:-translate-y-1",
-                    featured
-                      ? "ring-gradient isolate border-transparent bg-[#0a0e1a] p-8 text-white shadow-lift sm:p-10"
-                      : "border-border bg-surface p-7 text-foreground shadow-soft hover:border-primary/35 hover:shadow-lift",
-                  )}
-                >
-                  {featured ? (
-                    <>
-                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(40rem_24rem_at_100%_0%,rgba(91,120,255,0.45),transparent_60%),radial-gradient(30rem_20rem_at_0%_100%,rgba(14,165,198,0.22),transparent_65%)]" />
-                      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_80%_70%_at_80%_20%,#000_20%,transparent_75%)]" />
-                      <CircuitLines className="absolute -bottom-6 -right-8 w-72 text-white/[0.12]" />
-                    </>
-                  ) : null}
+                {featured ? (
+                  <Link
+                    href={`/services/${card.slug}`}
+                    className="group relative isolate flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-3xl bg-[#0a0e1a] p-8 text-white shadow-lift sm:p-10 lg:min-h-full"
+                  >
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(min-width: 1024px) 52rem, (min-width: 640px) 92vw, 100vw"
+                      className="-z-20 object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.05]"
+                    />
+                    <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,9,22,0.15)_0%,rgba(6,9,22,0.55)_45%,rgba(6,9,22,0.94)_100%)]" />
+                    <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(36rem_22rem_at_100%_0%,rgba(91,120,255,0.35),transparent_60%)]" />
 
-                  <div className="flex items-start justify-between gap-4">
-                    <span
-                      className={cn(
-                        "inline-flex items-center justify-center rounded-2xl transition-colors duration-300",
-                        featured
-                          ? "size-14 bg-brand text-white shadow-glow"
-                          : "size-12 border border-border bg-surface-2 text-primary group-hover:border-transparent group-hover:bg-primary group-hover:text-primary-foreground",
-                      )}
-                    >
-                      <Icon className={featured ? "size-7" : "size-6"} aria-hidden />
-                    </span>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "font-display text-sm font-semibold tabular-nums",
-                        featured ? "text-white/40" : "text-muted-foreground/60",
-                      )}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                  </div>
+                    <div className="absolute inset-x-8 top-8 flex items-start justify-between sm:inset-x-10 sm:top-10">
+                      <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-brand text-white shadow-glow">
+                        <Icon className="size-7" aria-hidden />
+                      </span>
+                      <span aria-hidden className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-display text-sm font-semibold tabular-nums text-white/80 backdrop-blur-md">
+                        01
+                      </span>
+                    </div>
 
-                  <h3
-                    className={cn(
-                      "font-semibold tracking-[-0.025em]",
-                      featured ? "mt-auto pt-16 text-[2rem] leading-[1.1] sm:text-[2.5rem]" : "mt-8 text-[1.2rem]",
-                    )}
+                    <h3 className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[2.5rem]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-3 max-w-[30rem] text-[1.05rem] leading-relaxed text-white/80">{card.body}</p>
+                    <span className="mt-7 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0a0e1a] transition-colors group-hover:bg-[#eef1ff]">
+                      Learn more
+                      <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                    </span>
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/services/${card.slug}`}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface p-2.5 text-foreground shadow-soft transition-[transform,border-color,box-shadow] duration-300 hover:border-primary/35 hover:shadow-lift motion-safe:hover:-translate-y-1"
                   >
-                    {card.title}
-                  </h3>
-                  <p
-                    className={cn(
-                      "mt-3 leading-relaxed",
-                      featured ? "max-w-[28rem] text-[1.05rem] text-white/70" : "flex-1 text-[0.95rem] text-muted-foreground",
-                    )}
-                  >
-                    {card.body}
-                  </p>
-                  <span
-                    className={cn(
-                      "mt-7 inline-flex items-center gap-1.5 text-sm font-semibold",
-                      featured
-                        ? "w-fit rounded-full bg-white px-5 py-2.5 text-[#0a0e1a] transition-colors group-hover:bg-[#eef1ff]"
-                        : "text-primary",
-                    )}
-                  >
-                    Learn more
-                    <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
-                  </span>
-                </Link>
+                    <div className="relative aspect-[16/9] overflow-hidden rounded-[1.25rem] bg-surface-2">
+                      <Image
+                        src={photo.src}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 26rem, (min-width: 640px) 46vw, 92vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                      />
+                      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgba(6,9,22,0.45))]" />
+                      <span className="absolute bottom-3 left-3 inline-flex size-10 items-center justify-center rounded-xl bg-white/90 text-primary shadow-soft backdrop-blur-md transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground dark:bg-[#0a0e1a]/80">
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <span aria-hidden className="absolute right-3 top-3 rounded-full bg-black/35 px-2.5 py-0.5 font-display text-xs font-semibold tabular-nums text-white backdrop-blur-md">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-5">
+                      <h3 className="text-[1.2rem] font-semibold tracking-[-0.025em]">{card.title}</h3>
+                      <p className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-muted-foreground">{card.body}</p>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                        Learn more
+                        <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                      </span>
+                    </div>
+                  </Link>
+                )}
               </StaggerItem>
             );
           })}
