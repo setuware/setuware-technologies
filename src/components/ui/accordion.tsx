@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import {
-  m as motion,
+  motion,
   type Variants,
 } from "framer-motion";
 

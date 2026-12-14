@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  m as motion,
+  motion,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -274,34 +274,8 @@ export function HeroVideoReel({ clips }: { clips: readonly HeroClip[] }) {
   const reduceMotion = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
   const [onScreen, setOnScreen] = useState(true);
-  // Clips wait until the page has finished loading, so the first video never
-  // competes with the page's own scripts and images for bandwidth. On a
-  // data-saver or slow connection the posters stay and no video is fetched.
-  const [ready, setReady] = useState(false);
-  const playing = ready && onScreen && !reduceMotion;
+  const playing = onScreen && !reduceMotion;
   const count = clips.length;
-
-  useEffect(() => {
-    const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }).connection;
-    if (connection?.saveData || /(^|-)2g$|^3g$/.test(connection?.effectiveType ?? "")) return;
-    let idle = 0;
-    let timer = 0;
-    const start = () => {
-      const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
-      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setReady(true), { timeout: 2500 });
-      else timer = window.setTimeout(() => setReady(true), 300);
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
-    return () => {
-      window.removeEventListener("load", start);
-      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
-      if (idle) w.cancelIdleCallback?.(idle);
-      window.clearTimeout(timer);
-    };
-  }, []);
   // The next clip is fetched a few seconds before its turn, not on page load.
   const [warmFor, setWarmFor] = useState(-1);
   const warm = warmFor === active;
@@ -373,7 +347,7 @@ export function HeroVideoReel({ clips }: { clips: readonly HeroClip[] }) {
               isActive ? "opacity-100" : "opacity-0",
             )}
             poster={isActive || isNext ? clip.poster : undefined}
-            preload={ready && (isActive || isNext) ? "auto" : "none"}
+            preload={isActive || isNext ? "auto" : "none"}
             muted
             loop
             playsInline

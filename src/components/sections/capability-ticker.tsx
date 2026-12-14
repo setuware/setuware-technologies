@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import {
-  m as motion,
+  motion,
   useAnimationFrame,
   useInView,
   useMotionValue,

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import {
-  m as motion,
+  motion,
   useMotionValue,
   useScroll,
   useSpring,
