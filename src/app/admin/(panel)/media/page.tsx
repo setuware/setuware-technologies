@@ -38,7 +38,7 @@ export default async function MediaPage() {
                     {usedIn.length === 0 ? (
                       <form action={deleteMediaAction}>
                         <input type="hidden" name="name" value={file.name} />
-                        <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="…">
+                        <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="…" confirm="Delete this image? It cannot be undone.">
                           Delete
                         </SubmitButton>
                       </form>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Link2, Play, Square, Trash2, X } from "lucide-react";
+import { Check, Link2, Play, Square, X } from "lucide-react";
 
 import { deleteTaskAction, deleteTimeEntryAction, taskItemAction, timerAction } from "@/app/admin/work-actions";
 import { can, listUsers, seesAll } from "@/lib/cms/auth";
@@ -8,12 +8,13 @@ import { localDay } from "@/lib/cms/attendance";
 import { timeline } from "@/lib/cms/crm";
 import { activeProjectNames } from "@/lib/cms/projects";
 import { requireUser } from "@/lib/cms/session";
-import { isLocked } from "@/lib/cms/timesheets";
+import { hasLockedTime, isLocked } from "@/lib/cms/timesheets";
 import { getTask, runningTimer, STATUS_LABELS, taskItems, timeEntries } from "@/lib/cms/tasks";
 import { Elapsed } from "@/components/admin/live-clock";
 import { hours, PRIORITY_STYLE } from "@/components/admin/task-format";
 import { LogTimeForm, ReviewBox, TaskCommentForm, TaskPanel, TaskText } from "@/components/admin/task-tools";
 import { Timeline } from "@/components/admin/timeline";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { buttonClass, Card, formatDay, formatWhen, inputClass, PageHeader } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +23,10 @@ import { linkedRecord, reviewerOptions } from "../links";
 // Signed-in page: rendered per request (see the panel layout).
 export const instant = false;
 
-export default async function TaskPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TaskPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
+  const { error } = await searchParams;
   const task = getTask(Number(id));
   if (!task || !(seesAll(user, "tasks") || task.assignee_id === user.id || task.created_by === user.id || task.reviewer_id === user.id)) notFound();
   const today = localDay();
@@ -36,7 +38,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const team = listUsers()
     .filter((member) => member.active)
     .map(({ id: memberId, name }) => ({ id: memberId, name }));
-  const canDelete = task.created_by === user.id || seesAll(user, "tasks");
+  const lockedTime = hasLockedTime(task.id);
+  const canDelete = (task.created_by === user.id || seesAll(user, "tasks")) && !lockedTime;
   const overdue = task.due_date && task.status !== "done" && task.due_date < today;
   const isReviewer = task.reviewer_id === user.id || (can(user, "tasks.review") && (seesAll(user, "tasks") || task.created_by === user.id));
   const locked = isLocked(user.id, today);
@@ -49,15 +52,15 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         back={{ href: "/admin/tasks", label: "Tasks" }}
         actions={
           canDelete ? (
-            <form action={deleteTaskAction}>
-              <input type="hidden" name="id" value={task.id} />
-              <button className={buttonClass.danger}>
-                <Trash2 className="size-4" aria-hidden /> Delete
-              </button>
-            </form>
+            <ConfirmDelete action={deleteTaskAction} id={task.id} label="Delete" what={task.title} />
           ) : null
         }
       />
+      {error === "locked" || (lockedTime && (task.created_by === user.id || seesAll(user, "tasks"))) ? (
+        <p className="mb-5 rounded-xl bg-amber-500/10 px-4 py-2.5 text-sm text-amber-800 dark:text-amber-300">
+          This task has hours on a submitted timesheet, so it can&apos;t be deleted. Mark it done instead, or reopen that timesheet first.
+        </p>
+      ) : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <Card className="p-6">
@@ -140,7 +143,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                     <input type="hidden" name="task_id" value={task.id} />
                     <input type="hidden" name="item_id" value={item.id} />
                     <input type="hidden" name="op" value="delete" />
-                    <button aria-label={`Remove "${item.body}"`} className="rounded p-1 text-muted-foreground opacity-0 hover:text-red-600 group-hover:opacity-100 focus:opacity-100">
+                    <button aria-label={`Remove "${item.body}"`} className="rounded p-1 text-muted-foreground hover:text-red-600 focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                       <X className="size-3.5" aria-hidden />
                     </button>
                   </form>
@@ -238,7 +241,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
                         <form action={deleteTimeEntryAction}>
                           <input type="hidden" name="id" value={entry.id} />
                           <input type="hidden" name="task_id" value={task.id} />
-                          <button aria-label="Delete time entry" className="rounded p-0.5 text-muted-foreground opacity-0 hover:text-red-600 group-hover:opacity-100 focus:opacity-100">
+                          <button aria-label="Delete time entry" className="rounded p-0.5 text-muted-foreground hover:text-red-600 focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                             <X className="size-3.5" aria-hidden />
                           </button>
                         </form>

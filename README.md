@@ -231,11 +231,11 @@ is where correctness actually lives.
 
 ## Known limitations
 
-- **Photography is placeholder.** See *Replacing the placeholder images*.
-- **Content is hard-coded.** Fine for a marketing site that redeploys on
-  change; add a CMS when non-developers need to publish.
 - **Rate limiting is per-process.** Correct behind a single instance. Behind
   several, each limits independently — move to a shared store before relying
   on it as abuse protection rather than throttling.
-- **Lead delivery is best-effort.** Without `LEAD_WEBHOOK_URL`, enquiries go to
-  the server log only. Wire up the webhook before launch.
+- **Lead notifications need a channel.** Every enquiry is saved in Setuware
+  Core (Enquiries), but nobody is told about it unless SMTP, Slack, Zoho or
+  `LEAD_WEBHOOK_URL` is configured.
+- **The site assistant answers from built-in knowledge** unless a Gemini key
+  is set, in which case it can answer open questions too.

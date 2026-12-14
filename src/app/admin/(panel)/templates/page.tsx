@@ -34,7 +34,7 @@ export default async function TemplatesPage() {
                 <TemplateForm template={template} />
                 <form action={deleteTemplateAction} className="mt-3">
                   <input type="hidden" name="id" value={template.id} />
-                  <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="Deleting…">
+                  <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="Deleting…" confirm="Delete this template?">
                     Delete template
                   </SubmitButton>
                 </form>

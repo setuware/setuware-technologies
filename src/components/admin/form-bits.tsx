@@ -17,7 +17,10 @@ export function SubmitButton({
   onClick,
   disabled,
   pending: busy,
+  confirm,
 }: {
+  /** Asks this question before submitting; Cancel keeps the form unsent. */
+  confirm?: string;
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
   /** Pending state for forms submitted through a transition instead of a form action. */
@@ -31,7 +34,15 @@ export function SubmitButton({
 }) {
   const pending = useFormStatus().pending || Boolean(busy);
   return (
-    <button type="submit" name={name} value={value} disabled={pending || disabled} onClick={onClick} className={cn(buttonClass[variant], className)}>
+    <button type="submit" name={name} value={value} disabled={pending || disabled}
+      onClick={(event) => {
+        if (confirm && !window.confirm(confirm)) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
+      className={cn(buttonClass[variant], className)}>
       {pending ? (
         <>
           <Loader2 className="size-4 animate-spin" aria-hidden />

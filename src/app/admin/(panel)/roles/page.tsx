@@ -47,7 +47,7 @@ export default async function RolesPage() {
                       {members === 0 ? (
                         <form action={deleteRoleAction} className="mt-3">
                           <input type="hidden" name="key" value={role.key} />
-                          <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="Deleting…">
+                          <SubmitButton variant="danger" className="h-8 px-3 text-xs" pendingLabel="Deleting…" confirm="Delete this role?">
                             Delete role
                           </SubmitButton>
                         </form>

@@ -378,7 +378,7 @@ export function FixAttendanceForm({ team, today }: { team: { id: number; name: s
         <SubmitButton name="op" value="save">
           Save record
         </SubmitButton>
-        <SubmitButton name="op" value="delete" variant="danger" pendingLabel="Removing…">
+        <SubmitButton name="op" value="delete" variant="danger" pendingLabel="Removing…" confirm="Remove this day's attendance record?">
           Remove day
         </SubmitButton>
         <FormMessage state={state} />

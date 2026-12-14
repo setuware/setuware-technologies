@@ -327,6 +327,8 @@ export async function bulkTaskAction(form: FormData): Promise<void> {
 export async function deleteTaskAction(form: FormData): Promise<void> {
   const user = await requireUser();
   const task = getTask(Number(form.get("id")));
+  // Hours on a submitted or approved timesheet are a record; deleting the task would erase them.
+  if (task && hasLockedTime(task.id)) redirect(`/admin/tasks/${task.id}?error=locked`);
   if (task && (task.created_by === user.id || seesAll(user, "tasks"))) {
     deleteTask(task.id);
     audit(user.name, "deleted task", "task", task.title);

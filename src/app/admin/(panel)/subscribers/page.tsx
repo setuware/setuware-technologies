@@ -60,7 +60,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
                   <td className="px-5 py-3 text-right">
                     <form action={deleteSubscriberAction}>
                       <input type="hidden" name="id" value={item.id} />
-                      <SubmitButton variant="secondary" className="h-8 px-3 text-xs" pendingLabel="…">
+                      <SubmitButton variant="secondary" className="h-8 px-3 text-xs" pendingLabel="…" confirm="Remove this subscriber from the list?">
                         Remove
                       </SubmitButton>
                     </form>
@@ -77,7 +77,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
             </dl>
             <form action={deleteSubscriberAction} className="mt-3">
               <input type="hidden" name="id" value={item.id} />
-              <SubmitButton variant="secondary" className="h-8 px-3 text-xs" pendingLabel="…">Remove</SubmitButton>
+              <SubmitButton variant="secondary" className="h-8 px-3 text-xs" pendingLabel="…" confirm="Remove this subscriber from the list?">Remove</SubmitButton>
             </form>
           </li>)}</ul>
           </>
