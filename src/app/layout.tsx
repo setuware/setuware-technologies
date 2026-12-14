@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Manrope, Sora } from "next/font/google";
 
 import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -22,49 +22,32 @@ const NOSCRIPT_CSS =
   "[data-reveal],[data-in-view]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}";
 
 /**
- * The three faces ship with the site (src/app/fonts), so a build never
- * reaches out to Google Fonts and a slow fetch can't fail a deploy.
- *
- * Each file is one variable font, trimmed to the weights the site uses and to
- * Latin plus the rupee sign, arrows and the few symbols in the copy. All three
- * are SIL Open Font License; the licence text sits next to each file.
- * `display: swap` keeps text readable on the first paint, and the metric-
- * matched fallback stops the layout jumping when the real face arrives.
+ * `display: swap` plus a preconnect-free self-hosted subset: text is readable
+ * on the first paint instead of waiting on a font download.
  */
-/** Body copy: Manrope (weights 400–800). */
-const inter = localFont({
-  src: "./fonts/Manrope-Variable.woff2",
+/** Manrope is the only typeface in the Figma design (weights 400–800). */
+const inter = Manrope({
   variable: "--font-inter",
-  weight: "400 800",
-  style: "normal",
+  subsets: ["latin"],
   display: "swap",
   preload: true,
-  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-  adjustFontFallback: "Arial",
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-/** Brand wordmark only (logo). Small and not on the critical path, so not preloaded. */
-const brand = localFont({
-  src: "./fonts/Sora-Variable.woff2",
+/** Brand wordmark only (logo). */
+const brand = Sora({
   variable: "--font-brand",
-  weight: "600 700",
-  style: "normal",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["600", "700"],
+});
+
+const display = Manrope({
+  variable: "--font-display",
+  subsets: ["latin"],
   display: "swap",
   preload: false,
-  fallback: ["system-ui", "Arial", "sans-serif"],
-  adjustFontFallback: "Arial",
-});
-
-/** Headings: Geist's tighter, more technical forms set against Manrope body copy. */
-const display = localFont({
-  src: "./fonts/Geist-Variable.woff2",
-  variable: "--font-display",
-  weight: "500 800",
-  style: "normal",
-  display: "swap",
-  preload: true,
-  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-  adjustFontFallback: "Arial",
+  weight: ["500", "600", "700", "800"],
 });
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
@@ -121,8 +104,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0a0e1a" },
-    { media: "(prefers-color-scheme: dark)", color: "#06070c" },
+    { media: "(prefers-color-scheme: light)", color: "#0b1020" },
+    { media: "(prefers-color-scheme: dark)", color: "#070910" },
   ],
 };
 

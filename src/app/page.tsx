@@ -1,22 +1,21 @@
 import dynamic from "next/dynamic";
 
-import { faqs, testimonials } from "@/lib/content";
+import { faqs } from "@/lib/content";
 import { getPublishedPosts } from "@/lib/cms/public";
 import { faqJsonLd, HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/sections/hero";
 import { PlatformsStrip } from "@/components/sections/home/platforms-strip";
 import { ServicesGrid } from "@/components/sections/home/services-grid";
+import { AboutCorporate } from "@/components/sections/home/about-corporate";
 import { DeferredSection } from "@/components/ui/deferred-section";
 
 /**
  * Home page.
  *
- * Section order: video hero (with live project screenshots on wide screens)
- * → platforms strip → services (photo cards) → projects → industries (photo
- * grid) → about (team photos and stats) → why Setuware → process → plans →
- * team video band → client reviews (hidden until real quotes exist) →
- * contact → articles → FAQ. The footer carries the closing call to action.
+ * Section order: video hero → platforms strip → services → about → why
+ * Setuware → process → projects → plans → skills band → contact →
+ * articles → FAQ. The footer carries the closing call to action.
  *
  * Load strategy:
  *  - Every section's markup is in the static HTML, so the full page is
@@ -40,29 +39,20 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-const IndustriesShowcase = dynamic(() =>
-  import("@/components/sections/home/industries-showcase").then((mod) => mod.IndustriesShowcase),
-);
-const AboutCorporate = dynamic(() =>
-  import("@/components/sections/home/about-corporate").then((mod) => mod.AboutCorporate),
-);
-const SkillsGap = dynamic(() =>
-  import("@/components/sections/skills-gap").then((mod) => mod.SkillsGap),
-);
 const WhyChoose = dynamic(() =>
   import("@/components/sections/home/why-choose").then((mod) => mod.WhyChoose),
 );
 const ProcessSteps = dynamic(() =>
   import("@/components/sections/home/process-steps").then((mod) => mod.ProcessSteps),
 );
+const SkillsGap = dynamic(() =>
+  import("@/components/sections/skills-gap").then((mod) => mod.SkillsGap),
+);
 const SelectedProjects = dynamic(() =>
   import("@/components/sections/selected-projects").then((mod) => mod.SelectedProjects),
 );
 const FlexiblePlans = dynamic(() =>
   import("@/components/sections/flexible-plans").then((mod) => mod.FlexiblePlans),
-);
-const Testimonials = dynamic(() =>
-  import("@/components/sections/home/testimonials").then((mod) => mod.Testimonials),
 );
 const ContactBand = dynamic(() =>
   import("@/components/sections/home/contact-band").then((mod) => mod.ContactBand),
@@ -79,18 +69,7 @@ export default async function HomePage() {
       <Hero />
       <PlatformsStrip />
       <ServicesGrid />
-
-      <DeferredSection minHeight={1400}>
-        <SelectedProjects />
-      </DeferredSection>
-
-      <DeferredSection minHeight={900}>
-        <IndustriesShowcase />
-      </DeferredSection>
-
-      <DeferredSection minHeight={900}>
-        <AboutCorporate />
-      </DeferredSection>
+      <AboutCorporate />
 
       <DeferredSection minHeight={720}>
         <WhyChoose />
@@ -101,18 +80,16 @@ export default async function HomePage() {
       </DeferredSection>
 
       <DeferredSection minHeight={760}>
+        <SelectedProjects />
+      </DeferredSection>
+
+      <DeferredSection minHeight={760}>
         <FlexiblePlans />
       </DeferredSection>
 
       <DeferredSection minHeight={520}>
         <SkillsGap />
       </DeferredSection>
-
-      {testimonials.length > 0 ? (
-        <DeferredSection minHeight={640}>
-          <Testimonials />
-        </DeferredSection>
-      ) : null}
 
       <DeferredSection minHeight={900}>
         <ContactBand />

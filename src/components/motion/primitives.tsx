@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import {
-  m as motion,
+  motion,
   useInView,
   useMotionTemplate,
   useMotionValue,
@@ -50,21 +50,6 @@ export function FadeUp({
   children,
   ...props
 }: FadeUpProps) {
-  if (immediate) {
-    // Above the fold: a CSS animation, so the content shows on the first
-    // paint instead of waiting for the JavaScript to download and hydrate.
-    const style = {
-      ...(props.style as React.CSSProperties | undefined),
-      "--enter-delay": `${delay}s`,
-      "--enter-y": `${y}px`,
-      "--enter-blur": blur ? "10px" : "0px",
-    } as React.CSSProperties;
-    return (
-      <div data-reveal="" id={props.id} className={cn("enter-rise", className)} style={style}>
-        {children as React.ReactNode}
-      </div>
-    );
-  }
   const hidden = { opacity: 0, y, filter: blur ? "blur(10px)" : "blur(0px)" };
   const shown = { opacity: 1, y: 0, filter: "blur(0px)" };
   return (
@@ -72,8 +57,7 @@ export function FadeUp({
       data-reveal=""
       className={className}
       initial={hidden}
-      whileInView={shown}
-      viewport={VIEWPORT}
+      {...(immediate ? { animate: shown } : { whileInView: shown, viewport: VIEWPORT })}
       transition={{ duration: DURATION.base, ease: EASE_OUT, delay }}
       {...props}
     >

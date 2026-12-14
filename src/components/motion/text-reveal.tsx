@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { m as motion, useInView } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 import { DURATION, EASE_OUT } from "./ease";
@@ -43,41 +43,6 @@ export function TextReveal({
   const lines = children.split("\n");
   let index = 0;
 
-  if (immediate) {
-    // Above the fold: each word rises with a CSS animation, which starts on
-    // the first paint rather than after the JavaScript has hydrated.
-    const Tag = as as React.ElementType;
-    return (
-      <Tag id={id} className={className} aria-label={children.replace(/\n/g, " ")}>
-        {lines.map((line, li) => (
-          <React.Fragment key={li}>
-            {line.split(" ").filter(Boolean).map((word, wi) => {
-              const i = index++;
-              return (
-                <React.Fragment key={`${li}-${wi}`}>
-                  {/* The space sits between the word boxes, not inside one:
-                      a trailing space inside an inline-block is dropped, which
-                      ran the words together. */}
-                  {wi > 0 ? " " : null}
-                  <span aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
-                    <span
-                      data-reveal=""
-                      className="word-rise inline-block"
-                      style={{ "--enter-delay": `${delay + i * stagger}s` } as React.CSSProperties}
-                    >
-                      {word}
-                    </span>
-                  </span>
-                </React.Fragment>
-              );
-            })}
-            {li < lines.length - 1 && <br />}
-          </React.Fragment>
-        ))}
-      </Tag>
-    );
-  }
-
   const Component = motion[as] as React.ElementType;
 
   return (
@@ -87,21 +52,22 @@ export function TextReveal({
           {line.split(" ").filter(Boolean).map((word, wi) => {
             const i = index++;
             return (
-              <React.Fragment key={`${li}-${wi}`}>
-                {/* Space between the word boxes, not inside one (see above). */}
-                {wi > 0 ? " " : null}
-                <span aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
-                  <motion.span
-                    data-reveal=""
-                    className="inline-block will-change-transform"
-                    initial={{ y: "110%", rotate: 4, opacity: 0 }}
-                    animate={show ? { y: "0%", rotate: 0, opacity: 1 } : undefined}
-                    transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: delay + i * stagger }}
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-              </React.Fragment>
+              <span
+                key={`${li}-${wi}`}
+                aria-hidden
+                className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top"
+              >
+                <motion.span
+                  data-reveal=""
+                  className="inline-block will-change-transform"
+                  initial={{ y: "110%", rotate: 4, opacity: 0 }}
+                  animate={show ? { y: "0%", rotate: 0, opacity: 1 } : undefined}
+                  transition={{ duration: DURATION.slow, ease: EASE_OUT, delay: delay + i * stagger }}
+                >
+                  {word}
+                </motion.span>
+                {" "}
+              </span>
             );
           })}
           {li < lines.length - 1 && <br />}
