@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 
+import { caseStudyPhoto } from "@/lib/case-study-photos";
 import { images } from "@/lib/images";
 import { committedVideo, heroBackdropPoster, heroBackdropSources, pageVideo } from "@/lib/media";
 import { ButtonLink } from "@/components/ui/button";
@@ -168,8 +170,64 @@ export function Hero() {
               </ul>
             </FadeUp>
           </HeroScrollFade>
+
+          <HeroShowcase />
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Wide screens only: two live client projects beside the copy, a desktop
+ * screenshot in a browser frame with a phone screenshot over it, so the
+ * first screen shows real work rather than empty space. Decorative: the
+ * projects are described in full in the work section below.
+ */
+function HeroShowcase() {
+  const desktop = caseStudyPhoto("engineering-expert-learning-platform");
+  const phone = caseStudyPhoto("sanskar-kabir-couture-ecommerce")?.mobile;
+  if (!desktop) return null;
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute right-[calc(var(--s)*8)] top-1/2 hidden w-[41%] max-w-[36rem] -translate-y-1/2 xl:block"
+    >
+      <div className="enter-rise" style={{ "--enter-delay": "0.5s" } as CSSProperties}>
+      <div className="relative motion-safe:animate-float">
+        <div className="absolute -inset-10 -z-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(91,120,255,0.45),transparent)] blur-2xl" />
+        <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0a0e1a] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]">
+          <div className="flex h-8 items-center gap-1.5 border-b border-white/10 bg-[#11162a] px-3.5">
+            <span className="size-2 rounded-full bg-[#ff5f57]" />
+            <span className="size-2 rounded-full bg-[#febc2e]" />
+            <span className="size-2 rounded-full bg-[#28c840]" />
+            <span className="ml-2.5 rounded bg-white/[0.06] px-2.5 py-0.5 text-[0.65rem] text-white/50">
+              myengineeringexpert.com
+            </span>
+          </div>
+          <div className="relative aspect-[16/10]">
+            <Image
+              src={desktop.src}
+              alt=""
+              fill
+              sizes="36rem"
+              className="object-cover object-top"
+            />
+          </div>
+        </div>
+        {phone ? (
+          <div className="absolute -bottom-12 -left-10 w-[27%] overflow-hidden rounded-[1.4rem] border-[5px] border-[#0a0e1a] bg-[#0a0e1a] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.85)]">
+            <div className="relative aspect-[390/844]">
+              <Image src={phone.src} alt="" fill sizes="10rem" className="object-cover object-top" />
+            </div>
+          </div>
+        ) : null}
+        <div className="absolute -right-4 -top-5 rounded-2xl border border-white/15 bg-[#0a0e1a]/85 px-4 py-3 text-white shadow-lift backdrop-blur-md">
+          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white/55">Live client work</p>
+          <p className="mt-0.5 text-sm font-semibold">12 lakh+ engineers learning</p>
+        </div>
+      </div>
+      </div>
+    </div>
   );
 }

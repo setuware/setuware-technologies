@@ -12,10 +12,11 @@ import { DeferredSection } from "@/components/ui/deferred-section";
 /**
  * Home page.
  *
- * Section order: video hero → platforms strip → services → projects → why
- * Setuware → process → plans → client reviews (hidden until real quotes
- * exist) → contact → articles → FAQ. The footer carries the closing call to
- * action.
+ * Section order: video hero (with live project screenshots on wide screens)
+ * → platforms strip → services (photo cards) → projects → industries (photo
+ * grid) → about (team photos and stats) → why Setuware → process → plans →
+ * team video band → client reviews (hidden until real quotes exist) →
+ * contact → articles → FAQ. The footer carries the closing call to action.
  *
  * Load strategy:
  *  - Every section's markup is in the static HTML, so the full page is
@@ -39,6 +40,15 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
+const IndustriesShowcase = dynamic(() =>
+  import("@/components/sections/home/industries-showcase").then((mod) => mod.IndustriesShowcase),
+);
+const AboutCorporate = dynamic(() =>
+  import("@/components/sections/home/about-corporate").then((mod) => mod.AboutCorporate),
+);
+const SkillsGap = dynamic(() =>
+  import("@/components/sections/skills-gap").then((mod) => mod.SkillsGap),
+);
 const WhyChoose = dynamic(() =>
   import("@/components/sections/home/why-choose").then((mod) => mod.WhyChoose),
 );
@@ -70,8 +80,16 @@ export default async function HomePage() {
       <PlatformsStrip />
       <ServicesGrid />
 
-      <DeferredSection minHeight={760}>
+      <DeferredSection minHeight={1400}>
         <SelectedProjects />
+      </DeferredSection>
+
+      <DeferredSection minHeight={900}>
+        <IndustriesShowcase />
+      </DeferredSection>
+
+      <DeferredSection minHeight={900}>
+        <AboutCorporate />
       </DeferredSection>
 
       <DeferredSection minHeight={720}>
@@ -84,6 +102,10 @@ export default async function HomePage() {
 
       <DeferredSection minHeight={760}>
         <FlexiblePlans />
+      </DeferredSection>
+
+      <DeferredSection minHeight={520}>
+        <SkillsGap />
       </DeferredSection>
 
       {testimonials.length > 0 ? (
