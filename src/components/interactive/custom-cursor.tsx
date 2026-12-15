@@ -1,7 +1,7 @@
 "use client";
 
 import { Component, useEffect, useState, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useMotionValue, useSpring } from "framer-motion";
 
 import { useMediaQuery } from "@/lib/hooks";
 

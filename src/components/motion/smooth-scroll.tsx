@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 
 /**
  * Inertial smooth scrolling (Lenis) — the weighted, decelerating scroll that
@@ -60,27 +60,34 @@ export function SmoothScroll() {
     const previous = html.style.scrollBehavior;
     html.style.scrollBehavior = "auto";
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      // Panels with their own scroll (chat, menus, dialogs) scroll natively
-      // under the pointer instead of the page.
-      allowNestedScroll: true,
-      anchors: { offset: -96 },
-    });
-    lenisRef.current = lenis;
-
+    // Lenis is only needed on desktop with a mouse, so it loads after the
+    // page is interactive instead of shipping in every page's first bundle.
+    let lenis: Lenis | null = null;
     let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
+    let cancelled = false;
+    void import("lenis").then(({ default: LenisClass }) => {
+      if (cancelled) return;
+      lenis = new LenisClass({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        // Panels with their own scroll (chat, menus, dialogs) scroll natively
+        // under the pointer instead of the page.
+        allowNestedScroll: true,
+        anchors: { offset: -96 },
+      });
+      lenisRef.current = lenis;
+      const raf = (time: number) => {
+        lenis?.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
       frame = requestAnimationFrame(raf);
-    };
-    frame = requestAnimationFrame(raf);
+    });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(frame);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
       html.style.scrollBehavior = previous;
     };

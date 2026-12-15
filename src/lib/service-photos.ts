@@ -6,7 +6,7 @@
  * All photos are from Pexels under the free Pexels licence
  * (https://www.pexels.com/license/): free for commercial use, no attribution
  * required, though we keep the credit here. Each file was cropped to 3:2 and
- * re-encoded to 1200×800 JPEG (q≈80) under `public/images/services/`; Next's
+ * re-encoded to 1600×1067 JPEG (q≈84) under `public/images/services/`; Next's
  * image pipeline serves AVIF/WebP from there.
  */
 
