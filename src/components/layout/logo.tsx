@@ -36,7 +36,7 @@ export function Logo({
       className={cn("group inline-flex items-center gap-2.5 lg:gap-[calc(var(--s)*12)]", className)}
       aria-label={`${site.name} — home`}
     >
-      <LogoMark className="h-10 w-auto shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg] lg:h-[calc(var(--s)*46)] lg:w-auto" />
+      <LogoMark sizes="96px" className="h-10 w-auto shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg] lg:h-[calc(var(--s)*46)] lg:w-auto" />
       <span className="inline-flex flex-col leading-none" aria-hidden>
         <span
           className={cn(
@@ -70,13 +70,14 @@ export function Logo({
  * the glossy ribbon raster (`public/images/favicon-v3-glossy-512.png`).
  * Decorative — the link carries the name.
  */
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, sizes }: { className?: string; sizes?: string }) {
   return (
     <Image
       src="/images/logo-v3-transparent.png"
       alt=""
       width={1412}
       height={816}
+      sizes={sizes}
       className={cn("w-auto shrink-0", className)}
       priority
     />

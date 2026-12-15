@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,6 +17,7 @@ import {
 
 import type { IconName } from "@/lib/content";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { servicePhotos } from "@/lib/service-photos";
 import { cn } from "@/lib/utils";
 import { CircuitLines, Eyebrow, SectionTitle } from "./shared";
 import { SERVICE_CARDS } from "./copy";
@@ -32,7 +34,7 @@ const ICONS: Partial<Record<IconName, LucideIcon>> = {
   server: Server,
 };
 
-/** White service cards with one blue highlighted card, reference-style. */
+/** White service cards with one blue highlighted card, each with a photo of the work. */
 export function ServicesGrid() {
   return (
     <section id="services" className="relative overflow-hidden bg-[#f4f6fc] py-20 dark:bg-surface-2 lg:py-28">
@@ -58,6 +60,7 @@ export function ServicesGrid() {
           {SERVICE_CARDS.map((card, i) => {
             const featured = i === 0;
             const Icon = ICONS[card.icon] ?? Code2;
+            const photo = servicePhotos[card.slug];
             return (
               <StaggerItem key={card.slug}>
                 <Link
@@ -69,6 +72,26 @@ export function ServicesGrid() {
                       : "border-[#e3e8f5] bg-white text-[#0f1330] shadow-[0_10px_30px_-22px_rgba(15,19,48,0.35)] hover:border-transparent hover:bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8_60%,#1e3a8a)] hover:text-white hover:shadow-[0_24px_50px_-24px_rgba(29,78,216,0.8)] dark:border-white/10 dark:bg-surface dark:text-white",
                   )}
                 >
+                  {photo ? (
+                    // Decorative: the heading below names the service.
+                    <div className="relative -mx-7 -mt-7 mb-6 aspect-[16/9] overflow-hidden" aria-hidden>
+                      <Image
+                        src={photo.src}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                      <span
+                        className={cn(
+                          "absolute inset-0",
+                          featured
+                            ? "bg-[linear-gradient(to_top,rgba(29,78,216,0.55),rgba(29,78,216,0.1)_60%)]"
+                            : "bg-[linear-gradient(to_top,rgba(15,19,48,0.35),rgba(15,19,48,0)_55%)]",
+                        )}
+                      />
+                    </div>
+                  ) : null}
                   <CircuitLines
                     className={cn(
                       "absolute -bottom-4 -right-6 w-48 transition-opacity duration-300",
@@ -77,7 +100,7 @@ export function ServicesGrid() {
                   />
                   <span
                     className={cn(
-                      "inline-flex size-14 items-center justify-center rounded-xl transition-colors duration-300",
+                      "inline-flex size-14 items-center justify-center rounded-xl transition-[color,background-color,transform] duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110",
                       featured
                         ? "bg-white/15 text-white"
                         : "bg-[#eef2ff] text-[#2f56d8] group-hover:bg-white/15 group-hover:text-white dark:bg-white/10 dark:text-[#7c9bff]",
