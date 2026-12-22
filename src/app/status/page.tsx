@@ -45,7 +45,7 @@ export default function StatusPage() {
         description="Service commitments for hosted and supported clients, and how to contact us about an incident."
       />
 
-      <Section surface="tint" className="py-14 md:py-20">
+      <Section surface="tint" className="py-16 md:py-24">
         <div className="container-page">
           <div className="mx-auto max-w-4xl">
             <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface shadow-ambient">

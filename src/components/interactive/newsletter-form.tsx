@@ -86,7 +86,7 @@ export function NewsletterForm({ source = "site" }: { source?: string }) {
         <Button
           type="submit"
           disabled={status === "sending"}
-          className="h-12 shrink-0 rounded-full bg-foreground px-5 font-semibold text-background shadow-none! hover:bg-foreground/85 motion-safe:hover:translate-y-0 sm:h-10 dark:hover:bg-foreground/85"
+          className="h-12 shrink-0 motion-safe:hover:translate-y-0 sm:h-10"
         >
           {status === "sending" ? (
             <>

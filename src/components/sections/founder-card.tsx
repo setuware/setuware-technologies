@@ -69,7 +69,7 @@ export function FounderCard({ person }: { person: TeamMember }) {
     <article
       aria-labelledby="founder-name"
       className={cn(
-        "relative overflow-hidden rounded-[1.75rem] border border-border bg-surface",
+        "relative overflow-hidden rounded-3xl border border-border bg-surface",
         LIGHT_CARD_SHADOW,
       )}
     >
@@ -120,7 +120,7 @@ export function FounderCard({ person }: { person: TeamMember }) {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
               href={`mailto:${person.email}`}
-              className="w-full rounded-full bg-setu text-white shadow-[0_10px_24px_-10px_rgba(47,86,216,0.8)] hover:bg-setu-dark sm:w-auto"
+              className="w-full rounded-full sm:w-auto"
             >
               <Mail className="size-4" aria-hidden />
               <span className="sr-only">Email {person.name}: </span>

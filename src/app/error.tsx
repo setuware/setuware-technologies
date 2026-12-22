@@ -30,7 +30,7 @@ export default function Error({
         <RefreshCw className="size-6" aria-hidden />
       </span>
 
-      <h1 className="mt-6 text-2xl font-semibold text-foreground sm:text-3xl">
+      <h1 className="mt-6 heading-section">
         Something went wrong on our side
       </h1>
       <p className="mt-3 text-[1.02rem] leading-relaxed text-muted-foreground">
@@ -45,7 +45,7 @@ export default function Error({
       ) : null}
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button onClick={reset} variant="gradient" size="lg">
+        <Button onClick={reset} size="lg">
           <RefreshCw className="size-4" aria-hidden />
           Try again
         </Button>

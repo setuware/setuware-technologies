@@ -58,32 +58,32 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-[#e3e8f3] bg-[linear-gradient(180deg,#eef3ff_0%,#f8faff_100%)] pb-16 pt-32 md:pb-20 md:pt-40 dark:border-white/10 dark:bg-[linear-gradient(180deg,#0b1230_0%,#070b1c_100%)]">
+      <section className="relative overflow-hidden border-b border-border bg-[linear-gradient(180deg,#eef3ff_0%,#f8faff_100%)] pb-16 pt-32 md:pb-20 md:pt-40 dark:border-white/10 dark:bg-[linear-gradient(180deg,#0b1230_0%,#070b1c_100%)]">
         <div className="container-page relative grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
           <div>
-            <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500 dark:text-slate-400">
-              <Link href="/" className="transition-colors hover:text-[#2f56d8]">
+            <nav aria-label="Breadcrumb" className="mb-6 text-xs text-muted-foreground">
+              <Link href="/" className="transition-colors hover:text-setu">
                 Home
               </Link>
               <span className="mx-1.5" aria-hidden>
                 /
               </span>
-              <Link href="/work" className="transition-colors hover:text-[#2f56d8]">
+              <Link href="/work" className="transition-colors hover:text-setu">
                 Our work
               </Link>
               <span className="mx-1.5" aria-hidden>
                 /
               </span>
-              <span className="text-[#0f1330] dark:text-white">{study.client}</span>
+              <span className="text-foreground">{study.client}</span>
             </nav>
 
-            <p className="text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-[#2f56d8] dark:text-[#7c9bff]">
+            <p className="eyebrow">
               {study.client} · {study.sector} · {study.year}
             </p>
             <h1 className="mt-4 text-4xl font-bold leading-[1.12] tracking-[-0.02em] text-[#0f1330] sm:text-[2.9rem] dark:text-white">
               {study.title}
             </h1>
-            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-muted-foreground">
               {study.summary}
             </p>
 
@@ -108,7 +108,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
                 href={study.website}
                 target="_blank"
                 rel="noopener"
-                className="mt-8 inline-flex h-11 items-center gap-2 rounded-md bg-[#2f56d8] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a]"
+                className="mt-8 btn-sheen relative inline-flex h-11 items-center gap-2 rounded-full bg-setu px-5 text-sm font-semibold text-white transition-colors hover:bg-setu-dark"
               >
                 Visit live site
                 <ArrowUpRight className="size-4" aria-hidden />
@@ -124,12 +124,12 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <Section aria-labelledby="challenge-heading">
         <div className="container-page grid gap-12 lg:grid-cols-[1.45fr_1fr] lg:gap-16">
           <FadeUp y={20}>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               01 · The challenge
             </span>
             <h2
               id="challenge-heading"
-              className="mt-4 font-display text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl"
+              className="mt-4 heading-section"
             >
               The business problem
             </h2>
@@ -170,12 +170,12 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <Section surface="dots" aria-labelledby="approach-heading">
         <div className="container-page">
           <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               02 · Our approach
             </span>
             <h2
               id="approach-heading"
-              className="mt-4 font-display text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl"
+              className="mt-4 heading-section"
             >
               How we delivered it
             </h2>
@@ -187,7 +187,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
                 key={step}
                 className="flex h-full gap-5 rounded-card border border-border bg-surface p-6 shadow-ambient md:p-7"
               >
-                <span className="font-display text-3xl font-semibold leading-none text-setu/35 tabular-nums">
+                <span className="font-display text-3xl font-semibold leading-none text-setu tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="text-[1rem] leading-relaxed text-foreground/85">{step}</span>
@@ -200,12 +200,12 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
       <Section surface="ink" aria-labelledby="results-heading">
         <div className="container-page">
           <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               03 · Results
             </span>
             <h2
               id="results-heading"
-              className="mt-4 font-display text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl"
+              className="mt-4 heading-section"
             >
               Measurable outcomes
             </h2>
@@ -246,7 +246,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2
               id="related-heading"
-              className="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+              className="heading-section"
             >
               Related work
             </h2>
@@ -308,7 +308,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
       <Section surface="grid" className="py-16 md:py-24">
         <FadeUp y={20} className="container-page mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl">
+          <h2 className="heading-section">
             Discuss a similar project
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -319,13 +319,11 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
             <ButtonLink
               href={primaryService ? `/contact?service=${primaryService.slug}` : "/contact"}
               size="lg"
-              variant="ghost"
-              className="rounded-full bg-setu font-semibold text-white hover:bg-setu-dark dark:hover:bg-setu-dark"
             >
               Start a similar project
               <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
-            <ButtonLink href="/work" size="lg" variant="secondary" className="rounded-full">
+            <ButtonLink href="/work" size="lg" variant="secondary">
               View all projects
             </ButtonLink>
           </div>

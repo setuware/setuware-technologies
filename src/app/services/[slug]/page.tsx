@@ -181,10 +181,7 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
                     className={cn("h-full rounded-2xl border border-border bg-surface p-6 transition-colors duration-300 hover:border-setu/40 md:p-7", CARD_SHADOW)}
                   >
                     <span
-                      className="inline-flex size-10 items-center justify-center rounded-xl font-mono text-sm font-semibold text-white"
-                      style={{
-                        backgroundImage: `linear-gradient(135deg, ${service.accent[0]}, ${service.accent[1]})`,
-                      }}
+                      className="inline-flex size-10 items-center justify-center rounded-xl bg-setu/10 font-mono text-sm font-semibold text-setu"
                       aria-hidden
                     >
                       {String(index + 1).padStart(2, "0")}
@@ -232,7 +229,7 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
         <div className="container-page grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <FadeUp className={cn("flex flex-col gap-8 rounded-2xl border border-border bg-surface p-6 md:p-8", CARD_SHADOW)}>
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+              <span className="eyebrow">
                 Technologies
               </span>
               <h2 className="mt-3 font-display text-2xl font-semibold text-foreground">
@@ -271,13 +268,13 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
             ) : null}
           </FadeUp>
 
-          <FadeUp delay={0.1} className="relative overflow-hidden rounded-[1.4rem] bg-black p-6 text-white md:p-8">
+          <FadeUp delay={0.1} className="relative overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#0b0f2a,#142257)] p-6 text-white md:p-8">
             <div
               className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-setu/30 blur-3xl"
               aria-hidden
             />
             <div className="relative flex h-full flex-col">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+              <span className="eyebrow">
                 Pricing and timeline
               </span>
               <h2 id="pricing-heading" className="sr-only">
@@ -405,10 +402,10 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
         <Section aria-labelledby="faq-heading">
           <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
             <FadeUp className="lg:sticky lg:top-28 lg:self-start">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">FAQ</span>
+              <span className="eyebrow">FAQ</span>
               <h2
                 id="faq-heading"
-                className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.2rem]"
+                className="mt-3 heading-section"
               >
                 Frequently asked questions
               </h2>
@@ -461,7 +458,7 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
 
       <Section aria-labelledby="final-cta-heading">
         <div className="container-page">
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-setu px-6 py-12 text-white sm:px-10 md:px-14 md:py-16">
+          <div className="relative overflow-hidden rounded-3xl bg-setu px-6 py-12 text-white sm:px-10 md:px-14 md:py-16">
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" aria-hidden />
             <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
@@ -534,10 +531,10 @@ function SectionIntro({
 }) {
   return (
     <FadeUp className="max-w-2xl">
-      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">{eyebrow}</span>
+      <span className="eyebrow">{eyebrow}</span>
       <h2
         id={id}
-        className="mt-3 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.2rem]"
+        className="mt-3 heading-section"
       >
         {title}
       </h2>
@@ -594,7 +591,7 @@ function Hero({
         <div className="grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14">
           <div className="min-w-0">
             <FadeUp immediate className="flex items-center gap-3">
-              <ServiceIcon name={service.icon} accent={service.accent} className="size-10" size={19} />
+              <ServiceIcon name={service.icon} className="size-10" size={19} />
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
                 {groupLabel ? `${groupLabel} · ` : ""}
                 {service.name}
@@ -645,7 +642,7 @@ function Hero({
             {/* A large photo panel, with the service's motion graphic as an
                 inset card overlapping its lower-left corner. */}
             <div className="relative">
-              <figure className="relative aspect-[4/3] overflow-hidden rounded-[1.6rem] bg-[#0b1020] shadow-2xl ring-1 ring-black/5 lg:aspect-[5/4]">
+              <figure className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#0b1020] shadow-2xl ring-1 ring-black/5 lg:aspect-[5/4]">
                 <Image
                   src={photo.src}
                   alt={photo.alt}
@@ -694,7 +691,7 @@ function ProcessTimeline({ service }: { service: Service }) {
     <Section surface="ink" aria-labelledby="process-heading">
       <div className="container-page relative grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+          <span className="eyebrow">
             Our process
           </span>
           <TextReveal
@@ -723,7 +720,7 @@ function ProcessTimeline({ service }: { service: Service }) {
               {index < steps.length - 1 ? (
                 <span className="absolute left-[1.1875rem] top-11 bottom-0 w-px bg-white/15" aria-hidden />
               ) : null}
-              <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-setu/60 bg-[#05070d] font-mono text-sm text-setu">
+              <span className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-setu/60 bg-[#0b0f2a] font-mono text-sm text-setu">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="flex-1 rounded-2xl border border-white/10 bg-white/[0.04] p-5">

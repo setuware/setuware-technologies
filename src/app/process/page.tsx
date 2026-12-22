@@ -248,12 +248,11 @@ export default function ProcessPage() {
           <ButtonLink
             href="/contact"
             size="lg"
-            className="rounded-full bg-setu text-white shadow-none hover:bg-setu-dark"
           >
             Book a consultation
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href="/estimate" size="lg" variant="secondary" className="rounded-full">
+          <ButtonLink href="/estimate" size="lg" variant="secondary">
             Get an instant estimate
           </ButtonLink>
         </div>
@@ -361,7 +360,7 @@ export default function ProcessPage() {
                   href={`/services/${service.slug}`}
                   className={cn(CARD, CARD_HOVER, "group flex h-full items-center gap-4 p-5")}
                 >
-                  <ServiceIcon name={service.icon} accent={service.accent} size={18} className="size-11" />
+                  <ServiceIcon name={service.icon} size={18} className="size-11" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-muted-foreground transition-colors group-hover:text-setu">
                       {service.name}
@@ -380,7 +379,7 @@ export default function ProcessPage() {
           </Stagger>
 
           <FadeUp y={16} className="mt-10 flex justify-center">
-            <ButtonLink href="/estimate" variant="secondary" className="rounded-full">
+            <ButtonLink href="/estimate" variant="secondary">
               Estimate your timeline
               <ArrowRight className="size-4" aria-hidden />
             </ButtonLink>
@@ -400,7 +399,6 @@ export default function ProcessPage() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <ButtonLink
                 href="/pricing#care"
-                className="rounded-full bg-setu text-white shadow-none hover:bg-setu-dark"
               >
                 View maintenance plans
                 <ArrowRight className="size-4" aria-hidden />

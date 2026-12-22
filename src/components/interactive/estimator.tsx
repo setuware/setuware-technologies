@@ -462,7 +462,7 @@ function QuoteSummary({
                 type="submit"
                 block
                 disabled={status === "sending"}
-                className="mt-1 rounded-full bg-foreground text-background shadow-none hover:bg-foreground/85"
+                className="mt-1"
               >
                 {status === "sending" ? (
                   <>

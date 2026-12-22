@@ -173,7 +173,7 @@ export function SkillsGap() {
                   One office in Gurugram.
                 </TextReveal>
                 <br />
-                <span className="text-[#3fd0ee]">
+                <span className="text-[#9db4ff]">
                   <TextReveal as="span" delay={0.32}>
                     Every skill your project needs.
                   </TextReveal>
@@ -193,7 +193,7 @@ export function SkillsGap() {
                   <Magnetic strength={0.3}>
                     <Link
                       href="/contact"
-                      className="group inline-flex h-12 items-center gap-2 rounded-full bg-setu px-7 text-[15px] font-semibold text-white shadow-[0_12px_40px_-12px_rgba(47,86,216,0.8)] transition-colors hover:bg-[#2448c0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-[calc(var(--s)*56)] lg:px-[calc(var(--s)*32)] lg:text-[calc(var(--s)*16)]"
+                      className="group btn-sheen relative inline-flex h-12 items-center gap-2 rounded-full bg-setu px-7 text-[15px] font-semibold text-white shadow-[0_12px_40px_-12px_rgba(47,86,216,0.8)] transition-colors hover:bg-[#2448c0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:h-[calc(var(--s)*56)] lg:px-[calc(var(--s)*32)] lg:text-[calc(var(--s)*16)]"
                     >
                       Work with us
                       <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />

@@ -35,7 +35,7 @@ const PROFILES: { label: string; href?: string; Icon: SocialIcon; note: string }
 ];
 
 const EYEBROW = "text-xs font-semibold uppercase tracking-[0.18em] text-setu";
-const H2 = "mt-4 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.4rem]";
+const H2 = "mt-3 heading-section";
 
 export default function FounderProfile() {
   const profiles = PROFILES.filter((p): p is typeof p & { href: string } => Boolean(p.href));
@@ -124,10 +124,10 @@ export default function FounderProfile() {
       </section>
 
       {profiles.length > 0 ? (
-        <Section>
+        <Section surface="grid">
           <div className="container-page">
             <div className="max-w-2xl">
-              <span className={EYEBROW}>Elsewhere</span>
+              <span className="eyebrow">Elsewhere</span>
               <h2 className={H2}>Find {founder.name} online</h2>
             </div>
             <Stagger className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -163,7 +163,7 @@ export default function FounderProfile() {
         </Section>
       ) : null}
 
-      <Section className="border-t border-border">
+      <Section surface="dots">
         <div className="container-page">
           <FadeUp
             y={24}

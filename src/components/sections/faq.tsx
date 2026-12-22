@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { AccordionRoot, AccordionRow } from "@/components/ui/accordion";
 import { TextReveal } from "@/components/motion/text-reveal";
 import { FadeUp } from "@/components/motion/primitives";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
+import { Eyebrow } from "@/components/sections/home/shared";
 
 /**
  * Questions in two balanced columns of hairline rows. Rows are
@@ -66,18 +68,20 @@ export interface FaqProps {
 /** Homepage FAQ: a short heading row above the two-column list. */
 export function Faq({ items = faqs }: FaqProps) {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-background py-16 md:py-20">
+    <section id="faq" aria-labelledby="faq-title" className="relative isolate overflow-hidden bg-surface py-16 md:py-24">
+      <SectionBackdrop pattern="dots" />
       <div className="container-page">
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
           <div>
+            <Eyebrow>FAQ</Eyebrow>
             <TextReveal
               id="faq-title"
-              className="font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.2rem]"
+              className="mt-3 heading-section"
             >
               Frequently asked questions
             </TextReveal>
             <FadeUp delay={0.2} y={16}>
-              <p className="mt-2 max-w-md text-[0.9rem] leading-relaxed text-muted-foreground">
+              <p className="mt-2 max-w-md text-base leading-relaxed text-muted-foreground">
                 Pricing, timelines, ownership and support, answered briefly.
               </p>
             </FadeUp>

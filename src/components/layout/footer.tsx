@@ -174,7 +174,7 @@ export async function Footer() {
         <FadeUp y={24}>
           <section
             aria-labelledby="footer-cta-title"
-            className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b1020] px-6 py-10 sm:px-10 md:py-14 lg:px-14"
+            className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1020] px-6 py-10 sm:px-10 md:py-14 lg:px-14"
           >
             <HeroBackdrop sources={pageVideo("process").sources} poster={pageVideo("process").poster} tone="dark" lazy />
             <div
@@ -192,7 +192,7 @@ export async function Footer() {
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-24 -top-32 size-[28rem] rounded-full bg-[#2f56d8]/20 blur-[110px]"
+              className="pointer-events-none absolute -right-24 -top-32 size-[28rem] rounded-full bg-setu/20 blur-[110px]"
             />
 
             <div className="relative grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:gap-12">
@@ -236,7 +236,7 @@ export async function Footer() {
             <ul className="relative mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/70 sm:flex-row sm:flex-wrap sm:gap-x-8">
               {PROMISES.map((promise) => (
                 <li key={promise} className="inline-flex items-center gap-2.5">
-                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#2f56d8]/15 text-[#7b9bff]">
+                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-setu/15 text-[#7b9bff]">
                     <Check className="size-3" strokeWidth={3} aria-hidden />
                   </span>
                   {promise}

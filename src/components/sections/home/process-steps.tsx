@@ -3,19 +3,21 @@ import Image from "next/image";
 import { FadeUp, LineGrow, PopIn, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { processSteps } from "@/lib/content";
 import { Eyebrow, SectionTitle } from "./shared";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { PROCESS_PHOTOS } from "./copy";
 
 /** Six-step delivery process with circular photography, reference-style. */
 export function ProcessSteps() {
   return (
-    <section id="process" className="relative overflow-hidden bg-white py-20 dark:bg-surface lg:py-28">
+    <section id="process" className="relative isolate overflow-hidden bg-surface py-16 md:py-24">
+      <SectionBackdrop pattern="circuit" />
       <div className="container-figma">
         <FadeUp className="mx-auto max-w-[44rem] text-center">
           <Eyebrow className="justify-center">A refined process</Eyebrow>
           <SectionTitle>
-            How we take your project from idea to <span className="text-[#2f56d8] dark:text-[#7c9bff]">launch</span>
+            How we take your project from idea to <span className="text-setu">launch</span>
           </SectionTitle>
-          <p className="mt-4 text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+          <p className="mt-4 text-[1.02rem] leading-relaxed text-muted-foreground">
             A clear, six-step delivery process with a defined output at every stage, so you always
             know what is happening and what comes next.
           </p>
@@ -35,9 +37,9 @@ export function ProcessSteps() {
                 </span>
                 </PopIn>
               </div>
-              <h3 className="mt-6 text-[1.1rem] font-bold text-[#0f1330] dark:text-white"><span className="sr-only">Step {i + 1}: </span>{step.title}</h3>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#2f56d8] dark:text-[#7c9bff]">{step.duration}</p>
-              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-[#5a6180] dark:text-white/65">{step.description}</p>
+              <h3 className="mt-6 text-[1.1rem] font-bold text-foreground"><span className="sr-only">Step {i + 1}: </span>{step.title}</h3>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-setu">{step.duration}</p>
+              <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-muted-foreground">{step.description}</p>
             </StaggerItem>
           ))}
         </Stagger>

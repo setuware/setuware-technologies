@@ -20,6 +20,7 @@ import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { servicePhotos } from "@/lib/service-photos";
 import { cn } from "@/lib/utils";
 import { CircuitLines, Eyebrow, SectionTitle } from "./shared";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { SERVICE_CARDS } from "./copy";
 
 const ICONS: Partial<Record<IconName, LucideIcon>> = {
@@ -37,19 +38,20 @@ const ICONS: Partial<Record<IconName, LucideIcon>> = {
 /** White service cards with one blue highlighted card, each with a photo of the work. */
 export function ServicesGrid() {
   return (
-    <section id="services" className="relative overflow-hidden bg-[#f4f6fc] py-20 dark:bg-surface-2 lg:py-28">
+    <section id="services" className="relative isolate overflow-hidden bg-background py-16 md:py-24">
+      <SectionBackdrop pattern="grid" />
       <CircuitLines className="absolute -right-10 top-10 hidden w-[26rem] text-[#2f56d8]/10 lg:block" />
       <div className="container-figma relative">
         <FadeUp className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[44rem]">
             <Eyebrow>All services</Eyebrow>
             <SectionTitle>
-              Digital services for <span className="text-[#2f56d8] dark:text-[#7c9bff]">every stage of growth</span>
+              Digital services for <span className="text-setu">every stage of growth</span>
             </SectionTitle>
           </div>
           <Link
             href="/services"
-            className="group inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-full bg-[#2f56d8] px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 lg:self-auto"
+            className="group btn-sheen relative inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-full bg-setu px-6 text-sm font-semibold text-white transition-colors hover:bg-setu-dark lg:self-auto"
           >
             View all services
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -69,7 +71,7 @@ export function ServicesGrid() {
                     "group relative flex h-full flex-col overflow-hidden rounded-2xl border p-7 transition-all duration-300 hover:-translate-y-1",
                     featured
                       ? "border-transparent bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8_60%,#1e3a8a)] text-white shadow-[0_24px_50px_-24px_rgba(29,78,216,0.8)]"
-                      : "border-[#e3e8f5] bg-white text-[#0f1330] shadow-[0_10px_30px_-22px_rgba(15,19,48,0.35)] hover:border-transparent hover:bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8_60%,#1e3a8a)] hover:text-white hover:shadow-[0_24px_50px_-24px_rgba(29,78,216,0.8)] dark:border-white/10 dark:bg-surface dark:text-white",
+                      : "border-border bg-white text-[#0f1330] shadow-[0_10px_30px_-22px_rgba(15,19,48,0.35)] hover:border-transparent hover:bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8_60%,#1e3a8a)] hover:text-white hover:shadow-[0_24px_50px_-24px_rgba(29,78,216,0.8)] dark:border-white/10 dark:bg-surface dark:text-white",
                   )}
                 >
                   {photo ? (

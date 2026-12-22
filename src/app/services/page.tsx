@@ -84,7 +84,7 @@ export default function ServicesPage() {
                 </span>
                 <h2
                   id={`${group.id}-heading`}
-                  className="mt-4 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.2rem]"
+                  className="mt-4 heading-section"
                 >
                   {group.title}
                 </h2>
@@ -112,13 +112,13 @@ export default function ServicesPage() {
       <Section surface="ink" aria-labelledby="not-sure-heading">
         <div className="container-page grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               Expert guidance
             </span>
             <TextReveal
               as="h2"
               id="not-sure-heading"
-              className="mt-4 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.4rem]"
+              className="mt-4 heading-section"
             >
               {"Not sure which service is right for you?"}
             </TextReveal>

@@ -21,6 +21,7 @@ import { ServiceIcon } from "@/components/ui/service-icon";
 import { IndustryIcon } from "@/components/ui/industry-icon";
 import { EASE_OUT } from "@/components/motion/ease";
 import {
+  navLinks,
   menuItems,
   type NavEntry,
   type NavIcon,
@@ -63,7 +64,7 @@ export function NavItemIcon({ icon, compact = false }: { icon: NavIcon; compact?
   const box = compact ? "size-8 rounded-lg" : "size-9 rounded-[10px]";
   const glyph = compact ? 15 : 17;
   if (icon.kind === "service") {
-    return <ServiceIcon name={icon.name} accent={icon.accent} className={box} size={glyph} />;
+    return <ServiceIcon name={icon.name} className={box} size={glyph} />;
   }
   if (icon.kind === "industry") {
     return <IndustryIcon name={icon.name} className={box} size={glyph} />;
@@ -80,6 +81,11 @@ export function NavItemIcon({ icon, compact = false }: { icon: NavIcon; compact?
     </span>
   );
 }
+
+/** Pages with their own top-level link; a menu listing them too stays unlit. */
+const plainLinks = new Set(
+  navLinks.flatMap((entry) => (entry.kind === "link" ? [entry.href] : [])),
+);
 
 const panelVariants: Variants = {
   closed: {
@@ -223,7 +229,8 @@ export function DesktopMenus({ entries, openId, onOpenChange, isActive }: Deskto
 
         const open = openId === entry.id;
         const active =
-          isActive(entry.href) || menuItems(entry).some((item) => isActive(item.href));
+          isActive(entry.href) ||
+          menuItems(entry).some((item) => isActive(item.href) && !plainLinks.has(item.href));
         const panelId = `nav-panel-${entry.id}`;
 
         return (

@@ -299,7 +299,7 @@ export function ContactForm() {
 
       <Honeypot name="contact-honeypot" />
 
-      <Button type="submit" variant="gradient" size="lg" disabled={status === "sending"}>
+      <Button type="submit" size="lg" disabled={status === "sending"}>
         {status === "sending" ? (
           <>
             <Loader2 className="size-4 animate-spin" aria-hidden />

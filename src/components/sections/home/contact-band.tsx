@@ -3,6 +3,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/interactive/contact-form";
 import { FadeUp } from "@/components/motion/primitives";
 import { site } from "@/lib/site";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { Eyebrow, SectionTitle } from "./shared";
 
 /** Lead form beside a blue contact panel. */
@@ -17,12 +18,13 @@ export function ContactBand() {
   ];
 
   return (
-    <section id="contact" className="relative bg-[#f4f6fc] py-20 dark:bg-surface-2 lg:py-28">
-      <div className="container-figma grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+    <section id="contact" className="relative isolate overflow-hidden bg-background py-16 md:py-24">
+      <SectionBackdrop pattern="circuit" />
+      <div className="container-figma grid items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
         <FadeUp className="rounded-3xl bg-white p-6 shadow-[0_30px_60px_-40px_rgba(15,19,48,0.45)] sm:p-10 dark:bg-surface">
           <Eyebrow>Contact us</Eyebrow>
-          <SectionTitle className="!text-[1.8rem] sm:!text-[2.2rem]">Tell us about your project</SectionTitle>
-          <p className="mt-3 text-[0.98rem] text-[#5a6180] dark:text-white/70">
+          <SectionTitle>Tell us about your project</SectionTitle>
+          <p className="mt-3 text-[0.98rem] text-muted-foreground">
             Share a few details and we will reply within one business day with next steps.
           </p>
           <div className="mt-8">

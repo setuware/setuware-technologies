@@ -65,7 +65,7 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
       <article>
         <header className="relative isolate overflow-hidden border-b border-border bg-[linear-gradient(180deg,#f6f9fc_0%,#ffffff_100%)] pb-12 pt-28 dark:bg-[linear-gradient(180deg,#0b0e18_0%,#070910_100%)] md:pt-36">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -left-[10%] -top-[20%] h-[60%] w-[55%] rounded-full bg-[#2f56d8]/[0.10] blur-3xl" />
+            <div className="absolute -left-[10%] -top-[20%] h-[60%] w-[55%] rounded-full bg-setu/[0.10] blur-3xl" />
             <div className="absolute -right-[10%] top-[10%] h-[50%] w-[45%] rounded-full bg-[#3b82f6]/[0.08] blur-3xl" />
           </div>
 
@@ -121,7 +121,7 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
           </div>
         </header>
 
-        <Section className="py-14 md:py-20">
+        <Section className="py-16 md:py-24">
           {/* Same column as the header: 44rem is roughly 68ch at the body size. */}
           <div className="container-page">
             <div className="mx-auto max-w-[44rem]">
@@ -161,15 +161,15 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
         </Section>
       </article>
 
-      <Section surface="ink" className="py-16 md:py-20" aria-labelledby="newsletter-heading">
+      <Section surface="ink" className="py-16 md:py-24" aria-labelledby="newsletter-heading">
         <div className="container-page grid gap-8 md:grid-cols-[1fr_1fr] md:items-center md:gap-12">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               Newsletter
             </span>
             <h2
               id="newsletter-heading"
-              className="mt-3 font-display text-3xl font-semibold leading-[1.15] text-foreground"
+              className="mt-3 heading-section"
             >
               Insights, once a month
             </h2>
@@ -187,7 +187,7 @@ export default async function PostArticle({ params }: { params: Promise<{ slug: 
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2
                 id="related-heading"
-                className="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+                className="heading-section"
               >
                 Related articles
               </h2>

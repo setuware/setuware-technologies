@@ -49,7 +49,7 @@ export function ServiceCard({
     <SpotlightCard
       tilt={3}
       className={cn(
-        "h-full overflow-hidden rounded-[1.4rem] border border-border bg-surface shadow-ambient transition-colors duration-300 hover:border-setu/50",
+        "h-full overflow-hidden rounded-2xl border border-border bg-surface shadow-ambient transition-colors duration-300 hover:border-setu/50",
         className,
       )}
     >
@@ -73,7 +73,6 @@ export function ServiceCard({
           />
           <ServiceIcon
             name={service.icon}
-            accent={service.accent}
             className="absolute bottom-4 left-5 size-11 shadow-lg ring-1 ring-white/25 md:left-6"
             size={21}
           />

@@ -186,7 +186,7 @@ export function ServicesDark() {
   return (
     <section
       id="services"
-      className="relative isolate overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f6f9fc,var(--background))] py-20 md:py-28 dark:bg-[linear-gradient(180deg,var(--background-subtle),var(--background))]"
+      className="relative isolate overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f6f9fc,var(--background))] py-16 md:py-24 dark:bg-[linear-gradient(180deg,var(--background-subtle),var(--background))]"
     >
       <LightSectionBackdrop variant="services" />
 
@@ -195,7 +195,7 @@ export function ServicesDark() {
           <div className="max-w-xl">
             <TextReveal
               as="h2"
-              className="font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.6rem]"
+              className="heading-section"
             >
               Ten services, one team in Gurugram
             </TextReveal>
@@ -279,7 +279,7 @@ export function ServicesDark() {
                     tilt={5}
                     glow="rgba(47,86,216,0.12)"
                     className={cn(
-                      "h-full overflow-hidden rounded-[1.4rem] border border-border bg-surface text-foreground",
+                      "h-full overflow-hidden rounded-2xl border border-border bg-surface text-foreground",
                       LIGHT_CARD_SHADOW,
                     )}
                   >
@@ -293,7 +293,7 @@ export function ServicesDark() {
                     >
                       {/* Photo, inset in the card like a framed print. */}
                       <span
-                        className="relative block aspect-[16/10] shrink-0 overflow-hidden rounded-[1rem] bg-surface-2"
+                        className="relative block aspect-[16/10] shrink-0 overflow-hidden rounded-2xl bg-surface-2"
                         aria-hidden
                       >
                         <Image
@@ -316,7 +316,6 @@ export function ServicesDark() {
                       <div className="relative flex flex-1 flex-col px-5 pb-5">
                         <ServiceIcon
                           name={service.icon}
-                          accent={service.accent}
                           className="-mt-[1.375rem] size-11 shadow-[0_8px_20px_-6px_rgb(var(--shadow-color)/0.35)] ring-4 ring-surface"
                           size={22}
                         />

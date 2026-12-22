@@ -2,6 +2,8 @@ import { ArrowRight, Phone } from "lucide-react";
 
 import { site } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/button";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
+import { BLUE_GRADIENT } from "@/components/sections/home/shared";
 
 export interface CtaBandProps {
   title?: string;
@@ -17,9 +19,10 @@ export function CtaBand({
   primaryLabel = "Book a consultation",
 }: CtaBandProps) {
   return (
-    <section className="relative bg-background-subtle py-14 md:py-20">
+    <section className="relative isolate overflow-hidden bg-background-subtle py-16 md:py-24">
+      <SectionBackdrop pattern="grid" />
       <div className="container-page">
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,#1d3a99,#007891_45%,#1d4ed8)] shadow-[0_30px_60px_-30px_rgb(0_137_169/0.6)]">
+        <div className={`relative isolate overflow-hidden rounded-3xl ${BLUE_GRADIENT}`}>
           <div
             className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-white/20 blur-3xl"
             aria-hidden
@@ -31,7 +34,7 @@ export function CtaBand({
 
           <div className="relative px-6 py-14 md:px-12 md:py-16">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-semibold leading-tight text-white sm:text-4xl">
+              <h2 className="heading-section text-white">
                 {title}
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/85">

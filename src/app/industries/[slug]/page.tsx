@@ -94,13 +94,11 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
           <ButtonLink
             href="/book"
             size="lg"
-            variant="ghost"
-            className="rounded-full bg-setu font-semibold text-white hover:bg-setu-dark dark:hover:bg-setu-dark"
           >
             Book a consultation
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href="/estimate" size="lg" variant="secondary" className="rounded-full">
+          <ButtonLink href="/estimate" size="lg" variant="secondary">
             Get an instant estimate
           </ButtonLink>
         </div>
@@ -110,12 +108,12 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
       <Section surface="grid" aria-labelledby="overview-heading">
         <div className="container-page grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div className="min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <span className="eyebrow">
               Overview
             </span>
             <h2
               id="overview-heading"
-              className="mt-4 text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl"
+              className="mt-4 heading-section"
             >
               {industry.overview.title}
             </h2>
@@ -137,9 +135,9 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
           <Reveal className="relative min-w-0">
             <div
               aria-hidden
-              className="absolute -inset-3 -z-10 rounded-[2rem] bg-[linear-gradient(135deg,rgba(47,86,216,0.18),rgba(59,130,246,0.08)_60%,transparent)] blur-xl"
+              className="absolute -inset-3 -z-10 rounded-3xl bg-[linear-gradient(135deg,rgba(47,86,216,0.18),rgba(59,130,246,0.08)_60%,transparent)] blur-xl"
             />
-            <figure className="relative aspect-[3/2] overflow-hidden rounded-[1.6rem] bg-[#0b1020] shadow-2xl ring-1 ring-black/5">
+            <figure className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-[#0b1020] shadow-2xl ring-1 ring-black/5">
               <Image
                 src={industry.image.src}
                 alt={industry.image.alt}
@@ -216,7 +214,7 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
                   >
                     <div className="flex items-start justify-between gap-4">
                       {service ? (
-                        <ServiceIcon name={service.icon} accent={service.accent} className="size-11" size={20} />
+                        <ServiceIcon name={service.icon} className="size-11" size={20} />
                       ) : null}
                       <span className="font-mono text-xs font-semibold text-setu">
                         {String(index + 1).padStart(2, "0")}
@@ -273,12 +271,12 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
       <Section surface="ink" aria-labelledby="features-heading">
         <div className="container-page grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
           <div className="min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+            <span className="eyebrow">
               Typical features
             </span>
             <h2
               id="features-heading"
-              className="mt-4 text-3xl font-semibold leading-[1.15] text-foreground sm:text-4xl"
+              className="mt-4 heading-section"
             >
               Features commonly included
             </h2>

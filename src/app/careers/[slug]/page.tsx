@@ -30,6 +30,7 @@ import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { BLUE_GRADIENT, CircuitLines, Eyebrow } from "@/components/sections/home/shared";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { RoleRow } from "../role-row";
 
 export async function generateStaticParams() {
@@ -113,7 +114,7 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="#apply"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+                className="group btn-sheen relative inline-flex h-12 items-center justify-center gap-2 rounded-full bg-setu px-7 text-sm font-semibold text-white transition-colors hover:bg-setu-dark"
               >
                 Apply for this role
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -130,7 +131,8 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
         </div>
       </section>
 
-      <section className="bg-[#f5f7fd] py-16 dark:bg-background md:py-24">
+      <section className="relative isolate overflow-clip bg-background py-16 md:py-24">
+        <SectionBackdrop pattern="grid" />
         <div className="container-figma grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
           <div className="flex min-w-0 flex-col gap-6">
             <RoleList title="What you will do" Icon={ListChecks} items={job.responsibilities} marker="number" />
@@ -141,11 +143,11 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
 
             {job.skills.length > 0 ? (
               <FadeUp y={20}>
-                <div className="rounded-2xl border border-[#e3e8f5] bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
-                  <h2 className="text-xl font-bold text-[#0f1330] dark:text-white">Tools you will use</h2>
+                <div className="rounded-2xl border border-border bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
+                  <h2 className="text-xl font-bold text-foreground">Tools you will use</h2>
                   <ul className="mt-5 flex flex-wrap gap-2" aria-label="Key skills">
                     {job.skills.map((skill) => (
-                      <li key={skill} className="rounded-full border border-[#2f56d8]/20 bg-[#2f56d8]/[0.06] px-3.5 py-1.5 text-sm font-medium text-[#1d4ed8] dark:text-[#9db4ff]">
+                      <li key={skill} className="rounded-full border border-[#2f56d8]/20 bg-setu/[0.06] px-3.5 py-1.5 text-sm font-medium text-setu">
                         {skill}
                       </li>
                     ))}
@@ -173,16 +175,16 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
             </FadeUp>
 
             <FadeUp y={24}>
-              <div className="rounded-2xl border border-[#e3e8f5] bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
-                <h2 className="text-xl font-bold text-[#0f1330] dark:text-white">How hiring works</h2>
+              <div className="rounded-2xl border border-border bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
+                <h2 className="text-xl font-bold text-foreground">How hiring works</h2>
                 <ol className="mt-6 grid gap-5 sm:grid-cols-4">
                   {HIRING_STEPS.map((step, index) => (
                     <li key={step.title} className="relative">
                       <span className="inline-flex size-9 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-sm font-bold text-white">
                         {index + 1}
                       </span>
-                      <p className="mt-3 font-semibold text-[#0f1330] dark:text-white">{step.title}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-[#5a6180] dark:text-white/65">{step.body}</p>
+                      <p className="mt-3 font-semibold text-foreground">{step.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                     </li>
                   ))}
                 </ol>
@@ -195,34 +197,34 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
           </div>
 
           <aside id="apply" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start" aria-labelledby="apply-heading">
-            <div className="relative overflow-hidden rounded-2xl border border-[#e3e8f5] bg-white p-6 shadow-[0_30px_60px_-36px_rgba(15,19,48,0.45)] dark:border-white/10 dark:bg-surface md:p-7">
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-white p-6 shadow-[0_30px_60px_-36px_rgba(15,19,48,0.45)] dark:border-white/10 dark:bg-surface md:p-7">
               <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,#3b6cf6,#1d4ed8)]" />
-              <h2 id="apply-heading" className="text-xl font-bold text-[#0f1330] dark:text-white">
+              <h2 id="apply-heading" className="text-xl font-bold text-foreground">
                 Apply for this role
               </h2>
-              <p className="mt-2 text-[0.92rem] leading-relaxed text-[#5a6180] dark:text-white/65">
+              <p className="mt-2 text-[0.92rem] leading-relaxed text-muted-foreground">
                 Takes about two minutes. We reply to every application within five working days.
               </p>
 
               <ApplyForm jobSlug={job.slug} jobTitle={job.title} />
 
-              <p className="mt-4 text-center text-xs text-[#5a6180] dark:text-white/60">
+              <p className="mt-4 text-center text-xs text-muted-foreground">
                 Prefer email?{" "}
                 <a href={applyHref(job)} className="font-semibold text-[#2f56d8] underline-offset-4 hover:underline dark:text-[#9db4ff]">
                   {site.hrEmail}
                 </a>
               </p>
 
-              <dl className="mt-6 flex flex-col gap-2 border-t border-[#e3e8f5] pt-5 text-[0.85rem] dark:border-white/10">
+              <dl className="mt-6 flex flex-col gap-2 border-t border-border pt-5 text-[0.85rem] dark:border-white/10">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#5a6180] dark:text-white/60">Office</dt>
-                  <dd className="text-right font-semibold text-[#0f1330] dark:text-white">
+                  <dt className="text-muted-foreground">Office</dt>
+                  <dd className="text-right font-semibold text-foreground">
                     {site.address.street}, {site.address.city}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#5a6180] dark:text-white/60">Office hours</dt>
-                  <dd className="text-right font-semibold text-[#0f1330] dark:text-white">{site.hours}</dd>
+                  <dt className="text-muted-foreground">Office hours</dt>
+                  <dd className="text-right font-semibold text-foreground">{site.hours}</dd>
                 </div>
               </dl>
             </div>
@@ -236,9 +238,9 @@ export default async function Role({ params }: { params: Promise<{ slug: string 
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <Eyebrow>Keep exploring</Eyebrow>
-                <h2 className="mt-3 text-2xl font-bold text-[#0f1330] dark:text-white sm:text-3xl">Other open roles</h2>
+                <h2 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">Other open roles</h2>
               </div>
-              <Link href="/careers#open-roles" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#2f56d8] dark:text-[#9db4ff]">
+              <Link href="/careers#open-roles" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-setu">
                 All open roles
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
@@ -286,9 +288,9 @@ function RoleList({
 }) {
   return (
     <FadeUp y={20}>
-      <section className="rounded-2xl border border-[#e3e8f5] bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
-        <h2 className="flex items-center gap-3 text-xl font-bold text-[#0f1330] dark:text-white">
-          <span className="inline-flex size-10 items-center justify-center rounded-xl bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#9db4ff]">
+      <section className="rounded-2xl border border-border bg-white p-6 dark:border-white/10 dark:bg-surface md:p-8">
+        <h2 className="flex items-center gap-3 text-xl font-bold text-foreground">
+          <span className="inline-flex size-10 items-center justify-center rounded-xl bg-setu/10 text-setu">
             <Icon className="size-5" aria-hidden />
           </span>
           {title}
@@ -300,7 +302,7 @@ function RoleList({
                 className={
                   marker === "number"
                     ? "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3b6cf6,#1d4ed8)] text-xs font-bold text-white"
-                    : "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#2f56d8]/10 text-[#2f56d8] dark:text-[#9db4ff]"
+                    : "inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-setu/10 text-setu"
                 }
                 aria-hidden
               >
