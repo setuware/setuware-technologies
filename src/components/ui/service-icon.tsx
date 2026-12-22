@@ -34,14 +34,12 @@ const ICONS: Record<IconName, LucideIcon> = {
 
 export interface ServiceIconProps {
   name: IconName;
-  accent: readonly [string, string];
   className?: string;
   size?: number;
 }
 
 export function ServiceIcon({
   name,
-  accent,
   className,
   size = 22,
 }: ServiceIconProps) {
@@ -49,12 +47,9 @@ export function ServiceIcon({
   return (
     <span
       className={cn(
-        "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-white",
+        "inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#3b6cf6,#2448c0)] text-white",
         className,
       )}
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${accent[0]}, ${accent[1]})`,
-      }}
     >
       <Icon size={size} strokeWidth={2} aria-hidden />
     </span>

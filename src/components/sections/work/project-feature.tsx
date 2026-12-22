@@ -27,14 +27,14 @@ export function ProjectFeature({
         </FadeUp>
       ) : null}
       <FadeUp y={24} delay={0.08}>
-        <p className="text-[0.8rem] font-semibold uppercase tracking-[0.08em] text-[#2f56d8] dark:text-[#7c9bff]">
+        <p className="eyebrow">
           {study.sector} · {study.year}
         </p>
         <Heading className="mt-3 text-[1.6rem] font-bold leading-[1.2] tracking-[-0.01em] text-[#0f1330] sm:text-[2rem] dark:text-white">
           {study.client}
         </Heading>
-        <p className="mt-2 text-[1.05rem] font-medium text-slate-700 dark:text-slate-200">{study.title}</p>
-        <p className="mt-4 text-[0.97rem] leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="mt-2 text-[1.05rem] font-medium text-foreground">{study.title}</p>
+        <p className="mt-4 text-[0.97rem] leading-relaxed text-muted-foreground">
           {study.summary}
         </p>
 
@@ -51,11 +51,11 @@ export function ProjectFeature({
           )}
         </ul>
 
-        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#e3e8f3] bg-[#e3e8f3] dark:border-white/10 dark:bg-white/10">
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-[#e3e8f3] dark:border-white/10 dark:bg-white/10">
           {study.results.slice(0, 4).map((metric) => (
             <div key={metric.label} className="flex flex-col-reverse bg-white px-4 py-3.5 dark:bg-[#0d1226]">
-              <dt className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{metric.label}</dt>
-              <dd className="text-lg font-bold text-[#0f1330] dark:text-white">{metric.value}</dd>
+              <dt className="mt-0.5 text-xs text-muted-foreground">{metric.label}</dt>
+              <dd className="text-lg font-bold text-foreground">{metric.value}</dd>
             </div>
           ))}
         </dl>
@@ -63,7 +63,7 @@ export function ProjectFeature({
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link
             href={`/work/${study.slug}`}
-            className="inline-flex h-11 items-center gap-2 rounded-md bg-[#2f56d8] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1e3a8a]"
+            className="btn-sheen relative inline-flex h-11 items-center gap-2 rounded-full bg-setu px-5 text-sm font-semibold text-white transition-colors hover:bg-setu-dark"
           >
             Read the case study
             <ArrowRight className="size-4" aria-hidden />
@@ -73,7 +73,7 @@ export function ProjectFeature({
               href={study.website}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f1330] underline-offset-4 hover:text-[#2f56d8] hover:underline dark:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f1330] underline-offset-4 hover:text-setu hover:underline dark:text-white"
             >
               Visit live site
               <ArrowUpRight className="size-4" aria-hidden />

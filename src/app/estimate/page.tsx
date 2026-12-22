@@ -20,7 +20,7 @@ export default function EstimatePage() {
         description="Pick a service and the features you need. The price updates as you go, and the link keeps your choices."
       />
 
-      <Section className="pb-20 pt-4 md:pb-28 md:pt-6">
+      <Section surface="grid" className="pb-20 pt-4 md:pb-28 md:pt-6">
         <div className="container-page">
           <Estimator />
         </div>

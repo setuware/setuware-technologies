@@ -153,6 +153,199 @@
 }
 
 /*
+ * Section typography. Every section heading and the label above it use these
+ * two, so size, weight and spacing match from page to page.
+ */
+@utility heading-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-setu);
+
+  &::before {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    transform-origin: left;
+    animation: eyebrow-line 2.4s ease-in-out infinite alternate;
+  }
+}
+
+/*
+ * Animated section background (components/ui/section-backdrop.tsx). Glows are
+ * plain radial gradients moved with transforms, so nothing repaints.
+ */
+.section-backdrop {
+  --glow-a: rgb(47 86 216 / 0.2);
+  --glow-b: rgb(56 189 248 / 0.2);
+  --line: rgb(47 86 216 / 0.1);
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  /* Off-screen backdrops are neither painted nor animated. */
+  content-visibility: auto;
+  color: var(--color-setu);
+}
+:is(.dark .section-backdrop, .section-backdrop[data-tone="ink"]) {
+  --glow-a: rgb(59 108 246 / 0.34);
+  --glow-b: rgb(34 160 230 / 0.2);
+  --line: rgb(255 255 255 / 0.055);
+  color: #7b9bff;
+}
+.section-glow {
+  position: absolute;
+  width: 58rem;
+  max-width: 130vw;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+}
+.section-glow-a {
+  left: -16rem;
+  top: -20rem;
+  background: radial-gradient(closest-side, var(--glow-a), transparent);
+  animation: glow-drift-a 18s ease-in-out infinite alternate;
+}
+.section-glow-b {
+  right: -18rem;
+  bottom: -22rem;
+  background: radial-gradient(closest-side, var(--glow-b), transparent);
+  animation: glow-drift-b 22s ease-in-out infinite alternate;
+}
+.section-grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 25%, transparent 100%);
+}
+.section-grid::before {
+  content: "";
+  position: absolute;
+  inset: -56px 0 0 -56px;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: grid-pan 14s linear infinite;
+  will-change: transform;
+}
+.section-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.4px);
+  background-size: 24px 24px;
+  /* Clear in the middle, so the pattern never sits behind reading text. */
+  mask-image: linear-gradient(90deg, #000, transparent 24%, transparent 76%, #000);
+  animation: dots-twinkle 6s ease-in-out infinite;
+}
+.section-circuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.2) 72%, #000);
+}
+@media (max-width: 767px) {
+  .section-circuit {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-trace {
+    display: none;
+  }
+}
+.section-trace {
+  stroke-dasharray: 7 93;
+  animation: trace-run 10s linear infinite;
+}
+
+/* Blue call-to-action panels: the gradient slides slowly. */
+.gradient-pan {
+  background-size: 220% 100%;
+  animation: gradient-pan 12s ease-in-out infinite alternate;
+}
+
+/* Primary buttons: a light sweeps across on hover. */
+.btn-sheen {
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: translateX(-120%) skewX(-12deg);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  animation: sweep 0.9s ease-out;
+}
+
+@keyframes glow-drift-a {
+  to {
+    transform: translate3d(16rem, 9rem, 0) scale(1.15);
+  }
+}
+@keyframes glow-drift-b {
+  to {
+    transform: translate3d(-18rem, -8rem, 0) scale(1.2);
+  }
+}
+@keyframes grid-pan {
+  to {
+    transform: translate3d(56px, 56px, 0);
+  }
+}
+@keyframes dots-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes trace-run {
+  from {
+    stroke-dashoffset: 107;
+  }
+  to {
+    stroke-dashoffset: 7;
+  }
+}
+@keyframes gradient-pan {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes eyebrow-line {
+  from {
+    transform: scaleX(0.45);
+  }
+}
+
+/*
  * Figma scale.
  * The design ships a 1920 frame (1400px content column, 260px gutters) and a
  * 1440 frame that is the same layout scaled to a 1250px column (95px gutters).
@@ -167,7 +360,8 @@
 
 @media (min-width: 1024px) {
   :root {
-    --s: min(1px, calc((100vw - 190px) / 1400));
+    /* Gutters grow from 48px at 1024 to the design's 95px at 1440. */
+    --s: min(1px, calc((77.4vw + 135px) / 1400));
     --figma-col: calc(var(--s) * 1400);
   }
 }
@@ -256,16 +450,23 @@
     }
   }
 
+  /* Same column as the header and home page, so every left edge lines up. */
   .container-page {
     width: 100%;
     margin-inline: auto;
-    max-width: 80rem;
     padding-inline: 1.25rem;
   }
 
   @media (min-width: 768px) {
     .container-page {
       padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      width: var(--figma-col);
+      padding-inline: 0;
     }
   }
 

@@ -20,7 +20,7 @@ const PACKAGE_CTA: Record<string, { href: string; label: string }> = {
 
 export function ProjectPackages({ surface = "grid" }: { surface?: SectionSurface }) {
   return (
-    <Section surface={surface} id="packages" className="py-14 md:py-20">
+    <Section surface={surface} id="packages" className="py-16 md:py-24">
       <div className="container-page">
         <SectionIntro
           compact
@@ -55,7 +55,7 @@ export function ProjectPackages({ surface = "grid" }: { surface?: SectionSurface
 
 export function CarePlans({ surface = "dots" }: { surface?: SectionSurface }) {
   return (
-    <Section surface={surface} id="care" className="py-14 md:py-20">
+    <Section surface={surface} id="care" className="py-16 md:py-24">
       <div className="container-page">
         <SectionIntro
           compact
@@ -125,7 +125,7 @@ export function PlanCard({
       )}
     >
       {plan.highlight ? (
-        <span className="-mx-5 -mt-5 mb-4 flex items-center justify-center gap-1.5 bg-[linear-gradient(90deg,#00657f,#00809d)] py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white md:-mx-6 md:-mt-6">
+        <span className="-mx-5 -mt-5 mb-4 flex items-center justify-center gap-1.5 bg-setu py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white md:-mx-6 md:-mt-6">
           <Sparkles className="size-3" aria-hidden />
           Recommended
         </span>
@@ -177,13 +177,13 @@ export function PlanCard({
 
   if (!plan.highlight) return body;
 
-  // Recommended plan: a slowly rotating cyan gradient shows through a 1.5px
+  // Recommended plan: a slowly rotating blue gradient shows through a 1.5px
   // gap around the card. Reduced motion keeps the gradient, without the spin.
   return (
-    <div className="relative h-full overflow-hidden rounded-2xl p-[1.5px] shadow-[0_1px_2px_rgb(15_23_42/0.05),0_20px_50px_-20px_rgb(0_161_198/0.45)]">
+    <div className="relative h-full overflow-hidden rounded-2xl p-[1.5px] shadow-[0_1px_2px_rgb(15_23_42/0.05),0_20px_50px_-20px_rgb(47_86_216/0.4)]">
       <div
         aria-hidden
-        className="absolute left-1/2 top-1/2 aspect-square w-[250%] -translate-x-1/2 -translate-y-1/2 animate-spin bg-[conic-gradient(from_0deg,#2f56d8,#3b82f6_25%,rgba(47,86,216,0.15)_50%,#22d3ee_75%,#2f56d8)] [animation-duration:7s] motion-reduce:animate-none"
+        className="absolute left-1/2 top-1/2 aspect-square w-[250%] -translate-x-1/2 -translate-y-1/2 animate-spin bg-[conic-gradient(from_0deg,#2f56d8,#3b82f6_25%,rgba(47,86,216,0.15)_50%,#7b9bff_75%,#2f56d8)] [animation-duration:7s] motion-reduce:animate-none"
       />
       <div className="relative h-full">{body}</div>
     </div>

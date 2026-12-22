@@ -43,7 +43,7 @@ export function ScrollProgress() {
         aria-hidden
       >
         <motion.div
-          className="h-full origin-left bg-[#2f56d8] shadow-[0_0_10px_rgba(47,86,216,0.55)]"
+          className="h-full origin-left bg-setu shadow-[0_0_10px_rgba(47,86,216,0.55)]"
           style={{ scaleX: reduce ? scrollYProgress : smooth }}
         />
       </div>

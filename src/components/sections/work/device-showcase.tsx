@@ -43,8 +43,8 @@ export function DeviceShowcase({
         </div>
       </div>
       {photo.mobile ? (
-        <div className="absolute bottom-0 right-0 w-[26%] max-w-[9.5rem] overflow-hidden rounded-[1.4rem] border-[5px] border-[#0f1330] bg-[#0f1330] shadow-[0_24px_50px_-18px_rgba(15,23,60,0.6)]">
-          <div className="relative aspect-[390/780] overflow-hidden rounded-[1rem]">
+        <div className="absolute bottom-0 right-0 w-[26%] max-w-[9.5rem] overflow-hidden rounded-2xl border-[5px] border-[#0f1330] bg-[#0f1330] shadow-[0_24px_50px_-18px_rgba(15,23,60,0.6)]">
+          <div className="relative aspect-[390/780] overflow-hidden rounded-2xl">
             <Image
               src={photo.mobile.src}
               alt=""

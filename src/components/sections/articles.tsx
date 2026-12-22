@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { TextReveal } from "@/components/motion/text-reveal";
 import { FadeUp, ImageReveal, Magnetic } from "@/components/motion/primitives";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
+import { Eyebrow } from "@/components/sections/home/shared";
 
 /** Slow expo-out zoom shared by every card image on hover. */
 const IMAGE_HOVER =
@@ -26,25 +28,19 @@ function TitleArrow() {
 
 function ArticleCard({
   post,
-  lead = false,
   delay = 0,
 }: {
   post: Post;
-  lead?: boolean;
   delay?: number;
 }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group flex h-full flex-col gap-4 rounded-[1rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="group flex h-full flex-col gap-4 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
       <ImageReveal
         delay={delay}
-        className={
-          lead
-            ? "relative aspect-[16/10] rounded-[1rem]"
-            : "relative aspect-[4/3] rounded-[1rem]"
-        }
+        className="relative aspect-[16/10] rounded-2xl"
       >
         {/* ImageReveal's inner layer is unpositioned; `fill` needs a relative parent. */}
         <div className="relative size-full">
@@ -53,23 +49,19 @@ function ArticleCard({
             unoptimized={post.cover.src.startsWith("/media/")}
             alt={post.cover.alt}
             fill
-            sizes={lead ? "(min-width: 768px) 32rem, 90vw" : "(min-width: 768px) 20rem, 90vw"}
+            sizes="(min-width: 768px) 26rem, 90vw"
             className={IMAGE_HOVER}
           />
         </div>
       </ImageReveal>
       <FadeUp delay={delay + 0.2} y={18}>
         <h3
-          className={
-            lead
-              ? "text-[0.98rem] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary"
-              : "text-[0.9rem] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary"
-          }
+          className="text-[1.05rem] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary"
         >
           {post.title}
           <TitleArrow />
         </h3>
-        <time dateTime={post.date} className="mt-2 block text-[11px] text-muted-foreground">
+        <time dateTime={post.date} className="mt-2 block text-xs text-muted-foreground">
           {formatDate(post.date)}
         </time>
       </FadeUp>
@@ -80,37 +72,38 @@ function ArticleCard({
 /**
  * "Articles & insights".
  *
- * One lead article at double width with two beside it, mirroring the design.
- * Only the lead image is sized large; the rest are served at card width so a
- * phone never downloads a desktop-sized asset. Images wipe up into place one
+ * The three latest articles as equal cards. Images wipe up into place one
  * after another; titles follow them.
  */
 export function Articles({ posts }: { posts: readonly Post[] }) {
-  const [lead, ...rest] = posts.slice(0, 3);
+  const latest = posts.slice(0, 3);
 
   return (
-    <section id="blog" aria-labelledby="articles-title" className="bg-background py-20 md:py-24">
+    <section id="blog" aria-labelledby="articles-title" className="relative isolate overflow-hidden bg-background py-16 md:py-24">
+      <SectionBackdrop pattern="grid" />
       <div className="container-page">
+        <div className="flex justify-center">
+          <Eyebrow>Blog</Eyebrow>
+        </div>
         <TextReveal
           id="articles-title"
-          className="text-center font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.4rem]"
+          className="mt-3 text-center heading-section"
         >
           Articles &amp; insights
         </TextReveal>
         <FadeUp delay={0.2} y={18}>
-          <p className="mx-auto mt-4 max-w-xl text-center text-[0.92rem] leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-4 max-w-xl text-center text-base leading-relaxed text-muted-foreground">
             Perspectives on technology, design and digital growth from our
             team.
           </p>
         </FadeUp>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-[1.25fr_1fr_1fr]">
-          <ArticleCard post={lead} lead />
-          {rest.map((post, index) => (
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {latest.map((post, index) => (
             <ArticleCard
               key={post.slug}
               post={post}
-              delay={(index + 1) * 0.12}
+              delay={index * 0.12}
             />
           ))}
         </div>
@@ -119,7 +112,6 @@ export function Articles({ posts }: { posts: readonly Post[] }) {
           <Magnetic strength={0.25}>
             <ButtonLink
               href="/blog"
-              className="rounded-full bg-foreground text-background shadow-none hover:bg-foreground/85"
             >
               View all articles
             </ButtonLink>

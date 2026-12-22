@@ -52,15 +52,15 @@ export function RoleBoard({
                 className={cn(
                   "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.86rem] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f56d8]",
                   active
-                    ? "border-transparent bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] text-white shadow-[0_10px_24px_-12px_rgba(29,78,216,0.9)]"
-                    : "border-[#dfe5f5] bg-white text-[#3b4262] hover:border-[#2f56d8]/40 hover:text-[#2f56d8] dark:border-white/10 dark:bg-surface dark:text-white/75",
+                    ? "border-transparent bg-setu text-white shadow-[0_10px_24px_-12px_rgba(29,78,216,0.9)]"
+                    : "border-[#dfe5f5] bg-white text-[#3b4262] hover:border-[#2f56d8]/40 hover:text-setu dark:border-white/10 dark:bg-surface dark:text-white/75",
                 )}
               >
                 {option}
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-[0.72rem] font-semibold tabular-nums",
-                    active ? "bg-white/20 text-white" : "bg-[#2f56d8]/8 text-[#5a6180] dark:bg-white/10 dark:text-white/60",
+                    active ? "bg-white/20 text-white" : "bg-setu/8 text-[#5a6180] dark:bg-white/10 dark:text-white/60",
                   )}
                 >
                   {count}
@@ -69,7 +69,7 @@ export function RoleBoard({
             );
           })}
         </div>
-        <p className="shrink-0 text-sm text-[#5a6180] dark:text-white/60" aria-live="polite">
+        <p className="shrink-0 text-sm text-muted-foreground" aria-live="polite">
           {filter === "All"
             ? `${roles.length} open ${roles.length === 1 ? "role" : "roles"}`
             : `${visible.length} ${visible.length === 1 ? "role" : "roles"} in ${filter}`}

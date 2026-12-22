@@ -7,6 +7,8 @@ import { cn, formatINR } from "@/lib/utils";
 import { FadeUp, SpotlightCard, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { TextReveal } from "@/components/motion/text-reveal";
 import { InclusionsDisclosure } from "@/components/ui/inclusions-disclosure";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
+import { Eyebrow } from "@/components/sections/home/shared";
 
 /**
  * "Flexible plans" (Figma 24:2682, 24:2733 and cards 24:3062 / 24:3000 / 24:3031).
@@ -90,8 +92,8 @@ function PlanCard({ plan }: { plan: Plan }) {
       tilt={0}
       glow={plan.highlight ? "rgba(255,255,255,0.45)" : "rgba(47,86,216,0.16)"}
       className={cn(
-        "flex flex-col rounded-[20px] border border-[rgba(47,86,216,0.15)] px-6 pb-5 pt-7 text-black transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_24px_48px_-24px_rgba(47,86,216,0.45)] motion-safe:hover:-translate-y-1 dark:text-white",
-        "lg:rounded-[calc(var(--s)*20)] lg:px-[calc(var(--s)*40)] lg:pb-[calc(var(--s)*20)] lg:pt-[calc(var(--s)*32)]",
+        "flex flex-col rounded-2xl border border-[rgba(47,86,216,0.15)] px-6 pb-5 pt-7 text-black transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_24px_48px_-24px_rgba(47,86,216,0.45)] motion-safe:hover:-translate-y-1 dark:text-white",
+        "lg:px-[calc(var(--s)*40)] lg:pb-[calc(var(--s)*20)] lg:pt-[calc(var(--s)*32)]",
         plan.highlight
           ? "bg-[linear-gradient(125deg,#d6def1_0%,#d4e7f4_48%,#d3dbf0_100%)] dark:bg-[linear-gradient(125deg,#1b2c4a_0%,#16384a_48%,#1a2744_100%)]"
           : "bg-[rgba(235,239,248,0.54)] dark:bg-white/5",
@@ -99,7 +101,7 @@ function PlanCard({ plan }: { plan: Plan }) {
     >
       {plan.highlight ? <BorderSweep /> : null}
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[22px] font-extrabold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
+        <h3 className="text-[22px] font-bold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
           {copy.name ?? plan.name}
         </h3>
         {plan.highlight ? (
@@ -115,7 +117,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       {quoted ? null : (
         <p className="mt-5 flex items-baseline gap-2 lg:mt-[calc(var(--s)*22)]">
           <span className="text-[13px] opacity-70 lg:text-[calc(var(--s)*14)]">Starting from</span>
-          <span className="text-[30px] font-extrabold leading-none tracking-[-0.03em] tabular-nums lg:text-[calc(var(--s)*34)]">
+          <span className="text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums lg:text-[calc(var(--s)*34)]">
             {formatINR(plan.setupFrom ?? 0)}
           </span>
         </p>
@@ -124,7 +126,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       <Link
         href={quoted ? "/book" : "/estimate"}
         className={cn(
-          "mt-5 inline-flex h-10 w-full items-center justify-center rounded-[50px] border-[1.5px] border-setu text-[15px] font-semibold leading-[normal] transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu lg:mt-[calc(var(--s)*22)] lg:h-[calc(var(--s)*40)] lg:text-[calc(var(--s)*15)]",
+          "mt-5 inline-flex h-10 w-full items-center justify-center rounded-full border-[1.5px] border-setu text-[15px] font-semibold leading-[normal] transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu lg:mt-[calc(var(--s)*22)] lg:h-[calc(var(--s)*40)] lg:text-[calc(var(--s)*15)]",
           plan.highlight
             ? "bg-setu text-white hover:border-setu-dark hover:bg-setu-dark"
             : "text-black hover:bg-setu hover:text-white dark:text-white",
@@ -180,10 +182,10 @@ function QuotedPlanStrip({ plan }: { plan: Plan }) {
   const features = copy.features ?? plan.features;
 
   return (
-    <article className="flex flex-col gap-4 rounded-[20px] border border-[rgba(47,86,216,0.15)] bg-[rgba(235,239,248,0.54)] px-6 py-6 text-black md:flex-row md:items-start md:justify-between md:gap-10 lg:rounded-[calc(var(--s)*20)] lg:px-[calc(var(--s)*40)] lg:py-[calc(var(--s)*26)] dark:bg-white/5 dark:text-white">
+    <article className="flex flex-col gap-4 rounded-2xl border border-[rgba(47,86,216,0.15)] bg-[rgba(235,239,248,0.54)] px-6 py-6 text-black md:flex-row md:items-start md:justify-between md:gap-10 lg:px-[calc(var(--s)*40)] lg:py-[calc(var(--s)*26)] dark:bg-white/5 dark:text-white">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h3 className="text-[22px] font-extrabold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
+          <h3 className="text-[22px] font-bold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*24)]">
             {copy.name ?? plan.name}
           </h3>
           <p className="text-[14px] tracking-[0.01em] opacity-70 lg:text-[calc(var(--s)*15)]">
@@ -199,12 +201,12 @@ function QuotedPlanStrip({ plan }: { plan: Plan }) {
       </div>
 
       <div className="flex shrink-0 flex-col gap-3 md:items-end lg:gap-[calc(var(--s)*12)]">
-        <p className="text-[22px] font-extrabold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*26)]">
+        <p className="text-[22px] font-bold leading-[normal] tracking-[-0.02em] lg:text-[calc(var(--s)*26)]">
           Custom quote
         </p>
         <Link
           href="/book"
-          className="inline-flex h-10 w-full items-center justify-center rounded-[50px] border-[1.5px] border-setu px-8 text-[15px] font-semibold leading-[normal] text-black transition-[background-color,border-color,color] duration-200 hover:bg-setu hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu md:w-auto lg:h-[calc(var(--s)*40)] lg:px-[calc(var(--s)*34)] lg:text-[calc(var(--s)*15)] dark:text-white"
+          className="inline-flex h-10 w-full items-center justify-center rounded-full border-[1.5px] border-setu px-8 text-[15px] font-semibold leading-[normal] text-black transition-[background-color,border-color,color] duration-200 hover:bg-setu hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-setu md:w-auto lg:h-[calc(var(--s)*40)] lg:px-[calc(var(--s)*34)] lg:text-[calc(var(--s)*15)] dark:text-white"
         >
           Talk to us
         </Link>
@@ -218,19 +220,21 @@ export function FlexiblePlans() {
     <section
       id="pricing"
       aria-labelledby="flexible-plans-title"
-      className="border-t border-border bg-[linear-gradient(180deg,#f6f9fc,var(--background)_85%)] pt-20 md:pt-28 lg:pt-[calc(var(--s)*139)] dark:bg-[linear-gradient(180deg,var(--background-subtle),var(--background)_85%)]"
+      className="relative isolate overflow-hidden bg-surface py-16 md:py-24"
     >
+      <SectionBackdrop pattern="dots" flip />
       <div className="container-figma">
         <div className="mx-auto flex max-w-[807px] flex-col items-center gap-3.5 text-center lg:max-w-[calc(var(--s)*807)] lg:gap-[calc(var(--s)*14)]">
+          <Eyebrow>Pricing</Eyebrow>
           <TextReveal
             as="h2"
             id="flexible-plans-title"
-            className="text-[40px] font-bold leading-[1.2] tracking-[-0.02em] text-black sm:text-[48px] lg:text-[calc(var(--s)*56)] lg:leading-[calc(var(--s)*72)] dark:text-white"
+            className="heading-section"
           >
             Flexible plans
           </TextReveal>
           <FadeUp delay={0.25} y={18}>
-            <p className="text-[15px] font-normal leading-[29px] tracking-[0.02em] text-black opacity-70 lg:text-[calc(var(--s)*15)] lg:leading-[calc(var(--s)*29)] dark:text-white">
+            <p className="text-base leading-relaxed text-muted-foreground">
               Three fixed prices, quoted in writing before we start. All
               prices exclude GST.
             </p>

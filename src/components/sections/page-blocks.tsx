@@ -17,9 +17,9 @@ export const CARD =
 
 /** Hover treatment for cards that are links. */
 export const CARD_HOVER =
-  "transition-[transform,border-color,box-shadow] duration-300 hover:border-setu/45 hover:shadow-[0_1px_2px_rgb(15_23_42/0.04),0_10px_24px_-10px_rgb(0_161_198/0.25),0_30px_60px_-30px_rgb(15_23_42/0.22)] motion-safe:hover:-translate-y-0.5";
+  "transition-[transform,border-color,box-shadow] duration-300 hover:border-setu/45 hover:shadow-[0_1px_2px_rgb(15_23_42/0.04),0_10px_24px_-10px_rgb(47_86_216/0.22),0_30px_60px_-30px_rgb(15_23_42/0.22)] motion-safe:hover:-translate-y-0.5";
 
-/** Rounded cyan tile that holds a lucide icon. */
+/** Rounded blue tile that holds a lucide icon. */
 export function IconTile({
   children,
   className,
@@ -47,7 +47,7 @@ export interface SectionIntroProps {
   id?: string;
   className?: string;
   children?: React.ReactNode;
-  /** Smaller heading and lead, for dense pages such as pricing. */
+  /** Smaller lead, for dense pages such as pricing. */
   compact?: boolean;
 }
 
@@ -69,17 +69,13 @@ export function SectionIntro({
         className,
       )}
     >
-      <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-setu">
-        <span className="h-px w-6 bg-setu/60" aria-hidden />
+      <span className="eyebrow">
         {eyebrow}
       </span>
       <TextReveal
         as="h2"
         id={id}
-        className={cn(
-          "font-display font-semibold leading-tight text-foreground",
-          compact ? "mt-3 text-[1.7rem] sm:text-[2rem]" : "mt-4 text-3xl sm:text-[2.4rem]",
-        )}
+        className="mt-3 heading-section"
       >
         {title}
       </TextReveal>

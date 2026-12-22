@@ -26,7 +26,7 @@ export default function BookPage() {
         description="Pick a 30-minute slot that suits you. Video or phone, whichever you prefer."
       />
 
-      <Section className="pb-20 pt-4 md:pb-28 md:pt-6">
+      <Section surface="grid" className="pb-20 pt-4 md:pb-28 md:pt-6">
         <div className="container-page">
           <BookingWidget />
 

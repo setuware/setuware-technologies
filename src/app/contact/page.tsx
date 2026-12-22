@@ -86,7 +86,7 @@ export default function ContactPage() {
         description="Tell us about your project and our team will respond within one business day."
       />
 
-      <Section surface="tint" className="py-14 md:py-20">
+      <Section surface="tint" className="py-16 md:py-24">
         <div className="container-page grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
           {/* Form */}
           <FadeUp
@@ -95,8 +95,7 @@ export default function ContactPage() {
             immediate
             className={cn(CARD, "p-6 sm:p-8 md:p-10 lg:sticky lg:top-28 lg:self-start")}
           >
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-setu">
-              <span className="h-px w-6 bg-setu/60" aria-hidden />
+            <span className="eyebrow">
               Project brief
             </span>
             <h2 className="mt-3 font-display text-2xl font-semibold text-foreground sm:text-[1.75rem]">

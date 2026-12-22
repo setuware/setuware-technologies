@@ -1,10 +1,10 @@
-import { LineGrow, MaskRise } from "@/components/motion/primitives";
+import { MaskRise } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
 /** Brand blue used across the corporate homepage. */
-export const BLUE_GRADIENT = "bg-[linear-gradient(110deg,#2f56d8,#1d4ed8_55%,#1e3a8a)]";
+export const BLUE_GRADIENT = "gradient-pan bg-[linear-gradient(110deg,#2f56d8,#1d4ed8_35%,#1e3a8a_65%,#2f56d8)]";
 
-/** Small pill + label above section headings. */
+/** Short rule + label above section headings. */
 export function Eyebrow({
   children,
   light = false,
@@ -17,17 +17,11 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "inline-flex items-center gap-2 text-[0.8rem] font-semibold uppercase tracking-[0.08em]",
-        light ? "text-white" : "text-[#2f56d8] dark:text-[#7c9bff]",
+        "eyebrow",
+        light && "text-white",
         className,
       )}
     >
-      <LineGrow
-        className={cn(
-          "inline-block h-[2px] w-7 rounded-full",
-          light ? "bg-[linear-gradient(90deg,#7dd3fc,#ffffff)]" : "bg-[linear-gradient(90deg,#38bdf8,#2f56d8)]",
-        )}
-      />
       {children}
     </p>
   );
@@ -45,8 +39,8 @@ export function SectionTitle({
   return (
     <h2
       className={cn(
-        "mt-3 text-[1.9rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[2.4rem] lg:text-[2.75rem]",
-        light ? "text-white" : "text-[#0f1330] dark:text-white",
+        "mt-3 heading-section",
+        light && "text-white",
         className,
       )}
     >

@@ -131,7 +131,7 @@ function Cursor() {
         style={{ x, y }}
       >
         <motion.div
-          className="size-full rounded-full bg-[#2f56d8] shadow-[0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_4px_rgba(11,16,32,0.3)]"
+          className="size-full rounded-full bg-setu shadow-[0_0_0_1.5px_rgba(255,255,255,0.85),0_1px_4px_rgba(11,16,32,0.3)]"
           initial={false}
           animate={{ scale: dotScale, opacity: shown ? 1 : 0 }}
           transition={STATE_SPRING}

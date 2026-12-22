@@ -14,7 +14,8 @@ import { processSteps } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { FadeUp, useReducedMotionSafe } from "@/components/motion/primitives";
 import { TextReveal } from "@/components/motion/text-reveal";
-import { LIGHT_CARD_SHADOW, LightSectionBackdrop } from "@/components/sections/services-dark";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
+import { LIGHT_CARD_SHADOW } from "@/components/sections/services-dark";
 
 /**
  * "Six steps, from a 30-minute call to three months of support".
@@ -43,15 +44,14 @@ export function ProcessDark() {
   return (
     <section
       id="process"
-      className="relative isolate overflow-hidden border-t border-border bg-background py-20 md:py-28"
+      className="relative isolate overflow-hidden bg-background py-16 md:py-24"
     >
-      <LightSectionBackdrop variant="process" />
-
+      <SectionBackdrop pattern="grid" />
       <div className="container-page relative">
         <div className="mx-auto max-w-2xl text-center">
           <TextReveal
             as="h2"
-            className="font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.6rem]"
+            className="heading-section"
           >
             Six steps, from a 30-minute call to three months of support
           </TextReveal>
@@ -79,7 +79,7 @@ export function ProcessDark() {
           <dl
             ref={listRef}
             className={cn(
-              "overflow-hidden rounded-[1.4rem] border border-border bg-surface",
+              "overflow-hidden rounded-2xl border border-border bg-surface",
               LIGHT_CARD_SHADOW,
             )}
           >

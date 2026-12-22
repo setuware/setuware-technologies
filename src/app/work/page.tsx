@@ -27,7 +27,7 @@ export default function WorkPage() {
         description="Platforms we have designed, built and launched for our clients, each with the brief, our approach and the outcome."
       />
 
-      <Section className="bg-[#f5f7fc] dark:bg-[#080c1c]">
+      <Section surface="grid">
         <div className="container-page flex flex-col gap-20 lg:gap-28">
           {caseStudies.map((study, i) => (
             <ProjectFeature key={study.slug} study={study} reverse={i % 2 === 1} headingLevel="h2" />
@@ -35,11 +35,11 @@ export default function WorkPage() {
         </div>
       </Section>
 
-      <Section surface="dots" className="py-16 md:py-20">
+      <Section surface="dots" className="py-16 md:py-24">
         <FadeUp y={20} className="container-page">
           <div className="mx-auto flex max-w-4xl flex-col items-start gap-8 rounded-card border border-border bg-surface/90 p-7 shadow-ambient backdrop-blur md:flex-row md:items-center md:justify-between md:p-10">
             <div className="max-w-xl">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-setu">
+              <span className="eyebrow">
                 Industries
               </span>
               <h2 className="mt-3 font-display text-2xl font-semibold leading-snug text-foreground sm:text-[1.75rem]">
@@ -53,13 +53,11 @@ export default function WorkPage() {
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto">
               <ButtonLink
                 href="/industries"
-                variant="ghost"
-                className="rounded-full bg-setu font-semibold text-white hover:bg-setu-dark dark:hover:bg-setu-dark"
               >
                 View industries
                 <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
-              <ButtonLink href="/contact" variant="secondary" className="rounded-full">
+              <ButtonLink href="/contact" variant="secondary">
                 Start a project
               </ButtonLink>
             </div>

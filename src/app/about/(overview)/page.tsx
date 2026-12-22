@@ -25,11 +25,12 @@ import { founder } from "@/lib/team";
 import { cn } from "@/lib/utils";
 import { PageHero } from "@/components/layout/page-hero";
 import { FounderCard } from "@/components/sections/founder-card";
-import { LIGHT_CARD_SHADOW, LightSectionBackdrop } from "@/components/sections/services-dark";
+import { LIGHT_CARD_SHADOW } from "@/components/sections/services-dark";
 import { ButtonLink } from "@/components/ui/button";
 import { IndustryIcon } from "@/components/ui/industry-icon";
 import { Section } from "@/components/ui/section";
 import { TextReveal } from "@/components/motion/text-reveal";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import {
   FadeUp,
   ImageReveal,
@@ -99,9 +100,8 @@ const HOW_WE_WORK = [
   },
 ] as const;
 
-const EYEBROW = "text-xs font-semibold uppercase tracking-[0.18em] text-setu";
-const H2 =
-  "mt-4 font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.4rem]";
+const EYEBROW = "eyebrow";
+const H2 = "mt-3 heading-section";
 
 /** One framed photo in the "Who we are" composition. */
 function TeamPhoto({
@@ -158,12 +158,11 @@ export default function AboutPage() {
           <ButtonLink
             href="/contact"
             size="lg"
-            className="rounded-full bg-setu text-white shadow-none hover:bg-setu-dark"
           >
             Book a consultation
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href="/work" size="lg" variant="secondary" className="rounded-full">
+          <ButtonLink href="/work" size="lg" variant="secondary">
             View our work
           </ButtonLink>
         </div>
@@ -194,7 +193,7 @@ export default function AboutPage() {
       </div>
 
       {/* Who we are */}
-      <Section className="overflow-hidden">
+      <Section surface="grid">
         <div className="container-page grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
           <div>
             <span className={EYEBROW}>Who we are</span>
@@ -261,17 +260,14 @@ export default function AboutPage() {
       </Section>
 
       {/* Mission */}
-      <section className="relative overflow-hidden border-y border-setu/15 bg-[linear-gradient(120deg,#effafd,#f6fbfe_55%,#eef6fc)] py-16 md:py-24 dark:bg-[linear-gradient(120deg,#0d1640,var(--background-subtle))]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 top-1/2 size-[26rem] -translate-y-1/2 rounded-full bg-setu/15 blur-[100px]"
-        />
+      <section className="relative isolate overflow-hidden bg-surface py-16 md:py-24">
+        <SectionBackdrop pattern="circuit" />
         <div className="container-page relative">
           <FadeUp y={24} className="mx-auto max-w-4xl text-center">
             <span className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-setu text-white shadow-[0_10px_24px_-10px_rgba(47,86,216,0.8)]">
               <Quote className="size-5 fill-current" aria-hidden />
             </span>
-            <p className={cn(EYEBROW, "mt-6")}>Our mission</p>
+            <p className={cn(EYEBROW, "mx-auto mt-6 flex w-fit")}>Our mission</p>
             <blockquote className="mt-4">
               <p className="font-display text-[1.7rem] font-semibold leading-[1.25] tracking-[-0.02em] text-foreground sm:text-[2.2rem] lg:text-[2.6rem]">
                 To build software small businesses can rely on — and to say plainly
@@ -285,7 +281,7 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <Section>
+      <Section surface="grid">
         <div className="container-page">
           <div className="max-w-2xl">
             <span className={EYEBROW}>Our values</span>
@@ -331,8 +327,8 @@ export default function AboutPage() {
       </Section>
 
       {/* How we work */}
-      <section className="relative isolate overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f6f9fc,var(--background))] py-20 md:py-28 dark:bg-[linear-gradient(180deg,var(--background-subtle),var(--background))]">
-        <LightSectionBackdrop variant="process" />
+      <section className="relative isolate overflow-hidden bg-surface py-16 md:py-24">
+        <SectionBackdrop pattern="dots" flip />
         <div className="container-page relative">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -342,7 +338,7 @@ export default function AboutPage() {
               </TextReveal>
             </div>
             <FadeUp delay={0.2} y={16}>
-              <ButtonLink href="/process" variant="secondary" className="rounded-full">
+              <ButtonLink href="/process" variant="secondary">
                 View our process
                 <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
@@ -387,7 +383,7 @@ export default function AboutPage() {
       </section>
 
       {/* Services */}
-      <Section>
+      <Section surface="grid">
         <div className="container-page">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -403,7 +399,7 @@ export default function AboutPage() {
               </FadeUp>
             </div>
             <FadeUp delay={0.2} y={16}>
-              <ButtonLink href="/services" variant="secondary" className="rounded-full">
+              <ButtonLink href="/services" variant="secondary">
                 View all services
                 <ArrowRight className="size-4" aria-hidden />
               </ButtonLink>
@@ -491,7 +487,7 @@ export default function AboutPage() {
       </Section>
 
       {/* Founder */}
-      <Section className="border-t border-border pb-0 md:pb-0">
+      <Section surface="grid" className="pb-0 md:pb-0">
         <div className="container-page">
           <div className="max-w-2xl">
             <span className={EYEBROW}>Leadership</span>
@@ -506,12 +502,12 @@ export default function AboutPage() {
       </Section>
 
       {/* Closing call to action */}
-      <Section className="py-16 md:py-24">
+      <Section surface="grid">
         <div className="container-page">
           <FadeUp
             y={24}
             className={cn(
-              "relative overflow-hidden rounded-[1.75rem] border border-setu/20 bg-[linear-gradient(120deg,#effafd,#ffffff_55%,#eef6fc)] px-6 py-12 text-center sm:px-12 md:py-16 dark:bg-[linear-gradient(120deg,#0d1640,var(--surface))]",
+              "relative overflow-hidden rounded-3xl border border-setu/20 bg-surface px-6 py-12 text-center sm:px-12 md:py-16 ",
               LIGHT_CARD_SHADOW,
             )}
           >
@@ -524,7 +520,7 @@ export default function AboutPage() {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(currentColor_1px,transparent_1.2px)] bg-[size:20px_20px] text-setu/15 [mask-image:radial-gradient(60%_80%_at_50%_0%,black,transparent)]"
             />
             <div className="relative mx-auto max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold leading-tight text-foreground sm:text-[2.4rem]">
+              <h2 className="heading-section">
                 Tell us what you need built
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-[1.02rem] leading-relaxed text-muted-foreground">
@@ -536,7 +532,7 @@ export default function AboutPage() {
                 <ButtonLink
                   href="/contact"
                   size="lg"
-                  className="w-full rounded-full bg-setu text-white shadow-[0_10px_24px_-10px_rgba(47,86,216,0.8)] hover:bg-setu-dark sm:w-auto"
+                  className="w-full rounded-full sm:w-auto"
                 >
                   Book a consultation
                   <ArrowRight className="size-4" aria-hidden />

@@ -200,7 +200,7 @@ export function Navbar({ links, announcement }: NavbarProps) {
                   <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:-translate-y-full motion-safe:group-focus-visible/phone:-translate-y-full motion-reduce:group-hover/phone:text-[#1d3fae]">
                     {site.phone}
                   </span>
-                  <span className="absolute inset-0 block translate-y-full text-[#1d3fae] dark:text-[#8aa6ff] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:translate-y-0 motion-safe:group-focus-visible/phone:translate-y-0">
+                  <span className="absolute inset-0 block translate-y-full text-setu transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:translate-y-0 motion-safe:group-focus-visible/phone:translate-y-0">
                     {site.phone}
                   </span>
                 </span>
@@ -214,10 +214,9 @@ export function Navbar({ links, announcement }: NavbarProps) {
               <ButtonLink
                 href="/contact"
                 size="sm"
-                variant="ghost"
-                className="hidden rounded-full bg-[linear-gradient(100deg,#2f56d8,#1477c0_55%,#3b6cf6)] font-semibold text-white shadow-[0_8px_24px_-10px_rgba(47,86,216,0.9)] transition-[filter,box-shadow] hover:brightness-110 hover:shadow-[0_10px_24px_-10px_rgba(29,63,174,0.9)] sm:inline-flex lg:h-[calc(var(--s)*40)] lg:w-[calc(var(--s)*202)] lg:justify-start lg:gap-[calc(var(--s)*10)] lg:pl-[calc(var(--s)*39)] lg:pr-0 lg:text-[calc(var(--s)*15)] lg:leading-[normal]"
+                className="hidden sm:inline-flex lg:h-[calc(var(--s)*40)] lg:w-[calc(var(--s)*202)] lg:justify-start lg:gap-[calc(var(--s)*10)] lg:pl-[calc(var(--s)*39)] lg:pr-0 lg:text-[calc(var(--s)*15)] lg:leading-[normal]"
               >
-                Start A Project
+                Start a project
                 <ArrowRight
                   className="size-3.5 lg:h-[calc(var(--s)*12.5)] lg:w-[calc(var(--s)*13)]"
                   strokeWidth={2.4}
@@ -397,14 +396,12 @@ export function Navbar({ links, announcement }: NavbarProps) {
           </div>
           <ButtonLink
             href="/contact"
-            variant="ghost"
             block
-            className="rounded-full bg-setu font-semibold text-white hover:bg-setu-dark dark:hover:bg-setu-dark"
           >
-            Start A Project
+            Start a project
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href="/estimate" variant="secondary" block className="rounded-full">
+          <ButtonLink href="/estimate" variant="secondary" block>
             Get instant quote
           </ButtonLink>
           <ButtonLink href={site.phoneHref} variant="secondary" block>

@@ -303,7 +303,7 @@ export function BookingWidget() {
           <button
             type="submit"
             disabled={status === "sending"}
-            className="mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[0.95rem] font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            className="mt-1 btn-sheen relative inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-setu text-[0.95rem] font-semibold text-white transition-colors hover:bg-setu-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >
             {status === "sending" ? (
               <>

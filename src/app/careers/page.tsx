@@ -30,6 +30,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/layout/page-hero";
 import { FadeUp, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { BLUE_GRADIENT, CircuitLines, Eyebrow, SectionTitle } from "@/components/sections/home/shared";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { RoleBoard, type RoleCard } from "./role-board";
 
 export const metadata = pageMetadata({
@@ -121,12 +122,12 @@ export default async function CareersPage() {
             href="#open-roles"
             size="lg"
             variant="ghost"
-            className="rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] font-semibold text-white hover:brightness-110"
+            className="rounded-full bg-setu font-semibold text-white hover:bg-setu-dark"
           >
             View {roles.length} open {roles.length === 1 ? "role" : "roles"}
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href={applyHref()} size="lg" variant="secondary" className="rounded-full">
+          <ButtonLink href={applyHref()} size="lg" variant="secondary">
             Send your CV
           </ButtonLink>
         </div>
@@ -145,7 +146,8 @@ export default async function CareersPage() {
       </PageHero>
 
       {/* Life at Setuware */}
-      <section aria-labelledby="life-heading" className="relative overflow-hidden bg-white py-20 dark:bg-surface lg:py-28">
+      <section aria-labelledby="life-heading" className="relative isolate overflow-hidden bg-surface py-16 md:py-24">
+      <SectionBackdrop pattern="dots" />
         <div className="container-figma grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
           <FadeUp className="relative mx-auto w-full max-w-[36rem] pb-16 pr-10 lg:mx-0">
             <div aria-hidden className="absolute -left-6 -top-6 size-40 rounded-3xl bg-[radial-gradient(#2f56d8_1.5px,transparent_1.5px)] [background-size:14px_14px] opacity-30" />
@@ -167,17 +169,17 @@ export default async function CareersPage() {
             <Eyebrow>Life at Setuware</Eyebrow>
             <SectionTitle>
               <span id="life-heading">
-                Real client work, <span className="text-[#2f56d8] dark:text-[#7c9bff]">from brief to launch</span>
+                Real client work, <span className="text-setu">from brief to launch</span>
               </span>
             </SectionTitle>
-            <p className="mt-5 max-w-[34rem] text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+            <p className="mt-5 max-w-[34rem] text-[1.02rem] leading-relaxed text-muted-foreground">
               Everyone here works across the full project, from scoping and design to delivery and
               support, in small teams with a project manager who keeps the plan clear.
             </p>
             <ul className="mt-8 grid gap-3.5">
               {LIFE_POINTS.map((point) => (
                 <li key={point} className="flex gap-3 text-[0.98rem] font-medium text-[#0f1330] dark:text-white/90">
-                  <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2f56d8]/12 text-[#2f56d8] dark:text-[#9db4ff]">
+                  <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-setu/12 text-setu">
                     <Check className="size-3.5" aria-hidden />
                   </span>
                   {point}
@@ -186,7 +188,7 @@ export default async function CareersPage() {
             </ul>
             <Link
               href="#open-roles"
-              className="group mt-9 inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110"
+              className="group mt-9 btn-sheen relative inline-flex h-12 items-center gap-2 rounded-full bg-setu px-7 text-sm font-semibold text-white transition-colors hover:bg-setu-dark"
             >
               See current openings
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
@@ -196,14 +198,15 @@ export default async function CareersPage() {
       </section>
 
       {/* Open roles */}
-      <section id="open-roles" aria-labelledby="roles-heading" className="scroll-mt-20 bg-[#f5f7fd] py-20 dark:bg-background lg:py-28">
+      <section id="open-roles" aria-labelledby="roles-heading" className="relative isolate overflow-hidden scroll-mt-20 bg-background py-16 md:py-24">
+      <SectionBackdrop pattern="grid" />
         <div className="container-figma">
           <FadeUp className="max-w-[44rem]">
             <Eyebrow>Open roles</Eyebrow>
             <SectionTitle>
               <span id="roles-heading">Current openings</span>
             </SectionTitle>
-            <p className="mt-4 text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+            <p className="mt-4 text-[1.02rem] leading-relaxed text-muted-foreground">
               All roles are based at our {site.address.street} office in {site.address.city}. Pick a
               role to read the full description and apply in about two minutes.
             </p>
@@ -252,8 +255,8 @@ export default async function CareersPage() {
               const Icon = OFFER_ICONS[i % OFFER_ICONS.length];
               return (
                 <StaggerItem key={item}>
-                  <div className="group flex h-full gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-[#2f56d8]/15">
-                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#2f56d8]/20 text-[#9db4ff] transition-colors group-hover:bg-[#2f56d8] group-hover:text-white">
+                  <div className="group flex h-full gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-setu/15">
+                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-setu/20 text-[#9db4ff] transition-colors group-hover:bg-setu group-hover:text-white">
                       <Icon className="size-5" aria-hidden />
                     </span>
                     <p className="text-[0.95rem] leading-relaxed text-white/80">{item}</p>
@@ -266,16 +269,17 @@ export default async function CareersPage() {
       </section>
 
       {/* Hiring process */}
-      <section id="hiring-process" aria-labelledby="process-heading" className="scroll-mt-20 bg-white py-20 dark:bg-surface lg:py-28">
+      <section id="hiring-process" aria-labelledby="process-heading" className="relative isolate overflow-hidden scroll-mt-20 bg-surface py-16 md:py-24">
+      <SectionBackdrop pattern="circuit" />
         <div className="container-figma">
           <FadeUp className="mx-auto max-w-[44rem] text-center">
             <Eyebrow className="justify-center">Hiring process</Eyebrow>
             <SectionTitle>
               <span id="process-heading">
-                Five steps, <span className="text-[#2f56d8] dark:text-[#7c9bff]">no surprises</span>
+                Five steps, <span className="text-setu">no surprises</span>
               </span>
             </SectionTitle>
-            <p className="mt-4 text-[1.02rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+            <p className="mt-4 text-[1.02rem] leading-relaxed text-muted-foreground">
               We confirm the next step at every stage and reply to every application within five
               working days.
             </p>
@@ -291,8 +295,8 @@ export default async function CareersPage() {
                     {i + 1}
                   </span>
                 </div>
-                <h3 className="mt-5 text-[1.08rem] font-bold text-[#0f1330] dark:text-white">{title}</h3>
-                <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-[#5a6180] dark:text-white/65">{body}</p>
+                <h3 className="mt-5 text-[1.08rem] font-bold text-foreground">{title}</h3>
+                <p className="mx-auto mt-2 max-w-[15rem] text-sm leading-relaxed text-muted-foreground">{body}</p>
               </StaggerItem>
             ))}
           </Stagger>
@@ -300,15 +304,15 @@ export default async function CareersPage() {
       </section>
 
       {/* Open application */}
-      <section aria-labelledby="apply-heading" className="bg-white pb-20 dark:bg-surface lg:pb-28">
+      <section aria-labelledby="apply-heading" className="bg-white pb-16 dark:bg-surface md:pb-24">
         <div className="container-figma">
           <FadeUp>
-            <div className={`relative isolate overflow-hidden rounded-[2rem] ${BLUE_GRADIENT} p-8 text-white sm:p-12 lg:p-14`}>
+            <div className={`relative isolate overflow-hidden rounded-3xl ${BLUE_GRADIENT} p-8 text-white sm:p-12 lg:p-14`}>
               <CircuitLines className="absolute -right-10 -top-6 -z-10 w-[30rem] text-white/15" />
               <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14">
                 <div>
                   <Eyebrow light>Open application</Eyebrow>
-                  <h2 id="apply-heading" className="mt-3 text-[1.9rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[2.4rem]">
+                  <h2 id="apply-heading" className="mt-3 heading-section text-white">
                     Don&apos;t see the right role?
                   </h2>
                   <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/80">
@@ -341,7 +345,7 @@ export default async function CareersPage() {
                   <ul className="mt-5 grid gap-4">
                     {APPLICATION_CHECKLIST.map(({ Icon, label, detail }) => (
                       <li key={label} className="flex gap-4">
-                        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2f56d8]/10 text-[#2f56d8]">
+                        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-setu/10 text-[#2f56d8]">
                           <Icon className="size-4" aria-hidden />
                         </span>
                         <span className="text-[0.93rem] leading-snug">
@@ -359,14 +363,15 @@ export default async function CareersPage() {
       </section>
 
       {/* FAQ */}
-      <section aria-labelledby="faq-heading" className="bg-[#f5f7fd] py-20 dark:bg-background lg:py-28">
+      <section aria-labelledby="faq-heading" className="relative isolate overflow-clip bg-background py-16 md:py-24">
+      <SectionBackdrop pattern="grid" flip />
         <div className="container-figma grid gap-10 lg:grid-cols-[0.8fr_1.4fr] lg:gap-16">
           <FadeUp className="lg:sticky lg:top-24 lg:self-start">
             <Eyebrow>FAQs</Eyebrow>
             <SectionTitle>
               <span id="faq-heading">Questions candidates ask</span>
             </SectionTitle>
-            <p className="mt-4 max-w-sm text-[0.98rem] leading-relaxed text-[#5a6180] dark:text-white/70">
+            <p className="mt-4 max-w-sm text-[0.98rem] leading-relaxed text-muted-foreground">
               Anything else? Email{" "}
               <a href={`mailto:${site.hrEmail}`} className="font-semibold text-[#2f56d8] underline-offset-4 hover:underline dark:text-[#9db4ff]">
                 {site.hrEmail}

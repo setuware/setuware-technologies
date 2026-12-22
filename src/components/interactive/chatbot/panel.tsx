@@ -707,7 +707,7 @@ function ReplyCardView({ card, onNavigate }: { card: ReplyCard; onNavigate?: () 
     return (
       <Link href={card.href} onClick={onNavigate} className={base}>
         <div className="flex items-start gap-3">
-          <ServiceIcon name={card.icon} accent={card.accent} className="size-10 rounded-xl" size={18} />
+          <ServiceIcon name={card.icon} className="size-10 rounded-xl" size={18} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">{card.title}</p>
             <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">{card.summary}</p>

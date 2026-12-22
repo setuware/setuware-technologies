@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { caseStudyPhoto } from "@/lib/case-study-photos";
 import { featuredCaseStudies } from "@/lib/content";
 import { FadeUp, ImageReveal, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { SectionBackdrop } from "@/components/ui/section-backdrop";
 import { Eyebrow, SectionTitle } from "@/components/sections/home/shared";
 
 /** Home-page portfolio: compact cards for the featured client projects. */
@@ -14,8 +15,9 @@ export function SelectedProjects() {
     <section
       id="work"
       aria-labelledby="projects-heading"
-      className="relative overflow-hidden bg-[#f5f7fc] py-20 md:py-24 dark:bg-[#080c1c]"
+      className="relative isolate overflow-hidden bg-background py-16 md:py-24"
     >
+      <SectionBackdrop pattern="grid" flip />
       <div className="container-figma">
         <FadeUp className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
@@ -38,7 +40,7 @@ export function SelectedProjects() {
             const photo = caseStudyPhoto(study.slug);
             return (
               <StaggerItem key={study.slug}>
-                <article className="group relative h-full overflow-hidden rounded-2xl border border-[#e3e8f5] bg-white shadow-[0_1px_2px_rgba(15,19,48,0.04),0_18px_40px_-28px_rgba(15,19,48,0.35)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(29,78,216,0.45)] dark:border-white/10 dark:bg-[#0d1226]">
+                <article className="group relative h-full overflow-hidden rounded-2xl border border-border bg-white shadow-[0_1px_2px_rgba(15,19,48,0.04),0_18px_40px_-28px_rgba(15,19,48,0.35)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(29,78,216,0.45)] dark:border-white/10 dark:bg-[#0d1226]">
                   {photo ? (
                     <ImageReveal delay={i * 0.08} className="relative aspect-[16/9] overflow-hidden bg-[#eef2fb] dark:bg-white/5">
                       <Image
@@ -55,15 +57,15 @@ export function SelectedProjects() {
                     </ImageReveal>
                   ) : null}
                   <div className="p-6">
-                    <p className="text-sm font-semibold text-[#5a6180] dark:text-white/60">
+                    <p className="text-sm font-semibold text-muted-foreground">
                       {study.client} · {study.year}
                     </p>
-                    <h3 className="mt-1.5 text-[1.2rem] font-bold leading-snug text-[#0f1330] dark:text-white">
+                    <h3 className="mt-1.5 text-[1.2rem] font-bold leading-snug text-foreground">
                       <Link href={`/work/${study.slug}`} className="after:absolute after:inset-0">
                         {study.title}
                       </Link>
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-[#5a6180] dark:text-white/65">
+                    <p className="mt-2 line-clamp-2 text-[0.95rem] leading-relaxed text-muted-foreground">
                       {study.summary}
                     </p>
                     <div className="mt-5 flex items-center justify-between gap-4">
@@ -74,7 +76,7 @@ export function SelectedProjects() {
                           </li>
                         ))}
                       </ul>
-                      <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-[#2f56d8] transition-[background-color,color,transform] duration-300 group-hover:rotate-45 group-hover:bg-[#2f56d8] group-hover:text-white dark:bg-white/10 dark:text-white">
+                      <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#eef2ff] text-[#2f56d8] transition-[background-color,color,transform] duration-300 group-hover:rotate-45 group-hover:bg-setu group-hover:text-white dark:bg-white/10 dark:text-white">
                         <ArrowUpRight className="size-5" />
                       </span>
                     </div>

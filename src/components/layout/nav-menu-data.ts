@@ -17,7 +17,7 @@ import { industries, type IndustryIconName } from "@/lib/industries";
 export type PageIconName = "info" | "workflow" | "folder" | "users" | "newspaper" | "mail";
 
 export type NavIcon =
-  | { kind: "service"; name: IconName; accent: readonly [string, string] }
+  | { kind: "service"; name: IconName }
   | { kind: "industry"; name: IndustryIconName }
   | { kind: "page"; name: PageIconName };
 
@@ -127,7 +127,7 @@ function serviceItem(service: (typeof services)[number]): NavItem {
     label: SERVICE_LABELS[service.slug] ?? service.name,
     href: `/services/${service.slug}`,
     description: SERVICE_BLURBS[service.slug] ?? service.summary,
-    icon: { kind: "service", name: service.icon, accent: service.accent },
+    icon: { kind: "service", name: service.icon },
   };
 }
 

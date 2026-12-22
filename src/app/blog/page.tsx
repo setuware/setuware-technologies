@@ -33,11 +33,11 @@ export default async function BlogPage() {
       />
 
       {lead ? (
-        <Section surface="tint" className="py-14 md:py-20" aria-labelledby="featured-heading">
+        <Section surface="tint" className="py-16 md:py-24" aria-labelledby="featured-heading">
           <div className="container-page">
             <h2
               id="featured-heading"
-              className="text-xs font-semibold uppercase tracking-[0.18em] text-setu"
+              className="eyebrow"
             >
               Latest article
             </h2>
@@ -86,7 +86,7 @@ export default async function BlogPage() {
           <div className="container-page">
             <h2
               id="more-heading"
-              className="font-display text-2xl font-semibold text-foreground sm:text-3xl"
+              className="heading-section"
             >
               More articles
             </h2>
@@ -129,7 +129,7 @@ export default async function BlogPage() {
         </Section>
       ) : null}
 
-      <Section surface="dots" className="py-16 md:py-20" aria-labelledby="newsletter-heading">
+      <Section surface="dots" className="py-16 md:py-24" aria-labelledby="newsletter-heading">
         <div className="container-page">
           <div className="mx-auto grid max-w-4xl gap-6 rounded-card border border-border bg-surface/90 p-7 shadow-ambient backdrop-blur md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10 md:p-10">
             <div>

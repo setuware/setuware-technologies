@@ -28,7 +28,7 @@ export function ServicesGrid({
             <Reveal key={service.slug} delay={index * 70} as="div">
               <Card interactive as="article" className="h-full">
                 <CardBody className="flex h-full flex-col gap-4">
-                  <ServiceIcon name={service.icon} accent={service.accent} />
+                  <ServiceIcon name={service.icon} />
 
                   <div>
                     <CardTitle>{service.name}</CardTitle>

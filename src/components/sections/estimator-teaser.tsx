@@ -27,7 +27,7 @@ export function EstimatorTeaser() {
   return (
     <Section surface="dots">
       <div className="container-page">
-        <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-surface p-7 shadow-[0_1px_2px_rgb(15_23_42/0.04),0_24px_48px_-24px_rgb(15_23_42/0.18)] dark:border-border md:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-surface p-7 shadow-[0_1px_2px_rgb(15_23_42/0.04),0_24px_48px_-24px_rgb(15_23_42/0.18)] dark:border-border md:p-12">
           <div
             className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_28%,transparent),transparent_70%)] blur-2xl"
             aria-hidden
@@ -35,10 +35,10 @@ export function EstimatorTeaser() {
 
           <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              <span className="eyebrow">
                 Instant estimate
               </span>
-              <h2 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+              <h2 className="mt-3 heading-section">
                 Estimate your
                 <span className="text-gradient"> project investment</span>
               </h2>
@@ -48,7 +48,7 @@ export function EstimatorTeaser() {
               </p>
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/estimate" size="lg" variant="gradient">
+                <ButtonLink href="/estimate" size="lg">
                   Open the estimator
                   <ArrowRight className="size-4" aria-hidden />
                 </ButtonLink>

@@ -31,7 +31,7 @@ export function WhyChoose() {
             on every project, from a five-page website to a multi-module business platform.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/book" className="group inline-flex h-12 items-center gap-2 rounded-full bg-[linear-gradient(110deg,#3b6cf6,#1d4ed8)] px-7 text-sm font-semibold text-white transition-[filter] hover:brightness-110">
+            <Link href="/book" className="group btn-sheen relative inline-flex h-12 items-center gap-2 rounded-full bg-setu px-7 text-sm font-semibold text-white transition-colors hover:bg-setu-dark">
               Book a free consultation
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
@@ -50,8 +50,8 @@ export function WhyChoose() {
             const Icon = ICONS[i];
             return (
               <StaggerItem key={benefit.title}>
-                <div className="group h-full rounded-2xl border border-white/12 bg-[#0b0f2a]/55 p-6 backdrop-blur-md transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-[#2f56d8]/15">
-                  <span className="inline-flex size-12 items-center justify-center rounded-xl bg-[#2f56d8]/20 text-[#9db4ff] transition-colors group-hover:bg-[#2f56d8] group-hover:text-white">
+                <div className="group h-full rounded-2xl border border-white/12 bg-[#0b0f2a]/55 p-6 backdrop-blur-md transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-setu/15">
+                  <span className="inline-flex size-12 items-center justify-center rounded-xl bg-setu/20 text-[#9db4ff] transition-colors group-hover:bg-setu group-hover:text-white">
                     <Icon className="size-6" aria-hidden />
                   </span>
                   <h3 className="mt-5 text-[1.1rem] font-bold">{benefit.title}</h3>

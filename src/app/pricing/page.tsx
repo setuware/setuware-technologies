@@ -253,12 +253,11 @@ export default function PricingPage() {
           <ButtonLink
             href="/estimate"
             size="lg"
-            className="rounded-full bg-setu text-white shadow-none hover:bg-setu-dark"
           >
             Get an instant estimate
             <ArrowRight className="size-4" aria-hidden />
           </ButtonLink>
-          <ButtonLink href="/book" size="lg" variant="secondary" className="rounded-full">
+          <ButtonLink href="/book" size="lg" variant="secondary">
             Book a consultation
           </ButtonLink>
         </div>
@@ -269,7 +268,7 @@ export default function PricingPage() {
       <CarePlans surface="tint" />
 
       {/* Starting prices by service */}
-      <Section className="py-14 md:py-20">
+      <Section surface="grid">
         <div className="container-page grid gap-8 lg:grid-cols-[0.75fr_1.5fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionIntro
@@ -307,7 +306,7 @@ export default function PricingPage() {
                   <tr key={service.slug} className="group transition-colors hover:bg-setu/[0.03]">
                     <th scope="row" className="px-4 py-3 font-normal sm:px-5">
                       <Link href={`/services/${service.slug}`} className="flex items-center gap-3">
-                        <ServiceIcon name={service.icon} accent={service.accent} size={14} className="size-8" />
+                        <ServiceIcon name={service.icon} size={14} className="size-8" />
                         <span className="min-w-0">
                           <span className="flex items-center gap-1 font-medium text-foreground transition-colors group-hover:text-setu">
                             {service.name}
@@ -338,7 +337,7 @@ export default function PricingPage() {
       </Section>
 
       {/* Add-ons */}
-      <Section surface="subtle" id="add-ons" className="py-14 md:py-20">
+      <Section surface="subtle" id="add-ons" className="py-16 md:py-24">
         <div className="container-page">
           <SectionIntro
             compact
@@ -378,7 +377,7 @@ export default function PricingPage() {
       </Section>
 
       {/* Included as standard */}
-      <Section surface="dots" className="py-14 md:py-20">
+      <Section surface="dots" className="py-16 md:py-24">
         <div className="container-page">
           <SectionIntro
             compact
@@ -411,7 +410,7 @@ export default function PricingPage() {
       </Section>
 
       {/* Payment terms */}
-      <Section surface="ink" id="payment-terms" className="py-14 md:py-20">
+      <Section surface="ink" id="payment-terms" className="py-16 md:py-24">
         <div className="container-page">
           <SectionIntro
             compact
@@ -466,7 +465,7 @@ export default function PricingPage() {
       </Section>
 
       <DeferredSection minHeight={600}>
-        <Section surface="tint" id="faq" className="py-14 md:py-20">
+        <Section surface="tint" id="faq" className="py-16 md:py-24">
           <FaqCards items={PRICING_FAQS} compact />
         </Section>
       </DeferredSection>
