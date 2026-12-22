@@ -13,14 +13,14 @@ const ICONS = [FileText, UserRound, KeyRound, ShieldCheck, Search, LifeBuoy] as 
 export function WhyChoose() {
   const media = pageVideo("about");
   return (
-    <section id="why-setuware" className="relative isolate overflow-hidden bg-[#0b0f2a] py-20 text-white lg:py-28">
+    <section id="why-setuware" className="relative isolate overflow-hidden bg-[#0b0f2a] py-16 text-white md:py-24">
       <div className="absolute inset-0 -z-10">
         <HeroBackdrop sources={media.sources} poster={media.poster} tone="dark" lazy />
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,15,42,0.9)_0%,rgba(11,15,42,0.68)_45%,rgba(11,15,42,0.42)_100%)]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_0%,rgba(47,86,216,0.3),transparent)]" />
 
-      <div className="container-figma grid gap-14 lg:grid-cols-[0.9fr_1.4fr] lg:gap-20">
+      <div className="container-figma grid gap-10 lg:grid-cols-[0.9fr_1.4fr] lg:gap-20">
         <FadeUp>
           <Eyebrow light>Why Setuware</Eyebrow>
           <SectionTitle light>
@@ -45,17 +45,17 @@ export function WhyChoose() {
           </p>
         </FadeUp>
 
-        <Stagger className="grid gap-4 sm:grid-cols-2">
+        <Stagger className="grid gap-3 sm:gap-4 sm:grid-cols-2">
           {BENEFITS.map((benefit, i) => {
             const Icon = ICONS[i];
             return (
               <StaggerItem key={benefit.title}>
-                <div className="group h-full rounded-2xl border border-white/12 bg-[#0b0f2a]/55 p-6 backdrop-blur-md transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-setu/15">
-                  <span className="inline-flex size-12 items-center justify-center rounded-xl bg-setu/20 text-[#9db4ff] transition-colors group-hover:bg-setu group-hover:text-white">
+                <div className="group grid h-full grid-cols-[auto_1fr] content-start gap-x-4 rounded-2xl border border-white/12 bg-[#0b0f2a]/55 p-4 sm:block sm:p-6 backdrop-blur-md transition-colors duration-300 hover:border-[#3b6cf6]/60 hover:bg-setu/15">
+                  <span className="row-span-2 inline-flex size-12 items-center justify-center rounded-xl bg-setu/20 text-[#9db4ff] transition-colors group-hover:bg-setu group-hover:text-white">
                     <Icon className="size-6" aria-hidden />
                   </span>
-                  <h3 className="mt-5 text-[1.1rem] font-bold">{benefit.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/65">{benefit.body}</p>
+                  <h3 className="text-[1.1rem] font-bold sm:mt-5">{benefit.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-white/65 sm:mt-2">{benefit.body}</p>
                 </div>
               </StaggerItem>
             );

@@ -98,7 +98,7 @@ export function Articles({ posts }: { posts: readonly Post[] }) {
           </p>
         </FadeUp>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div className="swipe-row max-sm:!mt-8 grid gap-6 sm:mt-12 md:grid-cols-3">
           {latest.map((post, index) => (
             <ArticleCard
               key={post.slug}
@@ -108,7 +108,7 @@ export function Articles({ posts }: { posts: readonly Post[] }) {
           ))}
         </div>
 
-        <FadeUp delay={0.3} className="mt-12 flex justify-center">
+        <FadeUp delay={0.3} className="mt-6 flex justify-center sm:mt-12">
           <Magnetic strength={0.25}>
             <ButtonLink
               href="/blog"

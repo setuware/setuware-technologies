@@ -166,13 +166,15 @@ export default function IndustriesPage() {
         </div>
       </Section>
 
-      <DeferredSection minHeight={380}>
+      <div data-page-cta>
+        <DeferredSection minHeight={380}>
         <CtaBand
           title="Working in another sector?"
           description="Tell us what you do on a free 30-minute call — we will say plainly whether we can build it, what it costs, and how long it takes."
           primaryLabel="Discuss your project"
         />
       </DeferredSection>
+      </div>
 
       <JsonLd
         data={breadcrumbJsonLd([

@@ -306,7 +306,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         </div>
       </Section>
 
-      <Section surface="grid" className="py-16 md:py-24">
+      <Section surface="grid" data-page-cta>
         <FadeUp y={20} className="container-page mx-auto max-w-2xl text-center">
           <h2 className="heading-section">
             Discuss a similar project

@@ -502,7 +502,7 @@ export default function AboutPage() {
       </Section>
 
       {/* Closing call to action */}
-      <Section surface="grid">
+      <Section surface="grid" data-page-cta>
         <div className="container-page">
           <FadeUp
             y={24}

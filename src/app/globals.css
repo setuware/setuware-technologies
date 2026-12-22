@@ -278,6 +278,18 @@
   animation: trace-run 10s linear infinite;
 }
 
+/* Platform tiles: a brand-coloured ring lights up on each tile in turn. */
+.platform-tile::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--brand);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: tile-light 9s ease-in-out calc(var(--i) * 1s) infinite;
+}
+
 /* Blue call-to-action panels: the gradient slides slowly. */
 .gradient-pan {
   background-size: 220% 100%;
@@ -302,6 +314,17 @@
   animation: sweep 0.9s ease-out;
 }
 
+@keyframes tile-light {
+  0%,
+  18%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  10% {
+    opacity: 0.8;
+  }
+}
 @keyframes glow-drift-a {
   to {
     transform: translate3d(16rem, 9rem, 0) scale(1.15);
@@ -519,6 +542,34 @@
         color-mix(in oklab, var(--color-accent-500) 16%, transparent),
         transparent
       );
+  }
+
+  /* On phones a card grid becomes one swipeable row, with the next card peeking in. */
+  @media (max-width: 639px) {
+    .swipe-row {
+      display: flex;
+      gap: 1rem;
+      margin: 0 -1.25rem -2rem;
+      padding: 0.5rem 1.25rem 4rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1.25rem;
+      scrollbar-width: none;
+    }
+
+    .swipe-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .swipe-row > * {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Pages that close with their own call to action do not repeat the footer's. */
+  body:has([data-page-cta]) [data-footer-cta] {
+    display: none;
   }
 
   .scrollbar-hide {

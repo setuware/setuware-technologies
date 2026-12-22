@@ -456,7 +456,7 @@ export default async function ServiceLanding({ params }: { params: Promise<{ slu
         </Section>
       ) : null}
 
-      <Section aria-labelledby="final-cta-heading">
+      <Section aria-labelledby="final-cta-heading" data-page-cta>
         <div className="container-page">
           <div className="relative overflow-hidden rounded-3xl bg-setu px-6 py-12 text-white sm:px-10 md:px-14 md:py-16">
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" aria-hidden />
