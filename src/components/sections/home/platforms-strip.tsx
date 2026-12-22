@@ -131,8 +131,13 @@ function ToolCard({ name, use, icon }: Tool) {
 
 function ToolRow({ label, tools, reverse }: { label: string; tools: readonly Tool[]; reverse?: boolean }) {
   return (
-    <Marquee durationSeconds={70} reverse={reverse} className="py-2 motion-reduce:overflow-x-auto">
-      <ul aria-label={label} className="flex">
+    // Without motion the row wraps, so every tool is still in view.
+    <Marquee
+      durationSeconds={70}
+      reverse={reverse}
+      className="py-2 motion-reduce:[mask-image:none] motion-reduce:[&>div]:w-full motion-reduce:[&>div>div]:shrink motion-reduce:[&>div>div+div]:hidden"
+    >
+      <ul aria-label={label} className="flex motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-3">
         {tools.map((tool) => (
           <ToolCard key={tool.name} {...tool} />
         ))}

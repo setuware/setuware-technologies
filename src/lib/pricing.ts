@@ -462,3 +462,17 @@ export const DEFAULT_ESTIMATE_INPUT: EstimateInput = {
   platforms: ["web"],
   retainer: true,
 };
+
+/** Query string /estimate reads back, so a configuration can be linked and shared. */
+export function encodeEstimateInput(input: EstimateInput): string {
+  const params = new URLSearchParams({
+    s: input.service,
+    n: String(input.scope),
+    d: input.design,
+    t: input.timeline,
+    f: input.features.join(","),
+    p: input.platforms.join(","),
+    r: input.retainer ? "1" : "0",
+  });
+  return params.toString();
+}
