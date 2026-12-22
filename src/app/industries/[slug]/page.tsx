@@ -389,9 +389,11 @@ export default async function IndustryContent({ params }: { params: Promise<{ sl
         </div>
       </Section>
 
-      <DeferredSection minHeight={380}>
+      <div data-page-cta>
+        <DeferredSection minHeight={380}>
         <CtaBand title={industry.cta.title} description={industry.cta.body} primaryLabel="Book a consultation" />
       </DeferredSection>
+      </div>
 
       <JsonLd
         data={breadcrumbJsonLd([

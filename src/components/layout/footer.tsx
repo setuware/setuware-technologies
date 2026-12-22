@@ -174,6 +174,7 @@ export async function Footer() {
         <FadeUp y={24}>
           <section
             aria-labelledby="footer-cta-title"
+            data-footer-cta
             className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b1020] px-6 py-10 sm:px-10 md:py-14 lg:px-14"
           >
             <HeroBackdrop sources={pageVideo("process").sources} poster={pageVideo("process").poster} tone="dark" lazy />

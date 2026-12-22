@@ -58,7 +58,7 @@ export function ServicesGrid() {
           </Link>
         </FadeUp>
 
-        <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="swipe-row max-sm:!mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICE_CARDS.map((card, i) => {
             const featured = i === 0;
             const Icon = ICONS[card.icon] ?? Code2;

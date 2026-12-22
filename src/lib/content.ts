@@ -453,7 +453,7 @@ export const services: readonly Service[] = [
       "Test orders on every payment method",
       "Checkout tested on a range of devices",
       "Admin training for your order team",
-      "Two weeks of post-launch monitoring",
+      "Three months of post-launch support",
     ],
     faqs: [
       {

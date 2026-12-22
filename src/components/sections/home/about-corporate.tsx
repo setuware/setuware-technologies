@@ -80,10 +80,10 @@ export function AboutCorporate() {
         </FadeUp>
       </div>
 
-      <div className="container-figma mt-20">
-        <Stagger as="div" className="grid gap-px overflow-hidden rounded-3xl border border-border bg-[#e3e8f5] sm:grid-cols-2 lg:grid-cols-4 dark:border-white/10 dark:bg-white/10">
+      <div className="container-figma mt-12 md:mt-20">
+        <Stagger as="div" className="grid gap-px overflow-hidden rounded-3xl border border-border bg-[#e3e8f5] grid-cols-2 lg:grid-cols-4 dark:border-white/10 dark:bg-white/10">
           {stats.map((stat) => (
-            <StaggerItem key={stat.label} className="bg-[#f8f9fe] p-8 text-center dark:bg-surface-2">
+            <StaggerItem key={stat.label} className="bg-[#f8f9fe] px-3 py-6 text-center sm:p-8 dark:bg-surface-2">
               <p className="text-[2.4rem] font-extrabold leading-none tracking-[-0.02em] text-setu">
                 <Counter to={stat.value} />
                 <span className="text-[1.4rem]">{stat.suffix}</span>
