@@ -278,16 +278,12 @@
   animation: trace-run 10s linear infinite;
 }
 
-/* Platform tiles: a brand-coloured ring lights up on each tile in turn. */
-.platform-tile::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border: 2px solid var(--brand);
-  border-radius: inherit;
-  opacity: 0;
-  pointer-events: none;
-  animation: tile-light 9s ease-in-out calc(var(--i) * 1s) infinite;
+/* Live project preview (components/interactive/project-preview.tsx). */
+.preview-pop {
+  animation: preview-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.preview-photo {
+  animation: preview-photo 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Blue call-to-action panels: the gradient slides slowly. */
@@ -314,15 +310,16 @@
   animation: sweep 0.9s ease-out;
 }
 
-@keyframes tile-light {
-  0%,
-  18%,
-  100% {
+@keyframes preview-pop {
+  from {
     opacity: 0;
+    transform: translateY(8px) scale(0.96);
   }
-  7%,
-  10% {
-    opacity: 0.8;
+}
+@keyframes preview-photo {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
   }
 }
 @keyframes glow-drift-a {

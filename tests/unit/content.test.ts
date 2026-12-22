@@ -38,6 +38,7 @@ const routes = new Set<string>([
   "/blog",
   "/contact",
   "/estimate",
+  "/website-preview",
   "/status",
   "/privacy",
   "/terms",

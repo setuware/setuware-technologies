@@ -10,6 +10,7 @@ import {
   SCOPE_LIMITS,
   SERVICE_RATES,
   TIMELINES,
+  encodeEstimateInput,
   estimateProject,
   type DesignTier,
   type EstimateInput,
@@ -63,20 +64,6 @@ const PLATFORM_LABELS: Record<PlatformKey, string> = {
   ios: "iOS",
   android: "Android",
 };
-
-/** URL round-tripping so a visitor can bookmark or share their configuration. */
-function encodeInput(input: EstimateInput): string {
-  const params = new URLSearchParams({
-    s: input.service,
-    n: String(input.scope),
-    d: input.design,
-    t: input.timeline,
-    f: input.features.join(","),
-    p: input.platforms.join(","),
-    r: input.retainer ? "1" : "0",
-  });
-  return params.toString();
-}
 
 function decodeInput(search: string): Partial<EstimateInput> {
   const params = new URLSearchParams(search);
@@ -149,7 +136,7 @@ export function Estimator({ compact = false }: { compact?: boolean }) {
         window.history.replaceState(
           null,
           "",
-          `${window.location.pathname}?${encodeInput(next)}`,
+          `${window.location.pathname}?${encodeEstimateInput(next)}`,
         );
       }
       return next;

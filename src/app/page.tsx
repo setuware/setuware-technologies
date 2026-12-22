@@ -13,7 +13,7 @@ import { DeferredSection } from "@/components/ui/deferred-section";
 /**
  * Home page.
  *
- * Section order: video hero → platforms strip → services → about → why
+ * Section order: video hero → tools rows → services → about → why
  * Setuware → process → projects → plans → skills band → contact →
  * articles → FAQ. The footer carries the closing call to action.
  *

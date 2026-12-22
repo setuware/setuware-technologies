@@ -77,3 +77,17 @@ test.describe("instant quote estimator", () => {
     expect(await slider.inputValue()).not.toBe(before);
   });
 });
+
+test("website preview carries its choices into the estimator", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('#services a[href="/website-preview"]').click();
+  await expect(page).toHaveURL(/\/website-preview$/);
+  const preview = page.getByRole("main");
+  await preview.getByLabel("What is your business called?").fill("Sharma Sweets");
+  await preview.getByRole("radio", { name: "Restaurant" }).check({ force: true });
+  await preview.getByRole("checkbox", { name: "AI assistant" }).check({ force: true });
+  await expect(preview.getByRole("img", { name: /Sharma Sweets.*AI assistant/ })).toBeVisible();
+
+  await preview.getByRole("link", { name: "Get this quote" }).click();
+  await expect(page).toHaveURL(/\/estimate\?s=business-websites.*ai/);
+});
