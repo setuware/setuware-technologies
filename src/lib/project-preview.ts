@@ -1,9 +1,9 @@
 /**
- * Data behind the "see your project" builder on the home page.
+ * Data behind the builder at /website-preview.
  *
  * The wording inside each sample site is illustrative. The price and timeline
  * are not: they come from the same `estimateProject` engine as the estimator,
- * so the home page can never quote something /estimate would not.
+ * so this page can never quote something /estimate would not.
  */
 
 import type { EstimateInput, FeatureKey } from "./pricing";

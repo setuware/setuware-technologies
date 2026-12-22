@@ -78,10 +78,11 @@ test.describe("instant quote estimator", () => {
   });
 });
 
-test("home page preview carries its choices into the estimator", async ({ page }) => {
+test("website preview carries its choices into the estimator", async ({ page }) => {
   await page.goto("/");
-  const preview = page.locator("#see-your-project");
-  await preview.scrollIntoViewIfNeeded();
+  await page.locator('#services a[href="/website-preview"]').click();
+  await expect(page).toHaveURL(/\/website-preview$/);
+  const preview = page.getByRole("main");
   await preview.getByLabel("What is your business called?").fill("Sharma Sweets");
   await preview.getByRole("radio", { name: "Restaurant" }).check({ force: true });
   await preview.getByRole("checkbox", { name: "AI assistant" }).check({ force: true });

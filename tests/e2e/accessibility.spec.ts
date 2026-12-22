@@ -9,6 +9,7 @@ const PAGES = [
   { path: "/work/engineering-expert-learning-platform", name: "case study" },
   { path: "/pricing", name: "pricing" },
   { path: "/estimate", name: "estimator" },
+  { path: "/website-preview", name: "website preview" },
   { path: "/contact", name: "contact" },
   { path: "/blog", name: "blog" },
   { path: "/blog/surviving-a-traffic-spike", name: "article" },

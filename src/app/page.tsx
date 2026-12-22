@@ -13,7 +13,7 @@ import { DeferredSection } from "@/components/ui/deferred-section";
 /**
  * Home page.
  *
- * Section order: video hero → tools rows → live project preview → services → about → why
+ * Section order: video hero → tools rows → services → about → why
  * Setuware → process → projects → plans → skills band → contact →
  * articles → FAQ. The footer carries the closing call to action.
  *
@@ -39,9 +39,6 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-const BuildPreview = dynamic(() =>
-  import("@/components/sections/home/build-preview").then((mod) => mod.BuildPreview),
-);
 const WhyChoose = dynamic(() =>
   import("@/components/sections/home/why-choose").then((mod) => mod.WhyChoose),
 );
@@ -71,11 +68,6 @@ export default async function HomePage() {
     <>
       <Hero />
       <PlatformsStrip />
-
-      <DeferredSection minHeight={900}>
-        <BuildPreview />
-      </DeferredSection>
-
       <ServicesGrid />
       <AboutCorporate />
 

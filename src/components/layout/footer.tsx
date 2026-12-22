@@ -77,6 +77,7 @@ const COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Pricing", href: "/pricing" },
       { label: "Instant estimate", href: "/estimate" },
+      { label: "Website preview", href: "/website-preview" },
       { label: "FAQs", href: "/#faq" },
       { label: "Service status", href: "/status" },
     ],

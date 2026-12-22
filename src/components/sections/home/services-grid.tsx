@@ -128,6 +128,24 @@ export function ServicesGrid() {
             );
           })}
         </Stagger>
+
+        <FadeUp className="mt-8 flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-[0_10px_30px_-22px_rgba(15,19,48,0.35)] md:flex-row md:items-center md:justify-between md:p-7">
+          <div>
+            <h3 className="text-[1.25rem] font-bold tracking-[-0.01em] text-foreground">
+              See your website before you call us
+            </h3>
+            <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground">
+              Type your business name, pick the features you need, and see a sample with a price and timeline.
+            </p>
+          </div>
+          <Link
+            href="/website-preview"
+            className="group btn-sheen relative inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-full bg-setu px-6 text-sm font-semibold text-white transition-colors hover:bg-setu-dark md:self-auto"
+          >
+            Try it now
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+          </Link>
+        </FadeUp>
       </div>
     </section>
   );
