@@ -11,7 +11,7 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     // Playwright specs live in tests/e2e and run under `npm run test:e2e`.
-    exclude: ["tests/e2e/**", "node_modules/**", ".next/**"],
+    exclude: ["tests/e2e/**", "node_modules/**", ".next/**", ".next-b/**"],
     restoreMocks: true,
     clearMocks: true,
     coverage: {

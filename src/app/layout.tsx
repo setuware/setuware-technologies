@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Manrope, Sora } from "next/font/google";
+import localFont from "next/font/local";
 
 import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -22,32 +22,44 @@ const NOSCRIPT_CSS =
   "[data-reveal],[data-in-view]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}";
 
 /**
- * `display: swap` plus a preconnect-free self-hosted subset: text is readable
- * on the first paint instead of waiting on a font download.
+ * Fonts live in ./fonts, not on Google, so a build never needs the network.
+ * `display: swap` keeps text readable on the first paint.
+ *
+ * Manrope is the only typeface in the Figma design (variable, 400–800).
  */
-/** Manrope is the only typeface in the Figma design (weights 400–800). */
-const inter = Manrope({
-  variable: "--font-inter",
-  subsets: ["latin"],
+const manrope = localFont({
+  src: "./fonts/manrope-latin.woff2",
+  variable: "--font-manrope",
+  weight: "400 800",
   display: "swap",
-  preload: true,
-  weight: ["400", "500", "600", "700", "800"],
+});
+
+/**
+ * Accented letters and currency signs, including ₹. The browser fetches it
+ * only for pages that use one of these characters.
+ */
+const manropeExt = localFont({
+  src: "./fonts/manrope-latin-ext.woff2",
+  variable: "--font-manrope-ext",
+  weight: "400 800",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+    },
+  ],
 });
 
 /** Brand wordmark only (logo). */
-const brand = Sora({
+const brand = localFont({
+  src: "./fonts/sora-latin.woff2",
   variable: "--font-brand",
-  subsets: ["latin"],
+  weight: "600 700",
   display: "swap",
-  weight: ["600", "700"],
-});
-
-const display = Manrope({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-  weight: ["500", "600", "700", "800"],
 });
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
@@ -122,7 +134,7 @@ export default async function RootLayout({
       // page to the top; without it pages open at the previous position.
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${display.variable} ${brand.variable}`}
+      className={`${manrope.variable} ${manropeExt.variable} ${brand.variable}`}
     >
       <body
         className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased"
