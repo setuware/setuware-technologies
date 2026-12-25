@@ -19,7 +19,6 @@ import {
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { services } from "@/lib/content";
-import { projectPackages } from "@/lib/plans";
 import { CARD, CARD_HOVER, FaqCards, IconTile, SectionIntro } from "@/components/sections/page-blocks";
 import { PageHero } from "@/components/layout/page-hero";
 import { ButtonLink } from "@/components/ui/button";
@@ -116,7 +115,7 @@ const STAGES: readonly Stage[] = [
     step: "06",
     title: "Support and growth",
     summary:
-      "Every project includes a post-launch support period, followed by optional plans for hosting, updates, backups and improvements.",
+      "Every project includes three months of post-launch support, followed by optional plans for hosting, updates, backups and improvements.",
     website: "Ongoing",
     app: "Ongoing",
     deliverables: [
@@ -191,7 +190,7 @@ const PROCESS_FAQS = [
     group: "Help & support" as const,
     question: "What happens after launch?",
     answer:
-      "Every project includes a post-launch support period. You can then choose a monthly maintenance plan or manage the platform in-house with our full documentation.",
+      "Every project includes three months of post-launch support. You can then choose a monthly maintenance plan or manage the platform in-house with our full documentation.",
   },
   {
     group: "Help & support" as const,
@@ -202,8 +201,6 @@ const PROCESS_FAQS = [
 ] as const;
 
 export default function ProcessPage() {
-  const websitePackage = projectPackages.find((plan) => plan.id === "website-build");
-  const appPackage = projectPackages.find((plan) => plan.id === "full-application-build");
   const timelines = services.filter((service) =>
     ["business-websites", "ecommerce-stores", "web-development", "app-development", "custom-software", "ai-integration"].includes(
       service.slug,
@@ -214,10 +211,7 @@ export default function ProcessPage() {
     {
       Icon: LifeBuoy,
       title: "Included support",
-      body:
-        websitePackage && appPackage
-          ? `${supportTerm(websitePackage.features)} on Landing Page and Website Build projects, and ${supportTerm(appPackage.features)} on Full Application Build projects.`
-          : "Every project includes a post-launch support period.",
+      body: "Three months of bug fixes and minor changes, included with every project.",
     },
     {
       Icon: RefreshCw,
@@ -394,7 +388,7 @@ export default function ProcessPage() {
             align="left"
             eyebrow="After launch"
             title="Ongoing support after handover"
-            description="Every project includes a post-launch support period. Monthly maintenance plans then keep your platform fast, secure and backed up, with published response times."
+            description="Every project includes three months of post-launch support. Monthly maintenance plans then keep your platform fast, secure and backed up, with published response times."
           >
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <ButtonLink
@@ -451,11 +445,4 @@ function Duration({ label, value }: { label: string; value: string }) {
       <dd className="text-xs font-semibold text-foreground">{value}</dd>
     </div>
   );
-}
-
-/** Pulls "3 months" out of "3 months of support after launch" so copy follows plan data. */
-function supportTerm(features: readonly string[]): string {
-  const line = features.find((feature) => /support after launch/i.test(feature));
-  const match = line?.match(/^(.*?)\s+of support/i);
-  return match ? match[1] : "A support window";
 }

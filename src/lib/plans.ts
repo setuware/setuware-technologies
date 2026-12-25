@@ -71,7 +71,7 @@ export const projectPackages: readonly Plan[] = [
       "Scalable cloud infrastructure",
       "Admin dashboard for your team",
       "Source code and technical documentation",
-      "6–8 months of support after launch",
+      "3 months of support after launch",
     ],
     limits: ["Two-week sprints with weekly demos"],
   },

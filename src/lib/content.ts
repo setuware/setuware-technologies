@@ -620,8 +620,8 @@ export const services: readonly Service[] = [
       },
       {
         title: "Post-launch support",
-        body: "Bug fixes and minor changes after launch, followed by an optional maintenance plan.",
-        duration: "6–8 months",
+        body: "Bug fixes and minor changes for three months after launch, followed by an optional maintenance plan.",
+        duration: "3 months",
       },
     ],
     priceNote:
@@ -630,7 +630,7 @@ export const services: readonly Service[] = [
       "Staging environment from week two",
       "Weekly demonstrations of progress",
       "Core Web Vitals targets met at launch",
-      "Six to eight months of post-launch support",
+      "Three months of post-launch support",
     ],
     faqs: [
       {
