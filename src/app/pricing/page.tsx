@@ -85,7 +85,7 @@ const INCLUDED = [
     items: [
       "SSL certificate and launch on your domain",
       "Handover documentation and training",
-      "Three months of post-launch support for websites",
+      "Three months of post-launch support",
       "Full ownership of code, designs and accounts",
     ],
   },

@@ -64,7 +64,7 @@ const DESIGN_COPY: Record<
       "Secure payment integration",
       "Automated email and order notifications",
       "Cloud infrastructure setup",
-      "6–8 months of support",
+      "3 months of support",
     ],
   },
   "enterprise-engagement": {
