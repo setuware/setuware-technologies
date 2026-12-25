@@ -38,28 +38,52 @@ else
   step "Dependencies unchanged, skipping install"
 fi
 
-# 2. Build. Types were already checked in GitHub Actions; .next/cache is kept
-#    between builds so unchanged code compiles faster.
-step "Building"
-SKIP_BUILD_TYPECHECK=1 NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-1536}" npm run build
+# 2. Build into the folder the live site is not using. If the build fails, the
+#    script stops here and the live site carries on untouched. Each folder
+#    keeps its own cache, so unchanged code still compiles faster. Types were
+#    already checked in GitHub Actions.
+ACTIVE_FILE=.deploy/active-build
+previous="$(cat "$ACTIVE_FILE" 2>/dev/null || echo .next)"
+if [ "$previous" = ".next-b" ]; then next_build=".next"; else previous=".next"; next_build=".next-b"; fi
+step "Building into ${next_build} (live site stays on ${previous})"
+NEXT_DIST_DIR="$next_build" SKIP_BUILD_TYPECHECK=1 \
+  NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-1536}" npm run build
 
-# 3. Restart (start it the first time) and save the process list.
-step "Restarting"
-pm2 restart "$PM2_NAME" --update-env || pm2 start npm --name "$PM2_NAME" -- start
-pm2 save >/dev/null
+# next.config.ts reads this file at start-up, also after a crash or reboot.
+activate() {
+  echo "$1" > "$ACTIVE_FILE.tmp" && mv "$ACTIVE_FILE.tmp" "$ACTIVE_FILE"
+  pm2 restart "$PM2_NAME" --update-env || pm2 start npm --name "$PM2_NAME" -- start
+}
+healthy() {
+  for _ in $(seq 1 20); do
+    curl -fsS "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
 
-# 4. Health check.
-for _ in $(seq 1 20); do
-  if curl -fsS "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
-    step "Healthy"
-    node scripts/slack.mjs setup >/dev/null 2>&1 || true
-    slack ":rocket: *Deployed* to https://setuware.in in $(( $(date +%s) - started ))s: \`${commit}\`"
-    echo "=================================="
-    echo "Setuware deployment successful!"
-    echo "=================================="
-    exit 0
-  fi
-  sleep 1
-done
-echo "Site did not answer /api/health after the restart; check: pm2 logs ${PM2_NAME}" >&2
+# 3. Switch over (start pm2 the first time) and save the process list.
+step "Switching to ${next_build}"
+activate "$next_build" || true
+sleep 2
+
+# 4. Health check, going back to the previous build if the new one is not well.
+if healthy; then
+  pm2 save >/dev/null
+  step "Healthy"
+  node scripts/slack.mjs setup >/dev/null 2>&1 || true
+  slack ":rocket: *Deployed* to https://setuware.in in $(( $(date +%s) - started ))s: \`${commit}\`"
+  echo "=================================="
+  echo "Setuware deployment successful!"
+  echo "=================================="
+  exit 0
+fi
+
+echo "New build did not answer /api/health; check: pm2 logs ${PM2_NAME}" >&2
+if [ -f "$previous/BUILD_ID" ]; then
+  step "Going back to ${previous}"
+  activate "$previous" || true
+  sleep 2
+  if healthy; then echo "Previous version is live again." >&2; else echo "Previous version is not answering either." >&2; fi
+fi
 exit 1

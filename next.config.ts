@@ -1,4 +1,23 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
+
+/**
+ * Production keeps two build folders. The site runs from one while the next
+ * version builds into the other (NEXT_DIST_DIR), so a failed build cannot
+ * touch the live site. deploy/deploy-pm2.sh records the live one in
+ * .deploy/active-build. Without that file, as in development, it is `.next`.
+ */
+function buildFolder(): string {
+  if (process.env.NEXT_DIST_DIR) return process.env.NEXT_DIST_DIR;
+  try {
+    const active = readFileSync(join(__dirname, ".deploy/active-build"), "utf8").trim();
+    return active === ".next-b" ? active : ".next";
+  } catch {
+    return ".next";
+  }
+}
 
 /**
  * Security headers.
@@ -41,6 +60,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  distDir: buildFolder(),
   allowedDevOrigins: ["core.setuware.in", "setuware.in", "www.setuware.in"],
   // The deploy workflow type-checks in GitHub Actions before the server
   // builds, so the server skips the (slow, memory-hungry) second check.
