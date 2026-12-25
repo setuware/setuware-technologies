@@ -570,9 +570,18 @@ const COLUMNS: [table: string, column: string, definition: string][] = [
 ];
 
 function addColumns(db: Database): void {
-  for (const [table, column, definition] of COLUMNS) {
-    const existing = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
-    if (!existing.some((row) => row.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  // Several build workers can open a new or older database at once. Holding the
+  // write lock makes checking for a column and adding it a single step.
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const [table, column, definition] of COLUMNS) {
+      const existing = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+      if (!existing.some((row) => row.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
   }
 }
 
@@ -798,7 +807,7 @@ export function getDb(): Database {
       all: (...params: unknown[]) => statement.all(...params).map((row) => ({ ...(row as object) })),
     };
   };
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
   migrate(db);
   // Build workers and the running site can open the file at the same time;

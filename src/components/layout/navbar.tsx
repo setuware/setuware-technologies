@@ -21,7 +21,7 @@ import { OPEN_COMMAND_EVENT } from "@/components/layout/command-menu-events";
 import { Magnetic, useReducedMotionSafe } from "@/components/motion/primitives";
 import { DURATION, EASE_OUT } from "@/components/motion/ease";
 import { DesktopMenus } from "@/components/layout/mega-menu";
-import type { NavEntry, NavMenu } from "@/components/layout/nav-menu-data";
+import type { NavEntry, NavMenu } from "@/components/layout/nav-menu-types";
 
 /**
  * Sticky header.
@@ -182,7 +182,6 @@ export function Navbar({ links, announcement }: NavbarProps) {
           <div className="flex items-center gap-2 lg:ml-auto lg:items-end lg:gap-[calc(var(--s)*22)]">
             <a
               href={site.phoneHref}
-              aria-label={`Call us on ${site.phone}`}
               className="group/phone hidden items-center gap-[calc(var(--s)*10)] rounded-md text-foreground outline-none focus-visible:ring-2 focus-visible:ring-setu/60 focus-visible:ring-offset-4 lg:flex"
             >
               {/* Rings on hover; purely decorative. */}
@@ -192,7 +191,7 @@ export function Navbar({ links, announcement }: NavbarProps) {
               >
                 <Phone className="size-[calc(var(--s)*15)] motion-safe:group-hover/phone:animate-[phone-ring_0.9s_ease-in-out] motion-safe:group-focus-visible/phone:animate-[phone-ring_0.9s_ease-in-out]" />
               </span>
-              <span aria-hidden className="flex flex-col items-start leading-[normal]">
+              <span className="flex flex-col items-start leading-[normal]">
                 <span className="text-[calc(var(--s)*11)] font-medium text-foreground/60">Call us</span>
                 {/* Two stacked copies: on hover the dark one rolls up and the
                     cyan one rolls in, with an underline sweeping across. */}
@@ -200,7 +199,7 @@ export function Navbar({ links, announcement }: NavbarProps) {
                   <span className="block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:-translate-y-full motion-safe:group-focus-visible/phone:-translate-y-full motion-reduce:group-hover/phone:text-[#1d3fae]">
                     {site.phone}
                   </span>
-                  <span className="absolute inset-0 block translate-y-full text-setu transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:translate-y-0 motion-safe:group-focus-visible/phone:translate-y-0">
+                  <span aria-hidden className="absolute inset-0 block translate-y-full text-setu transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/phone:translate-y-0 motion-safe:group-focus-visible/phone:translate-y-0">
                     {site.phone}
                   </span>
                 </span>

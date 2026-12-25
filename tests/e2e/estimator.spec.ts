@@ -4,13 +4,16 @@ test.describe("instant quote estimator", () => {
   test("prices a project and reflects each change", async ({ page }) => {
     await page.goto("/estimate");
 
-    const headline = page.locator("p.font-display").first();
+    const headline = page.getByRole("main").locator("p.font-display").first();
     await expect(headline).toContainText("₹");
 
     const before = await headline.textContent();
 
-    await page.getByLabel("Service").selectOption("app-development");
-    await expect(headline).not.toHaveText(before ?? "");
+    // Retried: a choice made before the page is interactive is not kept.
+    await expect(async () => {
+      await page.getByLabel("Service", { exact: true }).selectOption("app-development");
+      await expect(headline).not.toHaveText(before ?? "", { timeout: 1_000 });
+    }).toPass();
   });
 
   test("shows a timeline, squad size and payment milestones", async ({ page }) => {
@@ -27,13 +30,15 @@ test.describe("instant quote estimator", () => {
     context,
   }) => {
     await page.goto("/estimate");
-    await page.getByLabel("Service").selectOption("managed-hosting");
-    await expect(page).toHaveURL(/s=managed-hosting/);
+    await expect(async () => {
+      await page.getByLabel("Service", { exact: true }).selectOption("managed-hosting");
+      await expect(page).toHaveURL(/s=managed-hosting/, { timeout: 1_000 });
+    }).toPass();
 
     // Open the same URL in a fresh tab: the configuration must survive.
     const shared = await context.newPage();
     await shared.goto(page.url());
-    await expect(shared.getByLabel("Service")).toHaveValue("managed-hosting");
+    await expect(shared.getByLabel("Service", { exact: true })).toHaveValue("managed-hosting");
     await shared.close();
   });
 

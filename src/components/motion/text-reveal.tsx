@@ -25,7 +25,8 @@ export interface TextRevealProps {
 /**
  * Masked word-by-word rise: each word slides up from behind its own clipping
  * box, with a slight rotation that settles flat. Screen readers get the plain
- * sentence through `aria-label`; the animated spans are hidden from them.
+ * sentence, as `aria-label` on headings and as hidden text on elements that may
+ * not carry a label; the animated spans are hidden from them.
  */
 export function TextReveal({
   children,
@@ -43,10 +44,14 @@ export function TextReveal({
   const lines = children.split("\n");
   let index = 0;
 
+  const text = children.replace(/\n/g, " ");
+  const labelled = /^h[1-6]$/.test(as);
+
   const Component = motion[as] as React.ElementType;
 
   return (
-    <Component ref={ref} id={id} className={className} aria-label={children.replace(/\n/g, " ")}>
+    <Component ref={ref} id={id} className={className} aria-label={labelled ? text : undefined}>
+      {labelled ? null : <span className="sr-only">{text}</span>}
       {lines.map((line, li) => (
         <React.Fragment key={li}>
           {line.split(" ").filter(Boolean).map((word, wi) => {

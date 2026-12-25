@@ -8,12 +8,12 @@ test.describe("navigation and rendering", () => {
       page.getByRole("heading", { level: 1, name: /websites, apps & custom software/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: /from ideas to\s+production-ready software/i }),
+      page.getByRole("heading", { level: 2, name: /platforms we build on/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /start a project/i }).first(),
+      page.getByRole("main").getByRole("link", { name: /start a project/i }).first(),
     ).toBeVisible();
-    await expect(page).toHaveTitle(/Website Development Company in Gurugram \| Setuware/);
+    await expect(page).toHaveTitle(/^Setuware Technologies/);
   });
 
   test("every section below the fold is present in the HTML, not gated on JS", async ({
@@ -25,12 +25,13 @@ test.describe("navigation and rendering", () => {
     const response = await page.goto("/");
     const html = (await response?.text()) ?? "";
 
-    expect(html).toContain("All services");
-    expect(html).toContain("A refined process");
-    expect(html).toContain("Selected Projects");
+    for (const id of ["services", "pricing", "faq"]) {
+      expect(html, `#${id} should be in the HTML`).toContain(`id="${id}"`);
+    }
+    expect(html).toContain("Recent client projects");
     expect(html).toContain("Flexible plans");
     expect(html).toContain("Tell us about your project");
-    expect(html).toContain("Frequently Asked");
+    expect(html).toContain("Frequently asked questions");
   });
 
   test("navigates from home to a service page and back", async ({ page, isMobile }) => {
@@ -47,7 +48,7 @@ test.describe("navigation and rendering", () => {
     }
     await expect(page).toHaveURL(/\/work$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: /software that is still running/i }),
+      page.getByRole("heading", { level: 1, name: /client projects/i }),
     ).toBeVisible();
 
     await page.getByRole("link", { name: /read the case study/i }).first().click();
@@ -74,7 +75,7 @@ test.describe("navigation and rendering", () => {
       expect(response?.status(), `${slug} should be 200`).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(
-        page.getByRole("link", { name: /price this service/i }),
+        page.getByRole("main").getByRole("link", { name: /get an instant estimate/i }).first(),
       ).toBeVisible();
     }
   });

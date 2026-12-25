@@ -137,7 +137,7 @@ function ContactList() {
           <a href={`mailto:${route.email}`} className={cn(row, "items-start py-1.5 lg:py-0")}>
             <Mail className={cn(icon, "mt-0.5")} aria-hidden />
             <span className="flex min-w-0 flex-col">
-              <span className="text-xs text-white/45">{route.label}</span>
+              <span className="text-xs text-white/60">{route.label}</span>
               <span className={cn(UNDERLINE, "break-all")}>{route.email}</span>
             </span>
           </a>

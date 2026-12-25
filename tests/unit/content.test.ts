@@ -9,7 +9,6 @@ import {
   processSteps,
   services,
   stats,
-  testimonials,
 } from "@/lib/content";
 import { carePlans, projectPackages } from "@/lib/plans";
 import { getPost, posts, postsByDate, relatedPosts } from "@/lib/posts";
@@ -267,9 +266,8 @@ describe("plans", () => {
 });
 
 describe("supporting content", () => {
-  it("has enough FAQs, testimonials, steps and stats to fill their sections", () => {
+  it("has enough FAQs, steps and stats to fill their sections", () => {
     expect(faqs.length).toBeGreaterThanOrEqual(6);
-    expect(testimonials.length).toBeGreaterThanOrEqual(2);
     expect(processSteps.length).toBeGreaterThanOrEqual(5);
     expect(stats).toHaveLength(4);
   });
@@ -282,12 +280,6 @@ describe("supporting content", () => {
     // empty heading.
     for (const group of faqGroups) {
       expect(faqs.some((faq) => faq.group === group)).toBe(true);
-    }
-  });
-
-  it("gives every testimonial measurable outcomes", () => {
-    for (const testimonial of testimonials) {
-      expect(testimonial.outcomes.length).toBeGreaterThanOrEqual(1);
     }
   });
 

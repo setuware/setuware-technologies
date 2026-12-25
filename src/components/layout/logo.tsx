@@ -34,10 +34,9 @@ export function Logo({
     <Link
       href={href}
       className={cn("group inline-flex items-center gap-2.5 lg:gap-[calc(var(--s)*12)]", className)}
-      aria-label={`${site.name} — home`}
     >
       <LogoMark sizes="96px" className="h-10 w-auto shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg] lg:h-[calc(var(--s)*46)] lg:w-auto" />
-      <span className="inline-flex flex-col leading-none" aria-hidden>
+      <span className="inline-flex flex-col leading-none">
         <span
           className={cn(
             "font-[family-name:var(--font-brand)] text-[1.25rem] font-bold tracking-[0.06em] lg:text-[calc(var(--s)*23)]",
@@ -57,6 +56,7 @@ export function Logo({
           </span>
         ) : null}
       </span>
+      <span className="sr-only">home page</span>
     </Link>
   );
 }

@@ -278,6 +278,12 @@
   animation: trace-run 10s linear infinite;
 }
 
+/* Backdrops hold still while the page scrolls, which keeps scrolling smooth. */
+[data-scrolling] :is(.section-glow, .section-grid, .section-dots, .section-trace),
+[data-scrolling] .section-grid::before {
+  animation-play-state: paused;
+}
+
 /* Live project preview (components/interactive/project-preview.tsx). */
 .preview-pop {
   animation: preview-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1);

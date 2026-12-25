@@ -74,6 +74,7 @@ export function ContactForm() {
   const [draft, setDraft, { clear }] = usePersistentState<Draft>(STORAGE_KEY, EMPTY);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [reference, setReference] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
   const mountedAt = useRef<number>(0);
@@ -125,6 +126,7 @@ export function ContactForm() {
     if (result.ok) {
       setStatus("done");
       setMessage(result.message ?? "Thank you. Your brief is with us.");
+      setReference(result.data.reference);
       clear();
       return;
     }
@@ -158,6 +160,13 @@ export function ContactForm() {
         <p className="mt-2 text-sm text-muted-foreground">
           Our team will respond within one business day.
         </p>
+        {reference ? (
+          <p className="mx-auto mt-5 max-w-sm border-t border-emerald-500/25 pt-5 text-sm text-muted-foreground">
+            Your reference number
+            <span className="mt-1 block text-lg font-bold tracking-[0.06em] text-foreground">{reference}</span>
+            <span className="mt-1 block">Mention it if you call or message us about this enquiry.</span>
+          </p>
+        ) : null}
       </div>
     );
   }
