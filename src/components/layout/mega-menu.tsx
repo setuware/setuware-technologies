@@ -21,14 +21,13 @@ import { ServiceIcon } from "@/components/ui/service-icon";
 import { IndustryIcon } from "@/components/ui/industry-icon";
 import { EASE_OUT } from "@/components/motion/ease";
 import {
-  navLinks,
   menuItems,
   type NavEntry,
   type NavIcon,
   type NavItem,
   type NavMenu,
   type PageIconName,
-} from "@/components/layout/nav-menu-data";
+} from "@/components/layout/nav-menu-types";
 
 /**
  * Desktop menus for the header bar.
@@ -82,11 +81,6 @@ export function NavItemIcon({ icon, compact = false }: { icon: NavIcon; compact?
   );
 }
 
-/** Pages with their own top-level link; a menu listing them too stays unlit. */
-const plainLinks = new Set(
-  navLinks.flatMap((entry) => (entry.kind === "link" ? [entry.href] : [])),
-);
-
 const panelVariants: Variants = {
   closed: {
     opacity: 0,
@@ -118,6 +112,8 @@ export interface DesktopMenusProps {
 }
 
 export function DesktopMenus({ entries, openId, onOpenChange, isActive }: DesktopMenusProps) {
+  // Pages with their own top-level link; a menu listing them too stays unlit.
+  const plainLinks = new Set(entries.flatMap((entry) => (entry.kind === "link" ? [entry.href] : [])));
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
   const hoverOpenedAt = useRef(0);

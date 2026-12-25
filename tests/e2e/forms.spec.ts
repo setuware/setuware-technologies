@@ -55,7 +55,7 @@ test.describe("contact and newsletter", () => {
 
   test("prefills the service when arriving from a service page", async ({ page }) => {
     await page.goto("/services/managed-hosting");
-    await page.getByRole("link", { name: /talk to an engineer/i }).click();
+    await page.getByRole("main").getByRole("link", { name: /request a quote/i }).click();
 
     await expect(page).toHaveURL(/service=managed-hosting/);
     await expect(page.getByLabel(/service required/i)).toHaveValue("managed-hosting");

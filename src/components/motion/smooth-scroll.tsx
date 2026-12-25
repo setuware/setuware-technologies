@@ -29,6 +29,28 @@ export function SmoothScroll() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  // Marks the page while it scrolls, so section backdrops can hold still and
+  // leave the frame budget to the scroll itself (see `.section-backdrop`).
+  React.useEffect(() => {
+    if (admin) return;
+    const html = document.documentElement;
+    let timer = 0;
+    const onScroll = () => {
+      if (!timer) html.dataset.scrolling = "";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        delete html.dataset.scrolling;
+      }, 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+      delete html.dataset.scrolling;
+    };
+  }, [admin]);
+
   React.useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;

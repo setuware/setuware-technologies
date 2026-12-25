@@ -84,7 +84,6 @@ export const footerNav = [
       { label: "About", href: "/about" },
       { label: "Careers", href: "/careers" },
       { label: "Articles & insights", href: "/blog" },
-      { label: "Testimonials", href: "/#testimonials" },
       { label: "FAQs", href: "/#faq" },
       { label: "Service status", href: "/status" },
     ],
